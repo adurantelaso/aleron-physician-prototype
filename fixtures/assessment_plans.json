@@ -1,0 +1,1616 @@
+{
+  "ethan-park": {
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "written_at": "2026-11-25T19:10:39.331Z",
+    "prompt": "e893b933f44b",
+    "plan": {
+      "critical_risks": [
+        {
+          "outcome": "Premature heart attack or stroke",
+          "reads": [
+            {
+              "risk_id": "risk:prevent-ascvd-first-event-risk-10y",
+              "applies": false,
+              "why_not": "Ignores his LDLR variant and uses LDL-C lowered by red yeast rice, so it underestimates."
+            },
+            {
+              "risk_id": "risk:prevent-ascvd-first-event-risk-30y",
+              "applies": false,
+              "why_not": "Lifetime risk in genetic FH runs well above this; it cannot set the LDL-C goal."
+            },
+            {
+              "risk_id": "risk:prevent-total-cvd-first-event-risk-10y",
+              "applies": false,
+              "why_not": "Same blind spot to the variant; useful only as a floor."
+            },
+            {
+              "risk_id": "risk:prevent-total-cvd-first-event-risk-30y",
+              "applies": false,
+              "why_not": "Understates decades of LDL exposure from birth; treatment rests on the genotype instead."
+            }
+          ],
+          "driven_by": [
+            "Heterozygous familial hypercholesterolemia (LDLR)",
+            "Hypertension",
+            "Prediabetes with insulin resistance",
+            "Suspected obstructive sleep apnea"
+          ]
+        },
+        {
+          "outcome": "Type 2 diabetes",
+          "reads": [
+            {
+              "risk_id": "risk:qdiabetes-incident-type-2-diabetes-risk-10y",
+              "applies": true,
+              "why_not": "Measured on berberine, which lowers glucose, so true risk may be higher."
+            }
+          ],
+          "driven_by": [
+            "Prediabetes with insulin resistance",
+            "Overweight with central adiposity",
+            "Suspected obstructive sleep apnea"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "link": "Lifelong LDL exposure",
+          "claim": "A pathogenic LDLR variant gives LDL exposure from birth, so new breathlessness on exertion has to be read against possible coronary plaque.",
+          "problems": [
+            {
+              "name": "Heterozygous familial hypercholesterolemia (LDLR)",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "LDL-C <70 mg/dL and ApoB <80 mg/dL, at least 50% below untreated",
+              "facts": [
+                "gene:LDLR",
+                "lab:ldl_c",
+                "lab:apob",
+                "lab:non_hdl_c",
+                "lab:total_cholesterol",
+                "lab:chol_hdl_ratio",
+                "supplement:red-yeast-rice"
+              ],
+              "assessment": "The variant explains an LDL-C and ApoB still above goal on red yeast rice, so his untreated level is higher than what we see."
+            },
+            {
+              "name": "Exertional breathlessness with low fitness",
+              "status": "to confirm",
+              "confirm_by": "An effort-related history at the visit and coronary CT angiography to exclude coronary narrowing.",
+              "goal": "VO₂ max ≥35 mL/kg/min; a 30-minute ride without early breathlessness",
+              "facts": [
+                "symptom:reduced-exercise-tolerance",
+                "wearable:vo2max",
+                "wearable:steps"
+              ],
+              "assessment": "Fits deconditioning, weight gain and poor sleep, but in genetic FH it cannot be assumed benign."
+            }
+          ]
+        },
+        {
+          "link": "Insulin resistance",
+          "claim": "Central adiposity drives insulin resistance, which raises glucose, triglycerides and blood pressure together.",
+          "problems": [
+            {
+              "name": "Prediabetes with insulin resistance",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "HbA1c <5.7% and fasting glucose <100 mg/dL",
+              "facts": [
+                "lab:hba1c",
+                "lab:hba1c_mmol_mol",
+                "lab:fasting_glucose",
+                "lab:fasting_insulin",
+                "lab:homa_ir",
+                "lab:triglycerides",
+                "family:1",
+                "supplement:berberine"
+              ],
+              "assessment": "HbA1c and fasting glucose both sit in the prediabetes range with high fasting insulin despite berberine, and his father has type 2 diabetes."
+            },
+            {
+              "name": "Overweight with central adiposity",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "7% weight loss in 6 months; waist <90 cm",
+              "facts": [
+                "reading:bmi",
+                "reading:waist_cm",
+                "lab:hscrp",
+                "log:food-diary"
+              ],
+              "assessment": "His waist is well past the 90 cm cut-off for Asian men, and the food diary shows daily sweetened coffee, regular soda and late snacks."
+            },
+            {
+              "name": "Hypertension",
+              "status": "to confirm",
+              "confirm_by": "24-hour ambulatory daytime average ≥130/80 mmHg.",
+              "goal": "Home and daytime average <130/80 mmHg",
+              "facts": [
+                "reading:blood_pressure",
+                "log:home-blood-pressure",
+                "intake:conditions"
+              ],
+              "assessment": "One office reading and unscheduled home readings mostly above 130/80 mmHg point to stage 1 hypertension, but no structured measurement exists."
+            }
+          ]
+        },
+        {
+          "link": "Disordered sleep",
+          "claim": "Sleep apnea is the likeliest single cause of his fatigue, afternoon slump and unrefreshing sleep, and it raises blood pressure.",
+          "problems": [
+            {
+              "name": "Suspected obstructive sleep apnea",
+              "status": "to confirm",
+              "confirm_by": "Home sleep apnea test showing AHI ≥5 events/hr.",
+              "goal": "AHI <5 events/hr on treatment, with daytime energy restored",
+              "facts": [
+                "symptom:snoring-with-witnessed-apneas",
+                "symptom:non-restorative-sleep",
+                "symptom:fatigue",
+                "symptom:concentration-difficulty",
+                "wearable:overnight_odi",
+                "wearable:sleep_duration",
+                "reading:waist_cm"
+              ],
+              "assessment": "Snoring with witnessed pauses, unrefreshing sleep, afternoon sleepiness and a raised desaturation index give a high pretest probability."
+            }
+          ]
+        }
+      ],
+      "accounting": [
+        {
+          "fact": "gene:LDLR",
+          "under": "Heterozygous familial hypercholesterolemia (LDLR)",
+          "reason": ""
+        },
+        {
+          "fact": "lab:ldl_c",
+          "under": "Heterozygous familial hypercholesterolemia (LDLR)",
+          "reason": ""
+        },
+        {
+          "fact": "lab:apob",
+          "under": "Heterozygous familial hypercholesterolemia (LDLR)",
+          "reason": ""
+        },
+        {
+          "fact": "lab:non_hdl_c",
+          "under": "Heterozygous familial hypercholesterolemia (LDLR)",
+          "reason": ""
+        },
+        {
+          "fact": "lab:total_cholesterol",
+          "under": "Heterozygous familial hypercholesterolemia (LDLR)",
+          "reason": ""
+        },
+        {
+          "fact": "lab:chol_hdl_ratio",
+          "under": "Heterozygous familial hypercholesterolemia (LDLR)",
+          "reason": ""
+        },
+        {
+          "fact": "lab:triglycerides",
+          "under": "Prediabetes with insulin resistance",
+          "reason": ""
+        },
+        {
+          "fact": "lab:hba1c",
+          "under": "Prediabetes with insulin resistance",
+          "reason": ""
+        },
+        {
+          "fact": "lab:hba1c_mmol_mol",
+          "under": "Prediabetes with insulin resistance",
+          "reason": ""
+        },
+        {
+          "fact": "lab:fasting_glucose",
+          "under": "Prediabetes with insulin resistance",
+          "reason": ""
+        },
+        {
+          "fact": "lab:fasting_insulin",
+          "under": "Prediabetes with insulin resistance",
+          "reason": ""
+        },
+        {
+          "fact": "lab:homa_ir",
+          "under": "Prediabetes with insulin resistance",
+          "reason": ""
+        },
+        {
+          "fact": "lab:hscrp",
+          "under": "Overweight with central adiposity",
+          "reason": ""
+        },
+        {
+          "fact": "reading:blood_pressure",
+          "under": "Hypertension",
+          "reason": ""
+        },
+        {
+          "fact": "wearable:overnight_odi",
+          "under": "Suspected obstructive sleep apnea",
+          "reason": ""
+        },
+        {
+          "fact": "lab:vitamin_d_25_oh",
+          "under": null,
+          "reason": "Mild insufficiency; no outcome benefit from treating at this level in adults."
+        },
+        {
+          "fact": "wearable:resting_hr",
+          "under": null,
+          "reason": "Sleeping heart rate just under his own range, no symptom attached; consistent with sleep, not disease."
+        },
+        {
+          "fact": "symptom:fatigue",
+          "under": "Suspected obstructive sleep apnea",
+          "reason": ""
+        },
+        {
+          "fact": "symptom:non-restorative-sleep",
+          "under": "Suspected obstructive sleep apnea",
+          "reason": ""
+        },
+        {
+          "fact": "symptom:snoring-with-witnessed-apneas",
+          "under": "Suspected obstructive sleep apnea",
+          "reason": ""
+        },
+        {
+          "fact": "symptom:concentration-difficulty",
+          "under": "Suspected obstructive sleep apnea",
+          "reason": ""
+        },
+        {
+          "fact": "symptom:reduced-exercise-tolerance",
+          "under": "Exertional breathlessness with low fitness",
+          "reason": ""
+        }
+      ],
+      "needed_to_decide": [
+        {
+          "ask": "Is coronary plaque or narrowing already present, given new breathlessness on exertion?",
+          "serves": "Premature heart attack or stroke",
+          "decides": "LDL-C goal <55 or <70 mg/dL, aspirin, and cardiology referral.",
+          "best": "Coronary CT angiography"
+        },
+        {
+          "ask": "Does he have sleep apnea, and how severe is it?",
+          "serves": "Suspected obstructive sleep apnea",
+          "decides": "CPAP or another treatment, and whether it explains fatigue and pressure.",
+          "best": "Home sleep apnea test"
+        },
+        {
+          "ask": "Is his blood pressure raised out of the office, and by how much?",
+          "serves": "Hypertension",
+          "decides": "Medicine now or 3 to 6 months of lifestyle first.",
+          "best": "Ambulatory blood pressure monitor, 24 hours"
+        },
+        {
+          "ask": "What was his LDL-C before red yeast rice?",
+          "serves": "Heterozygous familial hypercholesterolemia (LDLR)",
+          "decides": "Whether ezetimibe starts alongside the statin.",
+          "best": "Prior lipid panels and blood pressure records"
+        }
+      ],
+      "plan": [
+        {
+          "step": "Atorvastatin in place of red yeast rice",
+          "problem": "Heterozygous familial hypercholesterolemia (LDLR)",
+          "kind": "medicine",
+          "order": {
+            "kind": "Prescription",
+            "item": "Atorvastatin",
+            "strength": "40 mg",
+            "directions": "One tablet by mouth once daily"
+          },
+          "strength": "recommended, Class I",
+          "source": "ESC/EAS 2019 dyslipidaemia guideline",
+          "when": "this visit",
+          "waits_on": "Red yeast rice stopped; berberine paused for CYP3A4 interaction",
+          "in_practice": "Same time daily; expect LDL-C to fall about half; report muscle aches rather than stopping.",
+          "then": "Lipid panel and ApoB at 8 weeks; add ezetimibe 10 mg if LDL-C ≥70 mg/dL.",
+          "alternatives": [
+            "Rosuvastatin 10 mg once daily"
+          ]
+        },
+        {
+          "step": "The trade of lifelong lipid lowering, in his numbers",
+          "problem": "Heterozygous familial hypercholesterolemia (LDLR)",
+          "kind": "conversation",
+          "order": null,
+          "strength": "recommended, Class I",
+          "source": "ACC/AHA 2018 cholesterol guideline, clinician-patient risk discussion",
+          "when": "this visit",
+          "waits_on": "",
+          "in_practice": "LDL exposure since birth, his absolute benefit in numbers, side effects, and why red yeast rice falls short.",
+          "then": "",
+          "alternatives": []
+        },
+        {
+          "step": "Genetic counseling and cascade testing",
+          "problem": "Heterozygous familial hypercholesterolemia (LDLR)",
+          "kind": "referral",
+          "order": {
+            "kind": "Referral",
+            "item": "Genetic counseling",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended, Class I",
+          "source": "ESC/EAS 2019 dyslipidaemia guideline, cascade screening",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "Inheritance explained and a family letter so his two children, parents and any siblings are tested.",
+          "then": "Children who carry it: pediatric lipid care, statin considered from age 8 to 10.",
+          "alternatives": []
+        },
+        {
+          "step": "Home sleep apnea test",
+          "problem": "Suspected obstructive sleep apnea",
+          "kind": "test",
+          "order": {
+            "kind": "Diagnostic test",
+            "item": "Home sleep apnea test",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended, strong",
+          "source": "AASM 2017 clinical practice guideline for diagnostic testing for OSA",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "One or two nights at home; high pretest probability and no cardiopulmonary disease make home testing appropriate.",
+          "then": "AHI ≥5 events/hr: sleep medicine for CPAP or an oral appliance.",
+          "alternatives": []
+        },
+        {
+          "step": "Ambulatory blood pressure monitor, 24 hours",
+          "problem": "Hypertension",
+          "kind": "test",
+          "order": {
+            "kind": "Diagnostic test",
+            "item": "Ambulatory blood pressure monitor, 24 hours",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended, grade A",
+          "source": "USPSTF 2021 hypertension screening, out-of-office confirmation",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "On a usual workday, including the night, which also shows the loss of nocturnal dipping common with apnea.",
+          "then": "Confirmed: aldosterone and renin; daytime ≥135/85 mmHg: start medicine.",
+          "alternatives": [
+            "Seven days of twice-daily home readings on a validated cuff"
+          ]
+        },
+        {
+          "step": "12-lead ECG",
+          "problem": "Hypertension",
+          "kind": "test",
+          "order": {
+            "kind": "Diagnostic test",
+            "item": "12-lead ECG",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended",
+          "source": "ACC/AHA 2017 high blood pressure guideline, basic testing",
+          "when": "this visit",
+          "waits_on": "",
+          "in_practice": "Before CT angiography; looks for left ventricular hypertrophy, conduction disease or silent infarction.",
+          "then": "",
+          "alternatives": []
+        },
+        {
+          "step": "Coronary CT angiography",
+          "problem": "Exertional breathlessness with low fitness",
+          "kind": "test",
+          "order": {
+            "kind": "Imaging",
+            "item": "Coronary CT angiography",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "suggested",
+          "source": "no source named",
+          "when": "after this visit",
+          "waits_on": "History at the visit: whether breathlessness is effort-related and new",
+          "in_practice": "Shows calcified and soft plaque and any narrowing in one scan; needs a heart rate near 60 bpm.",
+          "then": "Any plaque: LDL-C goal <55 mg/dL; narrowing ≥50%: cardiology.",
+          "alternatives": [
+            "Coronary artery calcium score (CT)",
+            "Exercise stress test"
+          ]
+        },
+        {
+          "step": "Prior lipid panels and blood pressure records",
+          "problem": "Heterozygous familial hypercholesterolemia (LDLR)",
+          "kind": "test",
+          "order": {
+            "kind": "Records request",
+            "item": "Laboratory results",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "option",
+          "source": "no source named",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "From his yearly physicals, especially before red yeast rice began in April 2026.",
+          "then": "Untreated LDL-C ≥190 mg/dL: start ezetimibe with the statin.",
+          "alternatives": []
+        },
+        {
+          "step": "Diet, activity and weight program",
+          "problem": "Prediabetes with insulin resistance",
+          "kind": "lifestyle",
+          "order": {
+            "kind": "Referral",
+            "item": "Registered dietitian",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended, grade A",
+          "source": "ADA Standards of Care in Diabetes 2025, prevention of type 2 diabetes",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "Sweetened coffee and regular soda out first; cycling back to four mornings, plus two strength sessions weekly.",
+          "then": "HbA1c and fasting glucose by follow-up blood kit at 3 months.",
+          "alternatives": []
+        },
+        {
+          "step": "Follow-up visit at 8 to 12 weeks",
+          "problem": "Prediabetes with insulin resistance",
+          "kind": "monitoring",
+          "order": {
+            "kind": "Follow-up visit",
+            "item": "Follow-up visit",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended",
+          "source": "no source named",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "Results reviewed as a project plan: targets, dates, progress; bottom line first, before 8 in the morning.",
+          "then": "",
+          "alternatives": []
+        }
+      ],
+      "screening_due": [
+        {
+          "name": "Colorectal cancer screening",
+          "why": "Adults 45 to 75, USPSTF 2021 grade B; FIT or colonoscopy."
+        },
+        {
+          "name": "Prostate cancer screening, repeat PSA",
+          "why": "Men 45 to 75 by shared decision; repeat in 1 to 2 years, NCCN."
+        },
+        {
+          "name": "Depression screening",
+          "why": "All adults, USPSTF 2016 grade B; pertinent with his fatigue."
+        },
+        {
+          "name": "Hepatitis C, once",
+          "why": "Adults 18 to 79, USPSTF 2020 grade B."
+        },
+        {
+          "name": "HIV, once",
+          "why": "Ages 15 to 65, USPSTF 2019 grade A."
+        },
+        {
+          "name": "Hepatitis B, once",
+          "why": "All adults at least once, CDC 2023."
+        }
+      ],
+      "considered_not_offered": [
+        "Metformin",
+        "GLP-1 receptor agonist for weight",
+        "Aspirin",
+        "PCSK9 inhibitor",
+        "Echocardiogram",
+        "Vitamin D supplement"
+      ]
+    }
+  },
+  "mara-chen": {
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "written_at": "2026-11-25T19:10:53.592Z",
+    "prompt": "e893b933f44b",
+    "plan": {
+      "critical_risks": [
+        {
+          "outcome": "Heart attack or stroke",
+          "reads": [
+            {
+              "risk_id": "risk:prevent-ascvd-first-event-risk-10y",
+              "applies": true,
+              "why_not": "Omits Lp(a) and her premature family history, so it understates her risk and should not settle treatment."
+            },
+            {
+              "risk_id": "risk:prevent-ascvd-first-event-risk-30y",
+              "applies": true,
+              "why_not": "Same omissions; her lifetime risk is likely higher than this read."
+            }
+          ],
+          "driven_by": [
+            "High lipoprotein(a)",
+            "LDL cholesterol above target",
+            "Low fitness"
+          ]
+        },
+        {
+          "outcome": "Osteoporotic fracture",
+          "reads": [],
+          "driven_by": [
+            "Osteoporosis risk",
+            "Low vitamin D"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "link": "Inherited heart risk",
+          "claim": "High Lp(a) is the likeliest explanation for early heart disease in her family, and it raises the weight of her borderline LDL cholesterol.",
+          "problems": [
+            {
+              "name": "High lipoprotein(a)",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "No direct target yet; keep ApoB below 80 mg/dL",
+              "facts": [
+                "lab:lpa",
+                "family:1",
+                "intake:goals"
+              ],
+              "assessment": "Lp(a) is well above the 125 nmol/L risk-enhancer threshold, lifelong and inherited, and absent from the risk engine's estimate."
+            },
+            {
+              "name": "LDL cholesterol above target",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "LDL-C below 100 mg/dL, or below 70 mg/dL if coronary calcium is found",
+              "facts": [
+                "lab:ldl_c",
+                "lab:apob",
+                "lab:non_hdl_c",
+                "genetics:result"
+              ],
+              "assessment": "Only modestly raised, with ApoB in range and no familial hypercholesterolemia variant, but beside high Lp(a) it is the lever we can move."
+            }
+          ]
+        },
+        {
+          "link": "Why she is tired",
+          "claim": "Short, broken sleep is the likeliest main cause of her fatigue, with low iron stores and low fitness adding to it.",
+          "problems": [
+            {
+              "name": "Short, broken sleep",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "At least 7 h asleep a night, sleep efficiency 85% or higher",
+              "facts": [
+                "symptom:fragmented-sleep",
+                "symptom:fatigue",
+                "symptom:recording",
+                "wearable:sleep_duration",
+                "wearable:sleep_efficiency",
+                "wearable:overnight_odi",
+                "wearable:overnight_spo2_nadir"
+              ],
+              "assessment": "Two years of early-morning waking with work thoughts inside a short sleep window fits chronic insomnia, and normal overnight oxygen makes sleep apnea unlikely."
+            },
+            {
+              "name": "Low iron stores",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "Ferritin 50 ng/mL or higher",
+              "facts": [
+                "lab:ferritin",
+                "lab:hscrp",
+                "lab:hemoglobin",
+                "lab:rdw"
+              ],
+              "assessment": "Ferritin below 30 ng/mL with a low CRP means depleted iron without anemia, enough to cause fatigue, and at her age its source must be found."
+            },
+            {
+              "name": "Low fitness",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "150 min/week of moderate activity plus strength training twice weekly",
+              "facts": [
+                "wearable:vo2max",
+                "wearable:active_minutes",
+                "wearable:steps",
+                "intake:background"
+              ],
+              "assessment": "Fitness has fallen below the median for her age since she stopped swimming, adding to fatigue, heart risk and future frailty."
+            },
+            {
+              "name": "Borderline thyroid result",
+              "status": "to confirm",
+              "confirm_by": "Repeat TSH and free T4 in 8 to 12 weeks",
+              "goal": "TSH 0.40 to 4.50 mIU/L",
+              "facts": [
+                "lab:tsh",
+                "lab:free_t4",
+                "lab:free_t3"
+              ],
+              "assessment": "A single TSH just above range with normal free T4 is often transient and unlikely to explain her fatigue."
+            }
+          ]
+        },
+        {
+          "link": "Bone strength at 80",
+          "claim": "Family osteoporosis, her age and probable menopause may raise her fracture risk enough to warrant a bone density scan now.",
+          "problems": [
+            {
+              "name": "Osteoporosis risk",
+              "status": "to confirm",
+              "confirm_by": "Bone density scan (DEXA) of hip and spine",
+              "goal": "No fracture; hip and spine T-score above −2.5",
+              "facts": [
+                "family:2",
+                "intake:concerns",
+                "lab:calcium"
+              ],
+              "assessment": "Her fracture risk cannot be estimated until we know her menopause status and whether a parent had a hip fracture."
+            },
+            {
+              "name": "Low vitamin D",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "25-hydroxyvitamin D 30 ng/mL or higher",
+              "facts": [
+                "lab:vitamin_d_25_oh"
+              ],
+              "assessment": "Mildly low, likely from long indoor workdays, and worth correcting for bone."
+            }
+          ]
+        }
+      ],
+      "accounting": [
+        {
+          "fact": "lab:lpa",
+          "under": "High lipoprotein(a)",
+          "reason": ""
+        },
+        {
+          "fact": "lab:ldl_c",
+          "under": "LDL cholesterol above target",
+          "reason": ""
+        },
+        {
+          "fact": "lab:tsh",
+          "under": "Borderline thyroid result",
+          "reason": ""
+        },
+        {
+          "fact": "lab:vitamin_d_25_oh",
+          "under": "Low vitamin D",
+          "reason": ""
+        },
+        {
+          "fact": "wearable:sleep_duration",
+          "under": "Short, broken sleep",
+          "reason": ""
+        },
+        {
+          "fact": "wearable:active_minutes",
+          "under": "Low fitness",
+          "reason": ""
+        },
+        {
+          "fact": "genetics:result",
+          "under": null,
+          "reason": "No pathogenic variant; argues against monogenic hypercholesterolemia and does not assess Lp(a)."
+        },
+        {
+          "fact": "symptom:fatigue",
+          "under": "Short, broken sleep",
+          "reason": ""
+        },
+        {
+          "fact": "symptom:fragmented-sleep",
+          "under": "Short, broken sleep",
+          "reason": ""
+        }
+      ],
+      "needed_to_decide": [
+        {
+          "ask": "Does she have coronary calcium?",
+          "serves": "Heart attack or stroke",
+          "decides": "Statin now with a lower LDL-C target, or lifestyle and a rescan.",
+          "best": "Coronary artery calcium score"
+        },
+        {
+          "ask": "Is the iron loss menstrual or gastrointestinal?",
+          "serves": "Low iron stores",
+          "decides": "Whether upper endoscopy joins colonoscopy.",
+          "best": "Menstrual, family and sleep history"
+        },
+        {
+          "ask": "When were her last colonoscopy, mammogram and cervical screening, and what did they show?",
+          "serves": "Low iron stores",
+          "decides": "Whether colonoscopy is due now, and her screening intervals.",
+          "best": "Records from her internist"
+        },
+        {
+          "ask": "Has she reached menopause, and do hot flashes or night sweats wake her?",
+          "serves": "Short, broken sleep",
+          "decides": "Whether hormone therapy belongs beside CBT-I.",
+          "best": "Menstrual, family and sleep history"
+        },
+        {
+          "ask": "Did a parent break a hip?",
+          "serves": "Osteoporotic fracture",
+          "decides": "Bone density scan now, or at 65.",
+          "best": "Menstrual, family and sleep history"
+        },
+        {
+          "ask": "Does she have celiac disease?",
+          "serves": "Low iron stores",
+          "decides": "Gluten-free diet as the cause and remedy of low iron.",
+          "best": "Celiac serology"
+        }
+      ],
+      "plan": [
+        {
+          "step": "Heart risk in numbers, and Lp(a) testing for her son",
+          "problem": "High lipoprotein(a)",
+          "kind": "conversation",
+          "order": null,
+          "strength": "recommended, Class I for the risk discussion",
+          "source": "2018 AHA/ACC Cholesterol Guideline; NLA 2019 Lp(a) statement, updated 2024",
+          "when": "this visit",
+          "waits_on": "",
+          "in_practice": "Explain what the estimate misses and how sure we are; advise her son to measure Lp(a).",
+          "then": "",
+          "alternatives": []
+        },
+        {
+          "step": "Menstrual, family and sleep history",
+          "problem": "Short, broken sleep",
+          "kind": "conversation",
+          "order": null,
+          "strength": "recommended",
+          "source": "no source named",
+          "when": "this visit",
+          "waits_on": "",
+          "in_practice": "Last period, menstrual bleeding, hot flashes or night sweats, diet, and whether a parent broke a hip.",
+          "then": "DEXA if postmenopausal with a risk factor; hormone therapy if night sweats wake her.",
+          "alternatives": []
+        },
+        {
+          "step": "Records from her internist",
+          "problem": "Low iron stores",
+          "kind": "test",
+          "order": {
+            "kind": "Records request",
+            "item": "Visit notes",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended",
+          "source": "no source named",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "Prior lipids, TSH and ferritin, and dates and results of all cancer screening.",
+          "then": "",
+          "alternatives": []
+        },
+        {
+          "step": "Cognitive behavioral therapy for insomnia",
+          "problem": "Short, broken sleep",
+          "kind": "referral",
+          "order": {
+            "kind": "Referral",
+            "item": "Sleep medicine",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended, strong",
+          "source": "AASM 2021 behavioral treatment guideline; ACP 2016",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "Fixed wake time, out of bed when awake, no email in bed; four to six sessions.",
+          "then": "",
+          "alternatives": [
+            "Digital CBT-I program"
+          ]
+        },
+        {
+          "step": "Oral iron",
+          "problem": "Low iron stores",
+          "kind": "medicine",
+          "order": {
+            "kind": "Prescription",
+            "item": "Ferrous sulfate",
+            "strength": "325 mg (65 mg elemental iron)",
+            "directions": "One tablet every other morning, apart from coffee, tea and calcium"
+          },
+          "strength": "suggested",
+          "source": "no source named",
+          "when": "this visit",
+          "waits_on": "",
+          "in_practice": "Alternate days absorb better; constipation is the usual side effect; energy may improve within weeks.",
+          "then": "",
+          "alternatives": []
+        },
+        {
+          "step": "Colonoscopy",
+          "problem": "Low iron stores",
+          "kind": "referral",
+          "order": {
+            "kind": "Referral",
+            "item": "Gastroenterology",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended, USPSTF grade A for screening",
+          "source": "USPSTF 2021; AGA 2020 Iron Deficiency Anemia Guideline",
+          "when": "after this visit",
+          "waits_on": "Any prior colonoscopy report",
+          "in_practice": "Serves screening and the iron question together; add upper endoscopy if postmenopausal.",
+          "then": "",
+          "alternatives": []
+        },
+        {
+          "step": "Exercise plan: swimming and strength training",
+          "problem": "Low fitness",
+          "kind": "lifestyle",
+          "order": null,
+          "strength": "recommended",
+          "source": "HHS Physical Activity Guidelines 2018",
+          "when": "this visit",
+          "waits_on": "",
+          "in_practice": "Back to the pool three mornings weekly, strength training twice weekly, building over eight weeks.",
+          "then": "",
+          "alternatives": []
+        },
+        {
+          "step": "Coronary artery calcium score",
+          "problem": "High lipoprotein(a)",
+          "kind": "test",
+          "order": {
+            "kind": "Imaging",
+            "item": "Coronary artery calcium score (CT)",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "suggested; her risk enhancers justify it despite a low estimate",
+          "source": "2018 AHA/ACC Cholesterol Guideline",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "Non-contrast CT with low radiation, read against women her age.",
+          "then": "Any calcium: statin, LDL-C under 70 mg/dL. Zero: rescan in 3 to 5 years.",
+          "alternatives": [
+            "Moderate-intensity statin now, without a scan"
+          ]
+        },
+        {
+          "step": "Celiac serology",
+          "problem": "Low iron stores",
+          "kind": "test",
+          "order": {
+            "kind": "Lab",
+            "item": "Celiac serology (tTG-IgA, total IgA)",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "suggested",
+          "source": "AGA 2020 Iron Deficiency Anemia Guideline",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "Drawn on her usual diet, before any gluten reduction.",
+          "then": "If positive, duodenal biopsy at the endoscopy.",
+          "alternatives": []
+        },
+        {
+          "step": "Follow-up blood kit at 12 weeks",
+          "problem": "Borderline thyroid result",
+          "kind": "monitoring",
+          "order": {
+            "kind": "Home test kit",
+            "item": "Follow-up blood kit",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended",
+          "source": "no source named",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "TSH, free T4, ferritin and complete blood count together.",
+          "then": "If TSH stays raised, TPO antibodies; treat only at TSH 10 mIU/L or above.",
+          "alternatives": []
+        },
+        {
+          "step": "Vitamin D3",
+          "problem": "Low vitamin D",
+          "kind": "medicine",
+          "order": {
+            "kind": "Prescription",
+            "item": "Cholecalciferol (vitamin D3)",
+            "strength": "1,000 IU",
+            "directions": "One capsule daily with a meal"
+          },
+          "strength": "suggested",
+          "source": "Bone Health and Osteoporosis Foundation 2022 Clinician's Guide",
+          "when": "this visit",
+          "waits_on": "",
+          "in_practice": "Dietary calcium near 1,200 mg/day rather than calcium tablets.",
+          "then": "",
+          "alternatives": []
+        }
+      ],
+      "screening_due": [
+        {
+          "name": "Colorectal cancer screening",
+          "why": "Adults 45 to 75; USPSTF 2021, A from 50."
+        },
+        {
+          "name": "Breast cancer screening (mammogram)",
+          "why": "Women 40 to 74, every two years; USPSTF 2024, B."
+        },
+        {
+          "name": "Cervical cancer screening",
+          "why": "Women 30 to 65, HPV test every 5 years; USPSTF 2018, A."
+        },
+        {
+          "name": "Osteoporosis screening (bone density scan)",
+          "why": "Postmenopausal women under 65 at raised risk; USPSTF 2025, B."
+        },
+        {
+          "name": "Depression screening",
+          "why": "All adults; USPSTF 2023, B."
+        },
+        {
+          "name": "Anxiety screening",
+          "why": "Adults under 65; USPSTF 2023, B."
+        },
+        {
+          "name": "Hepatitis C screening",
+          "why": "Once for adults 18 to 79; USPSTF 2020, B."
+        },
+        {
+          "name": "Hepatitis B screening",
+          "why": "Once for all adults; CDC 2023."
+        },
+        {
+          "name": "HIV screening",
+          "why": "Once for ages 15 to 65; USPSTF 2019, A."
+        }
+      ],
+      "considered_not_offered": [
+        "Home sleep apnea test",
+        "Hypnotic medicine for sleep",
+        "Levothyroxine",
+        "Aspirin for primary prevention",
+        "Coronary CT angiography",
+        "Cardiopulmonary exercise test",
+        "Repeat Lp(a)",
+        "Lp(a)-lowering trial"
+      ]
+    }
+  },
+  "samuel-reed": {
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "written_at": "2026-11-25T19:12:25.655Z",
+    "prompt": "e893b933f44b",
+    "plan": {
+      "critical_risks": [
+        {
+          "outcome": "Stroke, heart attack or heart failure",
+          "reads": [
+            {
+              "risk_id": "risk:prevent-total-cvd-first-event-risk-10y",
+              "applies": true,
+              "why_not": ""
+            },
+            {
+              "risk_id": "risk:prevent-ascvd-first-event-risk-10y",
+              "applies": true,
+              "why_not": ""
+            },
+            {
+              "risk_id": "risk:prevent-heart-failure-first-incident-risk-10y",
+              "applies": true,
+              "why_not": ""
+            },
+            {
+              "risk_id": "risk:prevent-total-cvd-first-event-risk-30y",
+              "applies": false,
+              "why_not": "PREVENT 30-year estimates were derived only for ages 30 to 59."
+            },
+            {
+              "risk_id": "risk:prevent-ascvd-first-event-risk-30y",
+              "applies": false,
+              "why_not": "Same age limit as the total CVD 30-year estimate."
+            },
+            {
+              "risk_id": "risk:prevent-heart-failure-first-incident-risk-30y",
+              "applies": false,
+              "why_not": "Same age limit as the total CVD 30-year estimate."
+            }
+          ],
+          "driven_by": [
+            "Tobacco use disorder, current smoker",
+            "Chronic kidney disease with albuminuria",
+            "Hyperlipidemia, above goal on statin",
+            "Hypertension, above goal on treatment",
+            "Prediabetes",
+            "Physical inactivity and low fitness"
+          ]
+        },
+        {
+          "outcome": "Aggressive prostate cancer",
+          "reads": [
+            {
+              "risk_id": "risk:pbcg-high-grade-cancer-on-biopsy",
+              "applies": false,
+              "why_not": "Leaves out his BRCA2 variant, which raises the chance of aggressive cancer; MRI and urology decide."
+            },
+            {
+              "risk_id": "risk:pbcg-low-grade-cancer-on-biopsy",
+              "applies": false,
+              "why_not": "Same omission of his BRCA2 variant."
+            },
+            {
+              "risk_id": "risk:pbcg-no-cancer-on-biopsy",
+              "applies": false,
+              "why_not": "Same omission; likely overstates his chance of a benign biopsy."
+            }
+          ],
+          "driven_by": [
+            "Elevated PSA in a BRCA2 carrier",
+            "BRCA2 pathogenic variant"
+          ]
+        },
+        {
+          "outcome": "Lung cancer",
+          "reads": [
+            {
+              "risk_id": "risk:plcom2012-lung-cancer-incidence-6y",
+              "applies": true,
+              "why_not": ""
+            }
+          ],
+          "driven_by": [
+            "Tobacco use disorder, current smoker"
+          ]
+        },
+        {
+          "outcome": "Kidney failure",
+          "reads": [
+            {
+              "risk_id": "risk:kfre-kidney-failure-risk-5y",
+              "applies": true,
+              "why_not": "Rests on one eGFR and one UACR; chronicity and cystatin C not yet in hand."
+            },
+            {
+              "risk_id": "risk:kfre-kidney-failure-risk-2y",
+              "applies": true,
+              "why_not": "Same single draw."
+            }
+          ],
+          "driven_by": [
+            "Chronic kidney disease with albuminuria",
+            "Hypertension, above goal on treatment"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "link": "Vascular risk drivers",
+          "claim": "Smoking, lipids and blood pressure above goal, and insulin resistance act on the same arteries, so together they drive his stroke risk and most likely his kidney disease.",
+          "problems": [
+            {
+              "name": "Tobacco use disorder, current smoker",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "Abstinence, 0 cigarettes a day",
+              "facts": [
+                "intake:tobacco",
+                "intake:concerns",
+                "lab:hscrp"
+              ],
+              "assessment": "His heaviest single driver of stroke, heart attack, lung cancer and kidney decline, and quitting at 68 still lowers stroke and heart attack risk within a few years."
+            },
+            {
+              "name": "Chronic kidney disease with albuminuria",
+              "status": "to confirm",
+              "confirm_by": "An earlier reduced eGFR or raised UACR in his records, or the same on repeat at 3 months.",
+              "goal": "UACR under 30 mg/g; eGFR loss under 3 mL/min/1.73m² a year",
+              "facts": [
+                "lab:egfr",
+                "lab:creatinine",
+                "lab:uacr",
+                "lab:urine_protein",
+                "lab:bun"
+              ],
+              "assessment": "Reduced filtration with moderately increased albuminuria on one draw, most likely hypertensive and vascular, would place him at stage G3b A2 and adds heavily to his cardiovascular risk."
+            },
+            {
+              "name": "Hyperlipidemia, above goal on statin",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "LDL-C under 70 mg/dL and ApoB under 80 mg/dL",
+              "facts": [
+                "lab:ldl_c",
+                "lab:apob",
+                "lab:non_hdl_c",
+                "lab:triglycerides",
+                "lab:hdl",
+                "lab:lpa",
+                "medicine:statin",
+                "intake:conditions"
+              ],
+              "assessment": "On an unnamed statin his LDL-C, ApoB and non-HDL cholesterol remain above goal for a man with kidney disease who smokes, so the statin likely needs intensifying."
+            },
+            {
+              "name": "Hypertension, above goal on treatment",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "Under 130/80 mmHg at home; under 120 mmHg systolic if tolerated",
+              "facts": [
+                "reading:systolic_bp",
+                "medicine:blood-pressure-medicine",
+                "intake:conditions"
+              ],
+              "assessment": "One home systolic reading sits above goal on his current pill, so a week of home readings decides how far to intensify, preferably with a kidney-protective agent."
+            },
+            {
+              "name": "Prediabetes",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "HbA1c under 5.7%",
+              "facts": [
+                "lab:hba1c",
+                "lab:hba1c_mmol_mol",
+                "lab:fasting_glucose",
+                "lab:homa_ir",
+                "lab:fasting_insulin",
+                "reading:bmi"
+              ],
+              "assessment": "HbA1c, fasting glucose and HOMA-IR agree on insulin resistance short of diabetes, best treated with activity rather than a pill."
+            },
+            {
+              "name": "Physical inactivity and low fitness",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "150 minutes a week of moderate activity, strength work twice a week",
+              "facts": [
+                "wearable:steps",
+                "wearable:active_minutes",
+                "wearable:vo2max",
+                "intake:goals"
+              ],
+              "assessment": "Very little daily activity and a VO₂ max below the median for his age threaten the summers on the boat he wants more directly than any lab value."
+            }
+          ]
+        },
+        {
+          "link": "BRCA2 and the prostate",
+          "claim": "His BRCA2 variant makes a raised PSA more likely to mean aggressive cancer and puts his daughter and sister at risk.",
+          "problems": [
+            {
+              "name": "Elevated PSA in a BRCA2 carrier",
+              "status": "to confirm",
+              "confirm_by": "Prostate MRI and urology review, with repeat PSA.",
+              "goal": "Significant cancer excluded, or found and staged early",
+              "facts": [
+                "lab:psa",
+                "gene:BRCA2"
+              ],
+              "assessment": "A PSA above range in a BRCA2 carrier warrants MRI and urology now, since prostate cancers in these men are more often aggressive."
+            },
+            {
+              "name": "BRCA2 pathogenic variant",
+              "status": "established",
+              "confirm_by": "",
+              "goal": "Cascade testing offered to his daughter and sister",
+              "facts": [
+                "gene:BRCA2",
+                "intake:background",
+                "intake:family"
+              ],
+              "assessment": "A pathogenic BRCA2 variant raises his risk of aggressive prostate, pancreatic and male breast cancer, and each child and sibling has a 1 in 2 chance of carrying it."
+            }
+          ]
+        }
+      ],
+      "accounting": [
+        {
+          "fact": "reading:systolic_bp",
+          "under": "Hypertension, above goal on treatment",
+          "reason": ""
+        },
+        {
+          "fact": "lab:hba1c",
+          "under": "Prediabetes",
+          "reason": ""
+        },
+        {
+          "fact": "lab:hba1c_mmol_mol",
+          "under": "Prediabetes",
+          "reason": ""
+        },
+        {
+          "fact": "lab:fasting_glucose",
+          "under": "Prediabetes",
+          "reason": ""
+        },
+        {
+          "fact": "lab:homa_ir",
+          "under": "Prediabetes",
+          "reason": ""
+        },
+        {
+          "fact": "lab:ldl_c",
+          "under": "Hyperlipidemia, above goal on statin",
+          "reason": ""
+        },
+        {
+          "fact": "lab:apob",
+          "under": "Hyperlipidemia, above goal on statin",
+          "reason": ""
+        },
+        {
+          "fact": "lab:non_hdl_c",
+          "under": "Hyperlipidemia, above goal on statin",
+          "reason": ""
+        },
+        {
+          "fact": "lab:triglycerides",
+          "under": "Hyperlipidemia, above goal on statin",
+          "reason": ""
+        },
+        {
+          "fact": "lab:hscrp",
+          "under": "Tobacco use disorder, current smoker",
+          "reason": ""
+        },
+        {
+          "fact": "lab:egfr",
+          "under": "Chronic kidney disease with albuminuria",
+          "reason": ""
+        },
+        {
+          "fact": "lab:creatinine",
+          "under": "Chronic kidney disease with albuminuria",
+          "reason": ""
+        },
+        {
+          "fact": "lab:uacr",
+          "under": "Chronic kidney disease with albuminuria",
+          "reason": ""
+        },
+        {
+          "fact": "lab:urine_protein",
+          "under": "Chronic kidney disease with albuminuria",
+          "reason": ""
+        },
+        {
+          "fact": "lab:bun",
+          "under": "Chronic kidney disease with albuminuria",
+          "reason": ""
+        },
+        {
+          "fact": "lab:psa",
+          "under": "Elevated PSA in a BRCA2 carrier",
+          "reason": ""
+        },
+        {
+          "fact": "gene:BRCA2",
+          "under": "BRCA2 pathogenic variant",
+          "reason": ""
+        },
+        {
+          "fact": "wearable:active_minutes",
+          "under": "Physical inactivity and low fitness",
+          "reason": ""
+        },
+        {
+          "fact": "lab:vitamin_d_25_oh",
+          "under": null,
+          "reason": "Insufficiency, not deficiency; no change in care at this visit."
+        },
+        {
+          "fact": "wearable:sleep_duration",
+          "under": null,
+          "reason": "He reports sleeping well and overnight oxygen readings are unremarkable."
+        },
+        {
+          "fact": "symptom:recording",
+          "under": null,
+          "reason": "He reports no symptoms: no chest pain, fatigue or poor sleep."
+        }
+      ],
+      "needed_to_decide": [
+        {
+          "ask": "Was his kidney function reduced before this draw, and for how long?",
+          "serves": "Chronic kidney disease with albuminuria",
+          "decides": "Confirms chronic kidney disease now, starting dapagliflozin and nephrology referral.",
+          "best": "Prior laboratory results from his physician"
+        },
+        {
+          "ask": "Does cystatin C confirm the reduced filtration?",
+          "serves": "Kidney failure",
+          "decides": "Kidney stage, kidney failure risk and drug dosing.",
+          "best": "Cystatin C with eGFR"
+        },
+        {
+          "ask": "Is there a structural or obstructive cause, such as bladder outlet obstruction?",
+          "serves": "Chronic kidney disease with albuminuria",
+          "decides": "Redirects kidney care toward relieving obstruction or another cause.",
+          "best": "Abdominal ultrasound"
+        },
+        {
+          "ask": "Does MRI show a lesion likely to be significant cancer?",
+          "serves": "Aggressive prostate cancer",
+          "decides": "Whether biopsy proceeds, and whether it is targeted.",
+          "best": "Prostate MRI, multiparametric"
+        },
+        {
+          "ask": "Does his home blood pressure average above goal on his current medicine?",
+          "serves": "Hypertension, above goal on treatment",
+          "decides": "Whether to intensify, and how far.",
+          "best": "Home blood pressure log, 7 days"
+        }
+      ],
+      "plan": [
+        {
+          "step": "Varenicline with a quit date",
+          "problem": "Tobacco use disorder, current smoker",
+          "kind": "medicine",
+          "order": {
+            "kind": "Prescription",
+            "item": "Varenicline",
+            "strength": "0.5 mg and 1 mg tablets, starter pack",
+            "directions": "0.5 mg daily days 1 to 3, 0.5 mg twice daily days 4 to 7, then 1 mg twice daily for 12 weeks"
+          },
+          "strength": "recommended, USPSTF grade A",
+          "source": "USPSTF 2021 Tobacco Cessation; ACC 2018 Expert Consensus Decision Pathway on Tobacco Cessation",
+          "when": "this visit",
+          "waits_on": "Allergies, not answered at intake",
+          "in_practice": "Answer his question plainly: quitting at 68 still cuts stroke risk. Quit date within 2 weeks.",
+          "then": "Check in at 2 to 4 weeks; extend 12 weeks if abstinent.",
+          "alternatives": [
+            "Nicotine patch with nicotine lozenge"
+          ]
+        },
+        {
+          "step": "Prostate MRI, multiparametric",
+          "problem": "Elevated PSA in a BRCA2 carrier",
+          "kind": "test",
+          "order": {
+            "kind": "Imaging",
+            "item": "Prostate MRI, multiparametric",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended",
+          "source": "AUA/SUO 2023 Early Detection of Prostate Cancer",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "Group II gadolinium is safe at his kidney function; biparametric if contrast is declined.",
+          "then": "PI-RADS 3 or higher leads to targeted biopsy.",
+          "alternatives": []
+        },
+        {
+          "step": "Urology referral",
+          "problem": "Elevated PSA in a BRCA2 carrier",
+          "kind": "referral",
+          "order": {
+            "kind": "Referral",
+            "item": "Urology",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended",
+          "source": "AUA/SUO 2023 Early Detection of Prostate Cancer",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "Booked so the MRI is in hand at the first visit, with his BRCA2 report.",
+          "then": "Biopsy decision from MRI, repeat PSA and BRCA2 status.",
+          "alternatives": []
+        },
+        {
+          "step": "Genetic counseling referral",
+          "problem": "BRCA2 pathogenic variant",
+          "kind": "referral",
+          "order": {
+            "kind": "Referral",
+            "item": "Genetic counseling",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended",
+          "source": "no source named",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "Cascade testing for his daughter and sister; each has a 1 in 2 chance.",
+          "then": "Pancreatic surveillance only if a relative has pancreatic cancer.",
+          "alternatives": []
+        },
+        {
+          "step": "Atorvastatin, high intensity",
+          "problem": "Hyperlipidemia, above goal on statin",
+          "kind": "medicine",
+          "order": {
+            "kind": "Prescription",
+            "item": "Atorvastatin",
+            "strength": "40 mg",
+            "directions": "One tablet by mouth daily"
+          },
+          "strength": "recommended, KDIGO 1A for statin in CKD",
+          "source": "KDIGO 2013 Lipid Management in CKD; ACC/AHA 2018 Cholesterol",
+          "when": "this visit",
+          "waits_on": "Name and dose of his current statin; allergies",
+          "in_practice": "Replaces his statin unless it is already high intensity, in which case ezetimibe 10 mg is added.",
+          "then": "Lipid panel and ApoB at 8 weeks toward LDL-C under 70 mg/dL.",
+          "alternatives": [
+            "Rosuvastatin 10 mg daily"
+          ]
+        },
+        {
+          "step": "Losartan for blood pressure and albuminuria",
+          "problem": "Hypertension, above goal on treatment",
+          "kind": "medicine",
+          "order": {
+            "kind": "Prescription",
+            "item": "Losartan",
+            "strength": "50 mg",
+            "directions": "One tablet by mouth each morning"
+          },
+          "strength": "suggested, ACC/AHA IIa; KDIGO 2C",
+          "source": "ACC/AHA 2017 Hypertension; KDIGO 2021 Blood Pressure in CKD",
+          "when": "this visit",
+          "waits_on": "Name of his blood pressure medicine, which may already be one; allergies",
+          "in_practice": "Replaces or joins his current pill; titrated toward home readings under 130/80 mmHg.",
+          "then": "Potassium and creatinine on the 4-week blood kit; up to 30% creatinine rise acceptable.",
+          "alternatives": [
+            "Lisinopril 10 mg daily"
+          ]
+        },
+        {
+          "step": "Home blood pressure log, 7 days",
+          "problem": "Hypertension, above goal on treatment",
+          "kind": "monitoring",
+          "order": null,
+          "strength": "recommended, ACC/AHA Class I",
+          "source": "ACC/AHA 2017 Hypertension",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "Clinic cuff, two readings each morning and evening for 7 days.",
+          "then": "Average at or above 130/80 mmHg means titrating losartan.",
+          "alternatives": []
+        },
+        {
+          "step": "Prior laboratory results from his physician",
+          "problem": "Chronic kidney disease with albuminuria",
+          "kind": "test",
+          "order": {
+            "kind": "Records request",
+            "item": "Laboratory results",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended",
+          "source": "KDIGO 2024 CKD Evaluation and Management",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "From his prescribing physician: past creatinine, UACR, PSA and lipids, with his medicine list.",
+          "then": "Earlier reduced filtration confirms chronic kidney disease without waiting 3 months.",
+          "alternatives": []
+        },
+        {
+          "step": "Cystatin C with eGFR",
+          "problem": "Chronic kidney disease with albuminuria",
+          "kind": "test",
+          "order": {
+            "kind": "Lab",
+            "item": "Cystatin C with eGFR",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended",
+          "source": "KDIGO 2024 CKD Evaluation and Management",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "On a follow-up blood kit at 4 weeks with renal function panel, UACR and potassium.",
+          "then": "If kidney disease persists: dapagliflozin 10 mg daily and nephrology referral.",
+          "alternatives": []
+        },
+        {
+          "step": "Abdominal ultrasound",
+          "problem": "Chronic kidney disease with albuminuria",
+          "kind": "test",
+          "order": {
+            "kind": "Imaging",
+            "item": "Abdominal ultrasound",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended, USPSTF grade B for aneurysm",
+          "source": "USPSTF 2019 Abdominal Aortic Aneurysm; KDIGO 2024 CKD",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "One study: aorta, both kidneys and bladder volume after voiding.",
+          "then": "Aneurysm, obstruction or small scarred kidneys each change the plan.",
+          "alternatives": []
+        },
+        {
+          "step": "Low-dose chest CT",
+          "problem": "Tobacco use disorder, current smoker",
+          "kind": "test",
+          "order": {
+            "kind": "Imaging",
+            "item": "Low-dose chest CT, lung cancer screening",
+            "strength": "",
+            "directions": ""
+          },
+          "strength": "recommended, USPSTF grade B",
+          "source": "USPSTF 2021 Lung Cancer Screening",
+          "when": "after this visit",
+          "waits_on": "",
+          "in_practice": "Annual while smoking or within 15 years of quitting; reader grades any coronary calcium seen.",
+          "then": "Lung-RADS category sets the next scan.",
+          "alternatives": []
+        },
+        {
+          "step": "Walking and strength program",
+          "problem": "Physical inactivity and low fitness",
+          "kind": "lifestyle",
+          "order": null,
+          "strength": "recommended",
+          "source": "HHS Physical Activity Guidelines for Americans 2018",
+          "when": "this visit",
+          "waits_on": "",
+          "in_practice": "Brisk walking building to 30 minutes 5 days a week, strength twice weekly, framed around the boat.",
+          "then": "",
+          "alternatives": []
+        }
+      ],
+      "screening_due": [
+        {
+          "name": "Lung cancer screening, low-dose CT",
+          "why": "Age 50 to 80, 20 or more pack-years, current smoker; USPSTF 2021, B."
+        },
+        {
+          "name": "Abdominal aortic aneurysm, one-time ultrasound",
+          "why": "Men 65 to 75 who ever smoked; USPSTF 2019, B."
+        },
+        {
+          "name": "Colorectal cancer screening, FIT or colonoscopy",
+          "why": "Ages 45 to 75 without recent colonoscopy; USPSTF 2021, A from 50."
+        },
+        {
+          "name": "Hepatitis C antibody, once",
+          "why": "All adults 18 to 79, once; USPSTF 2020, B."
+        },
+        {
+          "name": "Clinical breast exam, annual",
+          "why": "Male BRCA2 carriers from age 35; NCCN high-risk assessment guideline."
+        }
+      ],
+      "considered_not_offered": [
+        "Coronary artery calcium score",
+        "Aspirin for primary prevention",
+        "12-lead ECG",
+        "Echocardiogram",
+        "Exercise stress test",
+        "Home sleep apnea test",
+        "Pancreatic cancer surveillance",
+        "Metformin for prediabetes",
+        "Vitamin D supplementation"
+      ]
+    }
+  }
+}

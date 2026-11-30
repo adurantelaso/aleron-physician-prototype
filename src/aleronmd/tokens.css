@@ -1,0 +1,182 @@
+/* AleronMD design system tokens: compiled from tokens.json by tooling/buildAleronmdTokens.mjs. Do not edit. */
+/* Aleron MD Product Design System v0.5 (tokens updated 2026-08-27), kito-laso.github.io/aleron-canonical-documents/product-design-system: tokens.json, tokens.css, components.css, components.json, icons.json, fonts/, icons/; merged 2026-11-25 */
+@font-face { font-family: "Hanken Grotesk"; src: url("../../assets/fonts/HankenGrotesk-Variable.ttf"); font-weight: 100 900; font-style: normal; font-display: swap; }
+:root, [data-theme="day"] {
+  --background: var(--paper);
+  --paper: #faf7f2;
+  --cream: #f5f1e8;
+  --ink: #1d1b18;
+  --navy: #252b3d;
+  --graphite: #15171c;
+  --weave-mid: #222831;
+  --gunmetal: #333e48;
+  --steel: #46555f;
+  --slate: #5a6378;
+  --gold: #c9a14e;
+  --lit-gold: #eacb7f;
+  --text-gold: #8a6a2f;
+  --ember: #a4452c;
+  --ember-lit: #d86b4f;
+  --slate-lit: #8c96ac;
+  --wordmark-on-dark: #efeae0;
+  --wordmark-on-light: #232325;
+  --gold-800: #655127;
+  --day-text-tertiary: #6e6a63;
+  --day-surface-card: #ffffff;
+  --day-surface-inset: #f1ede6;
+  --night-surface-inset: #20253a;
+  --night-surface-sunken: #1c2030;
+  --text-primary: var(--ink);
+  --text-secondary: var(--slate);
+  --text-tertiary: var(--day-text-tertiary);
+  --text-advisory: var(--text-gold);
+  --text-hazard: var(--ember);
+  --text-on-hazard: var(--cream);
+  --text-disabled: rgba(29,27,24,0.38);
+  --surface-card: var(--day-surface-card);
+  --surface-inset: var(--day-surface-inset);
+  --surface-sunken: var(--cream);
+  --surface-selected: var(--day-surface-inset);
+  --surface-hazard: var(--ember);
+  --border-subtle: rgba(29,27,24,0.10);
+  --border-default: rgba(29,27,24,0.18);
+  --border-strong: rgba(29,27,24,0.35);
+  --border-divider: rgba(29,27,24,0.07);
+  --focus-ring: var(--gold);
+  --button-primary: var(--ink);
+  --button-primary-hover: #000000;
+  --button-primary-text: var(--cream);
+  --button-secondary: var(--border-strong);
+  --button-secondary-hover: var(--ink);
+  --button-secondary-text: var(--text-primary);
+  --button-tertiary-text: var(--text-primary);
+  --button-tertiary-hover: var(--day-surface-inset);
+  --button-tertiary-text-hover: var(--text-primary);
+  --button-hazard: var(--ember);
+  --button-hazard-hover: #833723;
+  --button-hazard-text: var(--text-on-hazard);
+  --button-disabled: var(--day-surface-inset);
+  --button-disabled-text: var(--text-disabled);
+  --control-checked: var(--ink);
+  --control-checked-mark: var(--cream);
+  --control-track: var(--surface-inset);
+  --control-border: var(--border-strong);
+  --control-field: var(--paper);
+  --signal-forward: var(--gold);
+  --signal-hazard: var(--ember);
+  --signal-baseline: var(--slate);
+  --signal-unmodeled: #4a6fa5;
+  --scrim: rgba(29,27,24,0.28);
+  --shadow-raised: 0 12px 36px rgba(29,27,24,0.09);
+}
+[data-theme="night"] {
+  --background: var(--navy);
+  --text-primary: var(--cream);
+  --text-secondary: rgba(245,241,232,0.68);
+  --text-tertiary: rgba(245,241,232,0.55);
+  --text-advisory: var(--lit-gold);
+  --text-disabled: rgba(245,241,232,0.30);
+  --surface-card: var(--gunmetal);
+  --surface-inset: var(--night-surface-inset);
+  --surface-sunken: var(--night-surface-sunken);
+  --surface-selected: var(--gunmetal);
+  --border-subtle: rgba(245,241,232,0.08);
+  --border-default: rgba(245,241,232,0.14);
+  --border-strong: rgba(245,241,232,0.25);
+  --border-divider: rgba(245,241,232,0.09);
+  --button-primary: var(--cream);
+  --button-primary-hover: #ffffff;
+  --button-primary-text: var(--ink);
+  --button-secondary: var(--border-strong);
+  --button-secondary-hover: var(--cream);
+  --button-secondary-text: var(--text-primary);
+  --button-tertiary-text: var(--text-primary);
+  --button-tertiary-hover: var(--gunmetal);
+  --button-tertiary-text-hover: var(--text-primary);
+  --button-disabled: rgba(245,241,232,0.12);
+  --button-disabled-text: var(--text-disabled);
+  --control-checked: var(--cream);
+  --control-checked-mark: var(--ink);
+  --control-track: var(--surface-inset);
+  --control-border: var(--border-strong);
+  --control-field: var(--night-surface-inset);
+  --signal-hazard: var(--ember-lit);
+  --signal-baseline: rgba(245,241,232,0.68);
+  --scrim: rgba(0,0,0,0.48);
+  --shadow-raised: 0 0 0 1px rgba(245,241,232,0.10);
+}
+:root {
+  --space-1: 8px;
+  --space-2: 14px;
+  --space-3: 18px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 88px;
+  --space-9: 160px;
+  --s-2xs: 4px;
+  --s-xs: 8px;
+  --s-sm: 12px;
+  --s-md: 16px;
+  --s-lg: 24px;
+  --s-xl: 32px;
+  --s-2xl: 48px;
+  --s-3xl: 64px;
+  --air-row: 9px;
+  --air-group: 26px;
+  --air-tier: 20px;
+  --air-section: 44px;
+  --radius-none: 0;
+  --radius-icon: 22%;
+  --radius-full: 999px;
+  --radius-panel: 18px;
+  --radius-tier1: 16px;
+  --radius-tier2: 12px;
+  --radius-control: 10px;
+  --radius-tile: 4px;
+  --shadow-hard: 4px 4px 0 rgba(17,17,17,0.08);
+  --opacity-disabled: 0.5;
+  --nav-w: 188px;
+  --rail-hinge: 760px;
+  --page-max: 1240px;
+  --control-min-h: 44px;
+  --line-thin: 1px;
+  --line-focus: 2px;
+  --line-signal: 3px;
+  --z-raised: 100;
+  --z-overlay: 200;
+  --size-display: clamp(32px, 4vw, 48px);
+  --size-h1: 36px;
+  --size-h2: 26px;
+  --size-h3: 19px;
+  --size-lede: 18px;
+  --size-h4: 15.5px;
+  --size-text: 15.5px;
+  --size-small: 13px;
+  --size-audit: 11.5px;
+  --size-caption: 10.5px;
+  --w-display: 650;
+  --w-h1: 650;
+  --w-h2: 650;
+  --w-h3: 500;
+  --w-h4: 500;
+  --w-emphasis: 500;
+  --track-display: -0.015em;
+  --lh-display: 1.1;
+  --font-voice: 'PolySans', 'Hanken Grotesk', -apple-system, sans-serif;
+  --font-audit: 'Space Mono', ui-monospace, Menlo, monospace;
+  --font-display: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-platform: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.ui-display { font-family: var(--font-display); font-size: 48px; font-weight: 650; line-height: 1.1; letter-spacing: -0.015em; }
+.ui-h1 { font-family: var(--font-display); font-size: 36px; font-weight: 650; letter-spacing: -0.02em; }
+.ui-h2 { font-family: var(--font-display); font-size: 26px; font-weight: 650; }
+.ui-h3 { font-family: var(--font-platform); font-size: 19px; font-weight: 500; }
+.ui-h4 { font-family: var(--font-platform); font-size: 15.5px; font-weight: 500; }
+.ui-lede { font-family: var(--font-platform); font-size: 18px; font-weight: 400; }
+.ui-text { font-family: var(--font-platform); font-size: 15.5px; font-weight: 400; line-height: 1.6; }
+.ui-small { font-family: var(--font-platform); font-size: 13px; font-weight: 400; }
+.ui-value { font-family: var(--font-platform); font-size: 15.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ui-audit { font-family: var(--font-platform); font-size: 11.5px; font-weight: 400; }
+.ui-caption { font-family: var(--font-platform); font-size: 10.5px; font-weight: 400; }

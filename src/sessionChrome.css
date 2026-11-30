@@ -1,0 +1,106 @@
+/* Session chrome: the lock page and the account control at the foot of the rail.
+   Tokens come from styles.css :root. */
+
+/* The login page's fade, named once for the lock page that borrows it. */
+:root{--login-fade:linear-gradient(180deg,#232426 0%,#3b4662 100%)}
+/* Lock page. Signed-out sessions go to login.html, the landing site's login carried over
+   as it is. The lock page is its sibling, so it keeps that page's own colors (fade, panel,
+   cream), named once here; they are login.html's, not the product tokens, and change when the
+   sign-in pages do. Its type, space, layers and timing are the standard's: Inter in the type
+   styles, the spacing scale, a field and a button 48px tall (24px line, 12px above and below). */
+.session-gate{--gate-cream:#efeae0;--gate-ink:#242426;--gate-white:#ffffff;--gate-line:rgba(239,234,224,.22);--gate-muted:rgba(239,234,224,.68);--gate-label:rgba(239,234,224,.78);--gate-edge:rgba(239,234,224,.24);--gate-edge-strong:rgba(239,234,224,.34);--gate-wash:rgba(239,234,224,.06);--gate-hint:rgba(239,234,224,.42);--gate-off:rgba(239,234,224,.52);--gate-status:rgba(239,234,224,.7);--gate-error:#e8c99a;--gate-panel:rgba(44,50,64,.76);--gate-panel-shadow:0 28px 70px rgba(10,13,20,.22);--gate-mark-shadow:drop-shadow(0 1px 10px rgba(10,13,20,.45));--gate-ready-shadow:0 18px 40px rgba(16,20,32,.24);position:relative;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:var(--s-3xl) var(--s-lg);background:var(--login-fade);color:var(--gate-cream);font-family:var(--font-platform);overflow-x:hidden}
+.session-gate .brand{position:fixed;z-index:var(--layer-raised);left:4.166667vw;top:4.958678vh;width:clamp(94px,7.407407vw,128px);margin:0;filter:var(--gate-mark-shadow)}
+.session-gate .brand img{display:block;width:100%;height:auto}
+.session-panel{width:min(100%,430px);padding:var(--s-xl);border:1px solid var(--gate-line);border-radius:0;background:var(--gate-panel);box-shadow:var(--gate-panel-shadow)}
+.session-panel h1{margin:0;color:var(--gate-white);font-size:var(--size-h2);line-height:28px;font-weight:var(--w-h2);font-family:var(--font-display)}
+.session-lede{margin:var(--s-md) 0 0;color:var(--gate-muted);font-size:var(--size-text);line-height:24px}
+.session-panel form{display:grid;gap:var(--s-md);margin-top:var(--s-lg)}
+.session-panel label{display:grid;gap:var(--s-xs);color:var(--gate-label);font-size:var(--size-small);line-height:20px;font-weight:var(--w-emphasis)}
+.session-panel input{width:100%;border:1px solid var(--gate-edge);border-radius:0;padding:var(--s-sm) var(--s-md);color:var(--gate-cream);background:var(--gate-wash);font:inherit;font-size:var(--size-text);line-height:24px}
+.session-panel input::placeholder{color:var(--gate-hint)}
+.session-gate .session-submit{min-height:calc(2 * var(--s-sm) + 24px + 2px);margin-top:var(--s-xs);border:1px solid var(--gate-edge-strong);border-radius:0;padding:0 var(--s-md);color:var(--gate-off);background:var(--gate-wash);font:inherit;font-weight:var(--w-emphasis);cursor:not-allowed;transition:transform var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease);font-size:var(--size-text);line-height:20px}
+.session-gate .session-submit.is-ready{border-color:var(--gate-cream);color:var(--gate-ink);background:var(--gate-cream);box-shadow:var(--gate-ready-shadow);cursor:pointer}
+.session-gate .session-submit.is-ready:not(:disabled):hover{transform:translateY(-1px);background:var(--gate-white);border-color:var(--gate-white)}
+.session-gate .session-text-button{min-height:var(--target-min);margin-top:var(--s-md);border:0;border-radius:0;padding:0;color:var(--gate-muted);background:transparent;font:inherit;font-size:var(--size-text);line-height:20px;font-weight:var(--w-emphasis);cursor:pointer}
+.session-gate .session-text-button:hover{color:var(--gate-cream)}
+.session-status{min-height:20px;margin:var(--s-sm) 0 0;color:var(--gate-status);font-size:var(--size-small);line-height:20px}
+.session-status.is-error{color:var(--gate-error)}
+@media(max-width:860px){.session-gate{place-items:start center;padding-top:calc(var(--s-3xl) + var(--air-section))}.session-gate .brand{left:var(--s-lg);top:var(--s-lg)}}
+
+
+
+
+
+
+
+/* The menu floats over the page beside the rail, so the rail can scroll on its own and the menu
+   is never cut by it: main.js (placeAccountMenu) sets where it opens, above her name at the
+   foot of a chart's rail and under it on the dashboard's, at least her name's width. */
+.rail-account-menu{position:fixed;z-index:var(--layer-popover);left:var(--menu-left,0);top:var(--menu-top,auto);bottom:var(--menu-bottom,auto);width:max-content;min-width:max(var(--menu-width,0px),calc(var(--s-3xl)*2));display:grid;gap:var(--s-2xs);padding:var(--s-2xs);border:0;border-radius:var(--radius-control);background:var(--surface-card);box-shadow:var(--shadow-raised)}
+.rail-account-menu[hidden]{display:none}
+/* Menu items are the rail's own items (styles.css, .nav-item): a control's height, 32px on
+   a short window, and the control corner. */
+.rail-account-menu button,.rail-account-menu a{width:100%;min-height:var(--control-min-h);padding:0 var(--s-sm);border:0;border-radius:var(--radius-control);background:transparent;color:var(--text-primary);font-weight:400;text-align:left;cursor:pointer}
+.rail-account-menu a{display:flex;align-items:center;text-decoration:none}
+@media (max-height:720px){.rail-account-menu button,.rail-account-menu a{min-height:var(--s-xl)}}
+/* Drawn in on a short window, her initials keep the row's compact height, as every rail row does. */
+@media (max-height:720px){}
+.rail-account-menu button:hover,.rail-account-menu a:hover{background:var(--border-divider)}
+
+
+/* Kara's mark on either rail: her picture, small and round, in the place of a glyph, ringed
+   in the line the glyphs beside it are drawn in. It is a step larger than a glyph and gives
+   the step back in its margin, so her label lines up with the others. */
+.kara-mark{box-sizing:border-box;width:calc(var(--s-md) + var(--s-2xs));height:calc(var(--s-md) + var(--s-2xs));margin:calc(var(--s-2xs)/-2);border:1px solid currentColor;border-radius:50%;background:var(--surface-inset) url(../assets/images/kara-persona.jpg) center 32%/cover no-repeat}
+/* Open, her ring takes the heavier line as a glyph does. The half pixel is laid inside the
+   ring, so her picture keeps its size. */
+.nav-item.on .kara-mark,.rail-kara-toggle[aria-checked="true"] .kara-mark{box-shadow:inset 0 0 0 .5px currentColor}
+/* In a chart Kara AI Chat is switched on beside the page, not gone to (Jason, Nov 23). Her row
+   never takes the open section's field or weight, which say where she is. A switch at the row's
+   end says on or off, and on, her name reads in full ink. It is the chart's own switch
+   (Flagged only) in the rail's ink, its knob the same distance from either end. */
+
+
+.rail-kara-toggle[aria-checked="true"]{color:var(--text-primary)}
+
+
+/* The row that draws the rail in and out stands at the rail's foot, above the person signed
+   in. It is a section's row in every way, so it keeps to the glyphs' line open or drawn in
+   and never lies over the work area. */
+@media(max-width:860px){.rail-toggle{display:none}}
+/* With Collapse put away, a foot that held nothing else is not drawn: no rule over nothing. */
+
+@media(min-width:861px){.dashboard-shell{transition:grid-template-columns var(--dur-base) var(--ease)}}
+/* Drawn in, the rail is 64px and its hairline: twice the 32px from its outer edge to the
+   line the glyphs keep. It keeps its side padding, so nothing in it is moved. */
+.dashboard-shell.rail-min{--rail-width:var(--rail-width-closed)}
+/* What lies outside the shell and is measured from the rail's edge (the visit alert's strip,
+   Kara's panel and the width of a panel beside the chart, styles.css) takes the drawn-in
+   width from the root, as the shell takes it from its own rule. */
+:root:has(.dashboard-shell.rail-min){--rail-width:var(--rail-width-closed)}
+
+
+
+
+
+
+
+
+/* Drawn in, the switch is put away with her name. Her picture's ring, heavier and in full ink,
+   says she is on, and her panel stands beside the page. */
+.rail-switch{margin-left:auto}.rail-min .sidebar .rail-switch{display:none}
+.rail-min .sidebar .rail-alert-copy,.rail-min .sidebar .rail-alert-status{display:none}
+/* While the rail's edge is moving, its words keep to one line and are covered at the edge,
+   so they are wiped in as the rail opens and nothing reflows on the way. The logo and the
+   person are held to the rail's width for that long, so the cover falls at the edge. */
+.rail-moving .sidebar{white-space:nowrap}
+
+
+@media(prefers-reduced-motion:reduce){.dashboard-shell{transition:none}}
+
+
+
+
+
+
+

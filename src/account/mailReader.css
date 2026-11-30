@@ -1,0 +1,56 @@
+/* The physician's own mailbox, where Aleron's invitation arrives: a plain web mail reader
+   with a search bar, a folder list and the open message. It is hers, not an Aleron screen, so
+   none of Aleron's type or color is in the frame; only the letter inside (account.css) is
+   Aleron's. Its face, its weights and its colors are its own and named once here: a named
+   exception to the physician standard (decided Nov 20, stage H). Its spacing keeps the
+   standard's steps and sizes keep the reading floor. The frame is
+   decoration, hidden from assistive technology: the letter's button is the page's one
+   control. No mail product's name or mark is used. */
+html:has(.invitation-page){
+  --mail-ground:#f2f3f5;--mail-pane:#ffffff;--mail-ink:#1f2328;--mail-soft:#5c636b;
+  --mail-field:#e6e8eb;--mail-open:#dadde2;--mail-sender:#3f4a55;--mail-me:#6b5b95;--mail-on-dark:#ffffff;
+  --mail-font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mail-avatar:40px;
+  background:var(--mail-ground)
+}
+.invitation-page{margin:0;min-height:100vh;background:var(--mail-ground);color:var(--mail-ink);font-family:var(--mail-font)}
+.mail-reader{display:grid;grid-template-columns:calc(var(--s-3xl)*4) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh;font-size:var(--size-text);line-height:20px}
+.mail-reader svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* The bar: the reader's name, its search field, her initials. */
+.mail-bar{grid-column:1/-1;display:flex;align-items:center;gap:var(--air-group);height:var(--s-3xl);padding:0 var(--s-md) 0 var(--air-group)}
+.mail-mark{display:flex;align-items:center;gap:var(--s-xs);width:calc(var(--s-3xl)*4 - 2*var(--air-group));color:var(--mail-soft);font-size:var(--size-lede);line-height:28px}
+.mail-mark svg{width:26px;height:26px}
+.mail-search{display:flex;align-items:center;gap:var(--s-sm);flex:0 1 calc(var(--s-3xl)*11);height:calc(2 * var(--s-lg));padding:0 var(--s-md);border-radius:var(--s-xs);background:var(--mail-field);color:var(--mail-soft);font-size:var(--size-text);line-height:24px}
+.mail-me{display:grid;place-items:center;width:36px;height:36px;margin-left:auto;border-radius:50%;background:var(--mail-me);color:var(--mail-on-dark);font-size:var(--size-small);line-height:20px;font-weight:600}
+
+/* The folders, Inbox open. */
+.mail-folders{display:grid;align-content:start;gap:var(--s-2xs);padding:var(--s-xs) var(--s-xs) 0 0}
+.mail-compose{display:flex;align-items:center;gap:var(--s-sm);width:fit-content;height:calc(2 * var(--s-lg));margin:0 0 var(--s-md) var(--s-xs);padding:0 var(--air-group) 0 var(--s-md);border-radius:var(--s-sm);background:var(--mail-pane);box-shadow:var(--shadow-raised);font-weight:500}
+.mail-folder{display:flex;align-items:center;gap:var(--s-md);height:36px;padding:0 var(--s-md) 0 var(--air-group);border-radius:0 18px 18px 0;color:var(--mail-ink)}
+.mail-folder.is-open{background:var(--mail-open);font-weight:600}
+
+/* The open message: its subject, who it is from, to whom and when, then the letter. */
+.invitation{min-width:0;margin:0 var(--s-md) var(--s-md) 0;border-radius:var(--s-md);background:var(--mail-pane)}
+.invitation-header{padding:var(--air-group) var(--s-xl) 0}
+.invitation h1{margin:0 0 var(--air-group);font-size:var(--size-lede);line-height:28px;font-weight:400;color:var(--mail-ink)}
+.invitation-sender{display:flex;align-items:flex-start;gap:var(--s-md)}
+.mail-avatar{display:grid;place-items:center;flex:0 0 var(--mail-avatar);width:var(--mail-avatar);height:var(--mail-avatar);border-radius:var(--radius-full);background:var(--mail-sender);color:var(--mail-on-dark);font-size:var(--size-text);line-height:24px;font-weight:600}
+.invitation-from{display:grid;flex:1 1 auto;gap:var(--s-2xs);min-width:0}
+.invitation-from-line{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-md)}
+.invitation-from-line strong{font-weight:600}
+.invitation-to,.invitation-sent{color:var(--mail-soft);font-size:var(--size-small);line-height:20px}
+.invitation-sent{white-space:nowrap;font-variant-numeric:tabular-nums}
+.invitation-message{padding:var(--s-xl) var(--s-xl) var(--air-section) calc(var(--s-xl) + var(--mail-avatar) + var(--s-md))}
+
+@media(max-width:900px){
+  .mail-reader{grid-template-columns:minmax(0,1fr)}
+  .mail-folders{display:none}
+  .mail-mark{width:auto}
+  .invitation{margin:0 var(--s-xs) var(--s-xs)}
+}
+@media(max-width:600px){
+  .mail-mark span,.mail-search span{display:none}
+  .invitation-header{padding:var(--s-md) var(--s-md) 0}
+  .invitation-message{padding:var(--air-group) var(--s-md) var(--s-xl)}
+}

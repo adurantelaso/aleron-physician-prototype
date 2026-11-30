@@ -1,0 +1,36 @@
+// Source-reviewed additions for the first-heart-failure view. These are separate
+// from the generated action census; grades below apply its frozen Q/D/E/M rules.
+export const HF_PREVENTION_EVIDENCE = [
+  {
+    key: 'P1', slug: 'hf_prevention_statin_meta',
+    name: 'Statins: HF hospitalization',
+    measure: 'RR', estimate: 0.90, lower: 0.84, upper: 0.97,
+    confidence: 'LOW', projectionLabel: 'HF prevention',
+    sourceTitle: 'Preiss et al., European Heart Journal, 2015',
+    sourceUrl: 'https://doi.org/10.1093/eurheartj/ehv072',
+    sourceLocator: 'Abstract, Methods, Table 2 and sensitivity analyses',
+    followUp: 'Mean follow-up 4.3 years',
+    contrast: 'Statin versus placebo/usual care, or more versus less intensive statin, across 17 randomized trials. This is the observed treatment contrast, not an effect per 1 mmol/L LDL-C reduction.',
+    endpoint: 'First nonfatal HF hospitalization; HF within 30 days after myocardial infarction excluded',
+    population: 'Mixed primary and secondary prevention; a minority had mild HF at baseline (weighted 2.8% in trials reporting status). The no-baseline-HF sensitivity analysis was not statistically significant.',
+    gradingLabel: 'HF prevention grading',
+    gradingNote: 'Q1 starts HIGH; D2 lowers to MODERATE for heterogeneous HF definitions and incompletely prespecified ascertainment. E3 SUBSET_COMPONENT: hospitalization omits nonhospitalized incident HF. M7 gives LOW. Population and horizon transport are indirect; the pooled result is not a pure no-HF subgroup.',
+    projectionMethod: 'risk-ratio',
+  },
+  {
+    key: 'P2', slug: 'hf_prevention_hope3_rosuvastatin',
+    name: 'Rosuvastatin: HOPE-3 HF outcome',
+    measure: 'HR', estimate: 0.72, lower: 0.41, upper: 1.26,
+    confidence: 'LOW', projectionLabel: 'HF prevention',
+    sourceTitle: 'Yusuf et al., New England Journal of Medicine, 2016',
+    sourceUrl: 'https://doi.org/10.1056/NEJMoa1600176',
+    sourceLocator: 'Table 2, Heart failure row',
+    followUp: 'Median follow-up 5.6 years',
+    contrast: 'Rosuvastatin 10 mg daily versus placebo. HF occurred in 21/6361 versus 29/6344 participants. The HF-specific interval includes no benefit and possible harm.',
+    endpoint: 'Heart failure, separately reported component outcome',
+    population: 'Intermediate-risk adults without cardiovascular disease; men aged at least 55 years and women at least 60 years with additional risk factors.',
+    gradingLabel: 'HF prevention grading',
+    gradingNote: 'Q2 starts MODERATE; D1 lowers to LOW because the HF-specific interval crosses no effect. E1 DIRECT for incident HF; M9 gives LOW. This secondary component had only 50 events. Age and long-horizon transport are indirect.',
+    projectionMethod: 'proportional-hazards',
+  },
+];

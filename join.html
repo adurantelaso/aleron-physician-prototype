@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex,nofollow">
+<script data-publish-fixture>(function(){try{document.documentElement.setAttribute('data-copy','published');}catch(e){}try{var u=new URL(window.location.href);if(u.searchParams.get('fixture')!=='1'){u.searchParams.set('fixture','1');window.location.replace(u.pathname+u.search+u.hash);}}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aleron MD Create your sign-in</title>
+<meta name="description" content="Create your Aleron MD sign-in." />
+<link rel="stylesheet" href="./src/aleronmd/tokens.css?v=amd-2" />
+<link rel="stylesheet" href="./src/aleronmd/bundle.css?v=amd-2" />
+<link rel="stylesheet" href="./src/appBase.css?v=amd-1" />
+<style>
+/* Creating a sign-in: login.html's sibling, so it keeps that page's colors (named below). Its
+   type is the standard's, as the lock page's is: Inter from the app (tokens.css), no font
+   requests to anyone else, the type styles, the two weights, no tracked capitals, and space
+   on the scale. */
+:root {
+  --page-bg: #fffefb;
+  --hero-base: #414c6a;
+  --cream: #efeae0;
+  --ink: #242426;
+  --white: #ffffff;
+  --rust: #a2653b;
+  --navy: #2c3240;
+  --line: rgba(239,234,224,0.22);
+  --muted: rgba(239,234,224,0.68);
+  --cta-shadow: 0 18px 40px rgba(16, 20, 32, 0.24);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body {
+  min-height: 100vh;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: clamp(22px, 4vw, 64px);
+  color: var(--cream);
+  background: linear-gradient(180deg, #232426 0%, #3b4662 100%);
+  font-family: var(--font-platform);
+  font-weight: 400;
+  
+  font-size:var(--size-text);
+  line-height: 24px;
+  overflow-x: hidden;
+}
+
+body::before,
+body::after {
+  display: none;
+}
+
+.shell {
+  width: min(100%, 430px);
+  min-height: auto;
+  display: block;
+  transition: width var(--dur-base) var(--ease);
+}
+
+.brand {
+  position: fixed;
+  z-index: 4;
+  left: 4.166667vw;
+  top: 4.958678vh;
+  width: clamp(94px, 7.407407vw, 128px);
+  display: block;
+  color: var(--cream);
+  text-decoration: none;
+  filter: drop-shadow(0 1px 10px rgba(10, 13, 20, 0.45));
+}
+
+.brand img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.panel {
+  width: 100%;
+  padding: 32px;
+  border: 1px solid var(--line);
+  background: rgba(44,50,64,0.76);
+  box-shadow: 0 28px 70px rgba(10, 13, 20, 0.22);
+}
+
+.screen { display: none; }
+.screen.is-active { display: block; }
+
+h1 {
+  color: var(--white);
+  font-size:var(--size-h2);
+  font-weight: var(--w-emphasis);
+  line-height: 28px;
+}
+
+.lede {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size:var(--size-text);
+  line-height: 24px;
+}
+
+.auth-options {
+  display: grid;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.provider-button {
+  width: 100%;
+  min-height: 50px;
+  display: grid;
+  grid-template-columns: 22px 1fr 22px;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgba(239,234,224,0.34);
+  border-radius: 0;
+  padding: 0 16px;
+  color: var(--cream);
+  background: rgba(239,234,224,0.06);
+  font: inherit;
+  font-size:var(--size-text);
+  line-height: 20px;
+  font-weight: var(--w-emphasis);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.provider-button:hover {
+  transform: translateY(-1px);
+  border-color: var(--cream);
+  background: rgba(239,234,224,0.12);
+}
+
+.auth-status {
+  min-height: 20px;
+  margin-top: 12px;
+  color: rgba(239,234,224,0.7);
+  font-size:var(--size-small);
+  line-height: 20px;
+}
+
+.auth-status.error { color: #e8c99a; }
+
+form { display: grid; gap: 16px; margin-top: 24px; }
+label {
+  display: grid;
+  gap: 8px;
+  color: rgba(239,234,224,0.78);
+  font-size:var(--size-small);
+  line-height: 20px;
+  font-weight: var(--w-emphasis);
+}
+
+input {
+  width: 100%;
+  border: 1px solid rgba(239,234,224,0.24);
+  border-radius: 0;
+  padding: 12px 16px;
+  color: var(--cream);
+  background: rgba(239,234,224,0.06);
+  font: inherit;
+  font-size:var(--size-text);
+  line-height: 24px;
+  font-weight: 400;
+  outline: none;
+}
+input:focus { border-color: var(--cream); background: rgba(239,234,224,0.1); }
+input::placeholder { color: rgba(239,234,224,0.42); }
+
+.email-button {
+  min-height: 50px;
+  margin-top: 8px;
+  border: 1px solid rgba(239,234,224,0.34);
+  border-radius: 0;
+  padding: 0 16px;
+  color: rgba(239,234,224,0.52);
+  background: rgba(239,234,224,0.06);
+  font: inherit;
+  font-size:var(--size-text);
+  line-height: 20px;
+  font-weight: var(--w-emphasis);
+  cursor: not-allowed;
+  opacity: 1;
+  transition: transform var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.email-button.is-ready {
+  border-color: var(--cream);
+  color: var(--ink);
+  background: var(--cream);
+  box-shadow: var(--cta-shadow);
+  cursor: pointer;
+  opacity: 1;
+}
+.email-button.is-ready:hover { transform: translateY(-1px); background: var(--white); border-color: var(--white); }
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  border: 0;
+  padding: 0;
+  color: rgba(239,234,224,0.68);
+  background: transparent;
+  font: inherit;
+  font-size:var(--size-text);
+  line-height: 20px;
+  font-weight: var(--w-emphasis);
+  cursor: pointer;
+}
+.back-button:hover { color: var(--cream); }
+
+.account-card {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid rgba(239,234,224,0.16);
+  background: rgba(239,234,224,0.06);
+}
+.account-meta { display: flex; align-items: center; gap: 16px; }
+.account-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(239,234,224,0.18);
+  background: rgba(239,234,224,0.08);
+  color: var(--cream);
+}
+.account-icon svg { width: 21px; height: 21px; }
+.account-name { color: var(--cream); font-weight: var(--w-emphasis); }
+.account-email { color: rgba(239,234,224,0.58); font-size:var(--size-small); line-height: 20px; }
+.prototype-note { display: none; }
+.links {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  font-size:var(--size-text);
+  line-height: 20px;
+}
+a { color: var(--cream); text-underline-offset: 4px; }
+
+[hidden] { display: none !important; }
+.sent-to { color: var(--cream); white-space: nowrap; }
+.code-input { font-variant-numeric: tabular-nums; }
+.verify-links { margin-top: 10px; }
+.text-button {
+  border: 0;
+  padding: 0;
+  color: rgba(239,234,224,0.68);
+  background: transparent;
+  min-height: 24px;
+  font: inherit;
+  font-size:var(--size-text);
+  line-height: 20px;
+  font-weight: var(--w-emphasis);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.text-button:hover { color: var(--cream); }
+.text-button:disabled { color: rgba(239,234,224,0.42); cursor: default; }
+.provider-button.method { grid-template-columns: 1fr auto; text-align: left; }
+.method-detail { color: var(--muted); font-size:var(--size-small); line-height: 20px; font-weight: 400; }
+
+@media (max-width: 860px) {
+  body { place-items: start center; padding-top: 112px; }
+  .shell { min-height: auto; display: block; width: min(100%, 430px); }
+  .brand { left: 24px; top: 28px; }
+}
+
+@media (max-width: 520px) {
+  body { padding: 104px 20px 24px; }
+  .panel { padding: 26px 22px; }
+  .links { flex-direction: column; }
+}
+
+/* Creating an account, in the login's own vocabulary: the invited address as fixed text,
+   the authenticator key and the three policies. */
+.account-icon { font-size:var(--size-small); line-height: 20px; font-weight: var(--w-emphasis); }
+.wide-button { width: 100%; margin-top: 24px; }
+.app-key { display: block; margin-top: 8px; color: var(--cream); font-size:var(--size-text); line-height: 24px; font-weight: var(--w-emphasis); font-variant-numeric: tabular-nums; }
+.policies { margin-top: 24px; }
+.policy { padding: 16px 0; border-top: 1px solid rgba(239,234,224,0.16); }
+.policy:last-child { border-bottom: 1px solid rgba(239,234,224,0.16); }
+.policy-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.policy-name { color: var(--cream); font-weight: var(--w-emphasis); }
+.policy-covers { margin-top: 4px; color: var(--muted); font-size:var(--size-small); line-height: 20px; }
+.policy-text { display: grid; gap: 8px; margin-top: 16px; color: rgba(239,234,224,0.86); font-size:var(--size-text); line-height: 24px; }
+/* Her mobile number, asked only when she chooses a text message: one field with a plain
+   label, and what is wrong with it, at the reading sizes. */
+label.plain-label { font-size:var(--size-small); line-height: 20px; }
+</style>
+</head>
+<body>
+  <main class="shell">
+    <a class="brand" href="./site/" aria-label="Aleron MD"><img src="./assets/images/aleron-md-logo.png" alt="Aleron MD" /></a>
+    <section class="panel" aria-labelledby="create-title">
+      <div class="screen" data-screen="create">
+        <h1 id="create-title">Create your sign-in.</h1>
+        <div class="account-card">
+          <div class="account-meta">
+            <span class="account-icon" id="inviteInitials" aria-hidden="true"></span>
+            <div>
+              <div class="account-name" id="inviteName"></div>
+              <div class="account-email" id="inviteEmail"></div>
+            </div>
+          </div>
+        </div>
+
+        <form data-create-form>
+          <label>
+            Password
+            <input id="passwordInput" type="password" name="password" autocomplete="new-password" placeholder="At least 12 characters" />
+          </label>
+          <label>
+            Confirm password
+            <input id="confirmInput" type="password" name="confirm" autocomplete="new-password" placeholder="Password again" />
+          </label>
+          <button id="createButton" class="email-button" type="button" aria-disabled="true">Create sign-in</button>
+        </form>
+        <p class="auth-status" id="createStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="screen" data-screen="second">
+        <button class="back-button" type="button" data-back-to="create">Back</button>
+        <h1 id="second-title" style="margin-top: 24px;">Add a second step.</h1>
+        <p class="lede">Choose where your sign-in code goes.</p>
+        <div class="auth-options" aria-label="Second step options">
+          <button class="provider-button method" type="button" data-method="text">
+            <span>Text message</span>
+            <span class="method-detail"></span>
+          </button>
+          <button class="provider-button method" type="button" data-method="email">
+            <span>Email</span>
+            <span class="method-detail"></span>
+          </button>
+          <button class="provider-button method" type="button" data-method="app">
+            <span>Authenticator app</span>
+            <span class="method-detail"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="screen" data-screen="phone">
+        <button class="back-button" type="button" data-back-to="second">Back</button>
+        <h1 id="phone-title" style="margin-top: 24px;">Add your mobile number.</h1>
+        <p class="lede">We text your sign-in code to this number.</p>
+        <form data-phone-form>
+          <label class="plain-label">
+            Mobile number
+            <input id="phoneInput" type="tel" name="phone" inputmode="tel" autocomplete="tel-national" placeholder="(000) 000-0000" />
+          </label>
+          <button id="phoneButton" class="email-button" type="button" aria-disabled="true">Text me a code</button>
+        </form>
+        <p class="auth-status reading" id="phoneStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="screen" data-screen="verify">
+        <button class="back-button" type="button" id="verifyBack" data-back-to="second">Back</button>
+        <h1 id="verify-title" style="margin-top: 24px;">Verify it’s you.</h1>
+        <p class="lede" id="verifyLede"></p>
+        <form data-verify-form>
+          <label>
+            Verification code
+            <input id="codeInput" class="code-input" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />
+          </label>
+          <button id="verifyButton" class="email-button" type="button" aria-disabled="true">Verify</button>
+        </form>
+        <p class="auth-status" id="verifyStatus" aria-live="polite"></p>
+        <div class="links verify-links">
+          <button id="resendButton" class="text-button" type="button">Resend code</button>
+          <button id="otherWayButton" class="text-button" type="button">Try another way</button>
+        </div>
+      </div>
+
+      <div class="screen" data-screen="terms">
+        <h1 id="terms-title">Agree to Aleron’s terms.</h1>
+        <div class="policies" id="policyList"></div>
+        <button id="agreeButton" class="email-button is-ready wide-button" type="button">Agree and continue</button>
+        <p class="auth-status" id="termsStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="screen" data-screen="incomplete">
+        <h1 id="incomplete-title">This link is not complete.</h1>
+        <p class="lede">Open the link in your invitation from Aleron again, or log in if your sign-in exists.</p>
+        <div class="links">
+          <a id="loginLink" href="./login.html">Log in</a>
+        </div>
+      </div>
+
+    </section>
+  </main>
+  <script type="module">
+    import { loadClinicianAccount, seedTimeZone } from './src/account/clinicianAccount.js?v=account-2';
+    import { accountPhase, completeItem, invitationUsed, itemDone, readAccount, restartSetup, startSetup } from './src/account/accountState.js?v=account-7';
+    import { POLICIES, POLICY_VERSION } from './src/account/policies.js?v=account-2';
+    import { PHONE_PROBLEM, makeAuthenticatorKey, maskPhone, passwordProblem, usPhoneDigits } from './src/account/signInSetup.js?v=account-3';
+
+    const screens = document.querySelectorAll('[data-screen]');
+    const passwordInput = document.getElementById('passwordInput');
+    const confirmInput = document.getElementById('confirmInput');
+    const createButton = document.getElementById('createButton');
+    const createStatus = document.getElementById('createStatus');
+    const codeInput = document.getElementById('codeInput');
+    const verifyButton = document.getElementById('verifyButton');
+    const verifyStatus = document.getElementById('verifyStatus');
+    const verifyLede = document.getElementById('verifyLede');
+    const resendButton = document.getElementById('resendButton');
+    const otherWayButton = document.getElementById('otherWayButton');
+    const methodButtons = document.querySelectorAll('[data-method]');
+    const phoneInput = document.getElementById('phoneInput');
+    const phoneButton = document.getElementById('phoneButton');
+    const phoneStatus = document.getElementById('phoneStatus');
+    const verifyBack = document.getElementById('verifyBack');
+
+    const RESEND_WAIT_SECONDS = 30;
+    const CODE_LIFETIME_MINUTES = 10;
+    const SESSION_KEY = 'aleron.physician.session';
+    // The setup belongs to this tab (accountState.js): its record and the calendar it sets.
+    const storage = window.sessionStorage;
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('invite') ?? '';
+    const challenge = { method: 'text', sentAt: 0, key: '', phone: '' };
+    let resendTimer = null;
+
+    // The address every later page is opened with: this page's own, without the invitation.
+    function onward() {
+      const next = new URLSearchParams(window.location.search);
+      next.delete('invite');
+      const text = next.toString();
+      return text ? `?${text}` : '';
+    }
+
+    function showScreen(name) {
+      screens.forEach((screen) => {
+        screen.classList.toggle('is-active', screen.dataset.screen === name);
+      });
+    }
+
+    document.querySelector('a.brand').href = './site/' + onward();
+    document.getElementById('loginLink').href = './login.html' + onward();
+
+    const account = await loadClinicianAccount();
+    const initials = [account.physician.givenName, account.physician.familyName].map((part) => part.charAt(0)).join('');
+    document.getElementById('inviteInitials').textContent = initials;
+    document.getElementById('inviteName').textContent = [account.physician.givenName, account.physician.familyName].join(' ') + (account.physician.credential ? `, ${account.physician.credential}` : '');
+    document.getElementById('inviteEmail').textContent = account.email;
+
+    function maskEmail(value) {
+      const [name, domain] = value.split('@');
+      return `${name.slice(0, 1)}••••@${domain}`;
+    }
+
+    // Where the code goes: the number she typed for a text message, masked as the login page
+    // masks one; the invited address for email, since the invitation went to it.
+    function destinationFor(method) {
+      if (method === 'text') return maskPhone(challenge.phone);
+      if (method === 'email') return maskEmail(account.email);
+      return '';
+    }
+    // The choice names only the address: nothing has asked for her phone yet.
+    methodButtons.forEach((button) => {
+      button.querySelector('.method-detail').textContent = button.dataset.method === 'email' ? destinationFor('email') : '';
+    });
+
+    function signedIn() {
+      try { return window.sessionStorage.getItem(SESSION_KEY) === 'active'; } catch (error) { return false; }
+    }
+
+    // Create the sign-in: a password for the address she was invited at. Aleron's team
+    // verified her before the invitation, so the address is the account.
+    function updateCreateState() {
+      const ready = !passwordProblem(passwordInput.value, confirmInput.value);
+      createButton.classList.toggle('is-ready', ready);
+      createButton.setAttribute('aria-disabled', String(!ready));
+      if (ready) {
+        createStatus.textContent = '';
+        createStatus.classList.remove('error');
+      }
+    }
+
+    function createWithPassword() {
+      const problem = passwordProblem(passwordInput.value, confirmInput.value);
+      if (problem) {
+        createStatus.textContent = problem;
+        createStatus.classList.add('error');
+        return;
+      }
+      showScreen('second');
+    }
+
+    // The second step. As on the login page, the code is not checked here.
+    function setVerifyStatus(message, isError = false) {
+      verifyStatus.textContent = message;
+      verifyStatus.classList.toggle('error', isError);
+    }
+
+    function describeChallenge() {
+      verifyLede.textContent = '';
+      if (challenge.method === 'app') {
+        const key = document.createElement('span');
+        key.className = 'app-key';
+        key.textContent = challenge.key;
+        verifyLede.append('Add Aleron to your authenticator app with this key, then enter the 6-digit code it shows.', key);
+        return;
+      }
+      const lead = challenge.method === 'text' ? 'Enter the 6-digit code we texted to ' : 'Enter the 6-digit code we emailed to ';
+      const sentTo = document.createElement('span');
+      sentTo.className = 'sent-to';
+      sentTo.textContent = destinationFor(challenge.method);
+      verifyLede.append(lead, sentTo, '.');
+    }
+
+    function updateResendWait() {
+      const remaining = Math.ceil((challenge.sentAt + RESEND_WAIT_SECONDS * 1000 - Date.now()) / 1000);
+      resendButton.disabled = remaining > 0;
+      resendButton.textContent = remaining > 0 ? `Resend code in 0:${String(remaining).padStart(2, '0')}` : 'Resend code';
+      if (remaining <= 0) window.clearInterval(resendTimer);
+    }
+
+    function sendCode() {
+      challenge.sentAt = Date.now();
+      window.clearInterval(resendTimer);
+      resendTimer = window.setInterval(updateResendWait, 1000);
+      updateResendWait();
+    }
+
+    // A text message asks for her mobile number first. Text me a code sends one only to ten
+    // US digits; anything else is said plainly and nothing is sent.
+    function updatePhoneState() {
+      const ready = Boolean(usPhoneDigits(phoneInput.value));
+      phoneButton.classList.toggle('is-ready', ready);
+      phoneButton.setAttribute('aria-disabled', String(!ready));
+      if (ready) {
+        phoneStatus.textContent = '';
+        phoneStatus.classList.remove('error');
+      }
+    }
+
+    function askForPhone() {
+      phoneStatus.textContent = '';
+      phoneStatus.classList.remove('error');
+      updatePhoneState();
+      showScreen('phone');
+      phoneInput.focus();
+    }
+
+    function textCode() {
+      const digits = usPhoneDigits(phoneInput.value);
+      if (!digits) {
+        phoneStatus.textContent = PHONE_PROBLEM;
+        phoneStatus.classList.add('error');
+        phoneInput.focus();
+        return;
+      }
+      challenge.phone = digits;
+      startChallenge('text');
+    }
+
+    function startChallenge(method) {
+      challenge.method = method;
+      // Back from the code returns to where she gave the destination: her number, or the choice.
+      verifyBack.dataset.backTo = method === 'text' ? 'phone' : 'second';
+      if (method === 'app' && !challenge.key) challenge.key = makeAuthenticatorKey();
+      codeInput.value = '';
+      setVerifyStatus('');
+      updateCodeState();
+      describeChallenge();
+      resendButton.hidden = method === 'app';
+      if (method === 'app') window.clearInterval(resendTimer);
+      else sendCode();
+      showScreen('verify');
+      codeInput.focus();
+    }
+
+    function resendCode() {
+      sendCode();
+      codeInput.value = '';
+      updateCodeState();
+      setVerifyStatus('We sent a new code.');
+      codeInput.focus();
+    }
+
+    function codeHasExpired() {
+      return challenge.method !== 'app' && Date.now() - challenge.sentAt > CODE_LIFETIME_MINUTES * 60 * 1000;
+    }
+
+    function codeIsValid(value) {
+      return /^\d{6}$/.test(value);
+    }
+
+    function updateCodeState() {
+      codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);
+      const isValid = codeIsValid(codeInput.value);
+      verifyButton.classList.toggle('is-ready', isValid);
+      verifyButton.setAttribute('aria-disabled', String(!isValid));
+      if (isValid) setVerifyStatus('');
+    }
+
+    function verifyCode() {
+      updateCodeState();
+      if (!codeIsValid(codeInput.value)) {
+        setVerifyStatus('Enter the 6-digit code.', true);
+        return;
+      }
+      if (codeHasExpired()) {
+        setVerifyStatus('That code has expired. Resend the code to get a new one.', true);
+        return;
+      }
+      window.clearInterval(resendTimer);
+      // The sign-in exists and she is signed in with it.
+      try { window.sessionStorage.setItem(SESSION_KEY, 'active'); } catch (error) { /* the next page asks again */ }
+      // The item is done with how she signs in; the terms come next.
+      completeItem(storage, 'signIn', { provider: 'password', secondStep: challenge.method, ...(challenge.method === 'text' ? { phone: challenge.phone } : {}) });
+      showTerms();
+    }
+
+    // The three policies, each opened to read in place.
+    function showTerms() {
+      const list = document.getElementById('policyList');
+      list.replaceChildren(...POLICIES.map((policy) => {
+        const section = document.createElement('section');
+        section.className = 'policy';
+        const head = document.createElement('div');
+        head.className = 'policy-head';
+        const words = document.createElement('div');
+        const name = document.createElement('div');
+        name.className = 'policy-name';
+        name.textContent = policy.name;
+        const covers = document.createElement('p');
+        covers.className = 'policy-covers';
+        covers.textContent = policy.covers;
+        words.append(name, covers);
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'text-button';
+        toggle.textContent = 'Read';
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', `Read ${policy.name}`);
+        const text = document.createElement('div');
+        text.className = 'policy-text';
+        text.hidden = true;
+        text.append(...policy.text.map((sentence) => {
+          const line = document.createElement('p');
+          line.textContent = sentence;
+          return line;
+        }));
+        toggle.addEventListener('click', () => {
+          text.hidden = !text.hidden;
+          toggle.textContent = text.hidden ? 'Read' : 'Close';
+          toggle.setAttribute('aria-expanded', String(!text.hidden));
+          toggle.setAttribute('aria-label', `${text.hidden ? 'Read' : 'Close'} ${policy.name}`);
+        });
+        head.append(words, toggle);
+        section.append(head, text);
+        return section;
+      }));
+      showScreen('terms');
+    }
+
+    function agree() {
+      const at = new Date().toISOString();
+      completeItem(storage, 'terms', { version: POLICY_VERSION, agreedAt: at, policies: POLICIES.map((policy) => policy.key), copySentTo: account.email });
+      window.location.href = './account.html' + onward();
+    }
+
+    // Where this page opens. Opening the invitation's link starts setup from the top every
+    // time, in this tab: the sign-in, her hours, time off and test visit are cleared and the
+    // tab is signed out. A reload or Back keeps the walk where it was. Other tabs keep the
+    // established account.
+    const openedFresh = (performance.getEntriesByType?.('navigation')?.[0]?.type ?? 'navigate') === 'navigate';
+
+    function startOver() {
+      restartSetup(storage, { token });
+      try { window.sessionStorage.removeItem(SESSION_KEY); } catch (error) { /* nothing to end */ }
+    }
+
+    function resume() {
+      const record = readAccount(storage);
+      if (!openedFresh && record && accountPhase(record) !== 'established' && signedIn() && itemDone(record, 'signIn')) {
+        if (!itemDone(record, 'terms')) return showTerms();
+        window.location.replace('./account.html' + onward());
+        return;
+      }
+      if (token) {
+        if (openedFresh || invitationUsed(record, token)) startOver();
+        else startSetup(storage, { token });
+        seedTimeZone(storage, account);
+        showScreen('create');
+        return;
+      }
+      showScreen('incomplete');
+    }
+
+    passwordInput.addEventListener('input', updateCreateState);
+    confirmInput.addEventListener('input', updateCreateState);
+    createButton.addEventListener('click', createWithPassword);
+    document.querySelector('[data-create-form]').addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      createWithPassword();
+    });
+    methodButtons.forEach((button) => {
+      button.addEventListener('click', () => (button.dataset.method === 'text' ? askForPhone() : startChallenge(button.dataset.method)));
+    });
+    phoneInput.addEventListener('input', updatePhoneState);
+    phoneButton.addEventListener('click', textCode);
+    document.querySelector('[data-phone-form]').addEventListener('submit', (event) => {
+      event.preventDefault();
+      textCode();
+    });
+    codeInput.addEventListener('input', updateCodeState);
+    verifyButton.addEventListener('click', verifyCode);
+    document.querySelector('[data-verify-form]').addEventListener('submit', (event) => {
+      event.preventDefault();
+      verifyCode();
+    });
+    resendButton.addEventListener('click', resendCode);
+    otherWayButton.addEventListener('click', () => {
+      window.clearInterval(resendTimer);
+      showScreen('second');
+    });
+    document.querySelectorAll('[data-back-to]').forEach((button) => {
+      button.addEventListener('click', () => {
+        window.clearInterval(resendTimer);
+        showScreen(button.dataset.backTo);
+      });
+    });
+    document.getElementById('agreeButton').addEventListener('click', agree);
+
+    resume();
+  </script>
+</body>
+</html>

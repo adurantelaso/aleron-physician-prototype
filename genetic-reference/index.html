@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Browse genes, associated conditions, and source-linked clinical guidance.">
+  <title>Genetic reference · Aleron MD</title>
+  <link rel="icon" href="data:,">
+  <!-- The workspace's tokens and its Inter, which the app serves: no outside font service. -->
+  <link rel="stylesheet" href="../src/aleronmd/tokens.css?v=amd-2" />
+  <link rel="stylesheet" href="../src/aleronmd/bundle.css?v=amd-2" />
+  <link rel="stylesheet" href="../src/appBase.css?v=amd-1" />
+  <link rel="stylesheet" href="./styles.css?v=standard-1">
+  <script type="module" src="./app.js?v=standard-1"></script>
+</head>
+<body>
+<div id="gene-library" aria-label="Genetic reference library">
+  <!-- Inside a chart (embed=1) the chart's box draws the frame and the heading; marked before the first paint. -->
+  <script>if (/[?&]embed=1(&|$)/.test(location.search)) document.currentScript.parentElement.classList.add('is-embedded');</script>
+  <section class="gl-panel" aria-labelledby="gl-title">
+    <header class="gl-top"><h1 id="gl-title">Genetic reference</h1><span class="gl-top-rule" aria-hidden="true">|</span><span class="gl-top-qualifier">Invitae Comprehensive Genetic Risk Panel</span></header>
+    <div class="gl-search"><label class="gl-search-label" for="gl-search">Search genes or conditions</label><input type="search" id="gl-search" class="gl-search-input" autocomplete="off" spellcheck="false"></div>
+    <div class="gl-layout"><nav class="gl-rail" aria-label="Disease categories"><div class="gl-categories" id="gl-categories"></div></nav><section class="gl-results" aria-label="Matching genes"><div class="gl-resulttitle"><span>Genes</span><span id="gl-count" aria-live="polite"></span></div><div id="gl-list" class="gl-genelist"></div></section><main class="gl-detail" id="gl-detail" aria-label="Selected gene"></main></div>
+  </section>
+</div>
+<noscript>Enable JavaScript to browse the genetic reference.</noscript>
+</body>
+</html>

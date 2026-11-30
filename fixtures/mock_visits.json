@@ -1,0 +1,38 @@
+{
+  "schema_version": "mock_visits.v1",
+  "about": "Scripted test visits, for walking a visit end to end without the voice service, a microphone or a camera: who says what in the call, in order, and the note the scribe drafts from it. Each is written from the patient's chart and intake. A mock call is labelled as one wherever the visit is shown, and nothing in it is a real patient.",
+  "visits": {
+    "ethan-park": {
+      "lines": [
+        { "speaker": "patient", "text": "Hi, can you hear me? I'm in the car, parked, so I can actually talk." },
+        { "speaker": "clinician", "text": "I can hear you fine, Ethan. Thanks for making the time. I've been through everything you sent and your labs and genetics came back. Can I give you the bottom line first and then the reasoning?" },
+        { "speaker": "patient", "text": "Please. That's exactly how I like it." },
+        { "speaker": "clinician", "text": "Bottom line: your heart risk is higher than the standard calculator says, because your genetic test found a variant in a cholesterol gene called LDLR. That means you've likely had high LDL your whole life. The good news is it's very treatable, and we caught it at forty-seven." },
+        { "speaker": "patient", "text": "Okay. That actually explains a lot. My last doctor said my cholesterol was borderline and to watch it." },
+        { "speaker": "clinician", "text": "Your LDL was 137 and your ApoB 112. For someone with this variant, I want LDL under 70 and ApoB under 80. Diet and exercise help, but they won't get you there alone. I'd recommend a statin, starting moderate and checking the numbers in eight weeks." },
+        { "speaker": "patient", "text": "I've been nervous about statins. A guy on my team said they wrecked his muscles. And I'd rather not be on a pill for life unless I understand the trade." },
+        { "speaker": "clinician", "text": "That's a fair question. Muscle aches happen in a minority of people and usually settle by changing the dose or the drug. The trade is this: lowering ApoB over years is the single biggest thing we can do for your arteries. We'll measure, not guess." },
+        { "speaker": "patient", "text": "Measure, not guess. I can work with that. What else did you see?" },
+        { "speaker": "clinician", "text": "Two more things. Your A1c is 6.0, which is prediabetes, and your office blood pressure was 142 over 90. Your home readings average about 132 over 88. How are you sleeping?" },
+        { "speaker": "patient", "text": "Honestly, badly. Six hours, maybe. Dana says I snore and sometimes stop breathing. I wake up tired, and by two in the afternoon I'm useless. I've started moving hard meetings to the morning." },
+        { "speaker": "clinician", "text": "That fits what your watch is showing: your oxygen dips about eight times an hour at night. I think you may have sleep apnea, and it could be driving the fatigue, the blood pressure and some of the blood sugar. I'd like to order a home sleep study." },
+        { "speaker": "patient", "text": "A home one? I can do that. I travel a fair bit, but I'm home most of next week." },
+        { "speaker": "clinician", "text": "Good. Any chest pain or pressure when you exert yourself, like on the bike?" },
+        { "speaker": "patient", "text": "No pain. I just get winded sooner than I used to. I used to ride four mornings a week. This year it's been one, if that." },
+        { "speaker": "clinician", "text": "Okay. Because this variant runs in families, your kids and your siblings should be offered testing too. I'll send you a letter you can share. And I'd like your father's history if you can get it." },
+        { "speaker": "patient", "text": "My dad has type 2 diabetes. I don't know his cholesterol. I'll ask him this weekend. What do I do first?" },
+        { "speaker": "clinician", "text": "Three things this month. Start the statin. Do the home sleep study. Keep checking your blood pressure at home, twice a day for a week, before I see you again in eight weeks with repeat labs." },
+        { "speaker": "patient", "text": "Statin, sleep study, blood pressure. Got it. Can you put that in writing?" },
+        { "speaker": "clinician", "text": "You'll have a summary in the app today, with the numbers and the why. Message me if anything doesn't sit right." },
+        { "speaker": "patient", "text": "Thank you. This is the first time someone's laid it out like this." }
+      ],
+      "note": {
+        "subjective": "47-year-old man, chief operating officer, seen by video for an initial visit to review labs and genetics. Wants his risk in plain numbers and a plan run like a project. Reports poor sleep (about 6 hours), loud snoring with witnessed apneas per his wife, unrefreshing sleep and marked afternoon fatigue; he has moved demanding meetings to the morning. Exercise tolerance reduced: winded sooner on the bike, riding about once a week versus four mornings previously. Denies exertional chest pain or pressure. Hesitant about statins after a colleague's muscle symptoms; wants to understand the trade-off. Father has type 2 diabetes; father's lipids unknown.",
+        "objective": "Video visit; no exam beyond observation. Labs: LDL-C 137 mg/dL, ApoB 112 mg/dL, non-HDL cholesterol 168 mg/dL, HbA1c 6.0%, fasting glucose 110 mg/dL, hs-CRP 2.8 mg/L. Genetics: heterozygous pathogenic LDLR variant. BP 142/90 mmHg in office; home average about 132/88 mmHg. BMI 29.4 kg/m², waist 105 cm. Wearable: oxygen desaturation index 8.2 events/hr, sleep duration 6.4 h, VO2 max 28 mL/kg/min.",
+        "assessment": "1. Heterozygous familial hypercholesterolemia (LDLR), untreated: lifelong LDL exposure; risk underestimated by population scores. Goals LDL-C below 70 mg/dL and ApoB below 80 mg/dL.\n2. Suspected obstructive sleep apnea: snoring, witnessed apneas, unrefreshing sleep, nocturnal desaturations; may contribute to fatigue, blood pressure and glycemia.\n3. Prediabetes with insulin resistance: HbA1c 6.0%.\n4. Elevated blood pressure, unconfirmed hypertension: office 142/90, home about 132/88.\n5. Reduced exercise tolerance without exertional chest pain.",
+        "plan": "1. Start moderate-intensity statin after shared decision-making on benefits and muscle symptoms; repeat lipid panel and ApoB in 8 weeks.\n2. Home sleep apnea test.\n3. Home blood pressure monitoring twice daily for one week before follow-up.\n4. Cascade testing for LDLR variant: letter for children and siblings; obtain father's lipid history.\n5. Lifestyle: return toward four rides a week as sleep allows; nutrition guidance for prediabetes.\n6. Follow-up video visit in 8 weeks with repeat labs."
+      },
+      "summary": "Ethan, thank you for today. Here is what we found and what happens next.\n\nYour cholesterol is high because of a gene you were born with (LDLR). It is very treatable. Your LDL is 137 and your ApoB 112; we want them under 70 and 80.\n\nThis month: start the statin we discussed, do the home sleep study, and check your blood pressure at home twice a day for a week.\n\nWe will repeat your labs and talk again in 8 weeks. Your children and siblings should be offered testing too; a letter you can share is on its way. Message me any time something doesn't sit right."
+    }
+  }
+}

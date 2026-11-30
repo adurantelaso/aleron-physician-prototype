@@ -1,0 +1,259 @@
+{
+  "schema_version": "physician_workspace_preview.v1",
+  "prototype_state": "synthetic_preview",
+  "physician": {
+    "given_name": "Anna",
+    "family_name": "Reyes",
+    "credential": "MD",
+    "title": "Chief Medical Officer"
+  },
+  "portraits": {
+    "ethan-park": "./assets/patients/ethan-park.jpg",
+    "mara-chen": "./assets/patients/mara-chen.jpg",
+    "samuel-reed": "./assets/patients/samuel-reed.jpg",
+    "claire-donovan": "./assets/patients/claire-donovan.jpg"
+  },
+  "pharmacies": {
+    "ethan-park": {
+      "name": "Lincoln Park Pharmacy",
+      "address": "2400 N Clark St, Chicago, IL 60614",
+      "phone": "(773) 555-0142"
+    }
+  },
+  "pharmacy_directory": [
+    {
+      "name": "Lincoln Park Pharmacy",
+      "address": "2400 N Clark St, Chicago, IL 60614",
+      "phone": "(773) 555-0142"
+    },
+    {
+      "name": "Lakeview Pharmacy",
+      "address": "3200 N Broadway, Chicago, IL 60657",
+      "phone": "(773) 555-0187"
+    },
+    {
+      "name": "Wicker Park Pharmacy",
+      "address": "1500 N Milwaukee Ave, Chicago, IL 60622",
+      "phone": "(773) 555-0123"
+    },
+    {
+      "name": "Hyde Park Pharmacy",
+      "address": "1400 E 53rd St, Chicago, IL 60615",
+      "phone": "(773) 555-0168"
+    }
+  ],
+  "patient_contacts": {
+    "ethan-park": {
+      "address": "9870 N Clark St, Chicago, IL 60626",
+      "mobile": "(312) 555-0101",
+      "born": "1979-03-14"
+    },
+    "mara-chen": {
+      "address": "6120 N Halsted St, Chicago, IL 60660",
+      "mobile": "(312) 555-0102"
+    },
+    "samuel-reed": {
+      "address": "6700 N Sheffield Ave, Chicago, IL 60626",
+      "mobile": "(312) 555-0103"
+    },
+    "claire-donovan": {
+      "address": "3900 N Orleans St, Chicago, IL 60613",
+      "mobile": "(312) 555-0105"
+    }
+  },
+  "notes_on_file": {},
+  "orders_on_file": {
+    "claire-donovan": [
+      {
+        "order_id": "cd-ord-labs-1",
+        "kind": "Lab",
+        "what": "Quest Elite Health Profile, Lp(a), UACR",
+        "sent_to": "Quest",
+        "diagnosis": "Z13.6",
+        "day_offset": -4,
+        "time": "09:12",
+        "standing": true,
+        "message": "Fasting 10 to 12 hours. Water is fine.",
+        "collection_day_offset": 2,
+        "collection_time": "07:15",
+        "collection_site": "Quest Patient Service Center"
+      },
+      {
+        "order_id": "cd-ord-genetics",
+        "kind": "Genetic test",
+        "what": "Invitae Comprehensive Genetic Risk Panel",
+        "sent_to": "Invitae",
+        "diagnosis": "Z13.79",
+        "day_offset": -4,
+        "time": "09:14",
+        "standing": true,
+        "consent": "not_given",
+        "kit_delivered_day_offset": -2
+      }
+    ],
+    "samuel-reed": [
+      {
+        "order_id": "sr-ord-labs-1",
+        "kind": "Lab",
+        "what": "Quest Elite Health Profile, Lp(a), UACR, PSA",
+        "sent_to": "Quest",
+        "diagnosis": "Z13.6",
+        "day_offset": -26,
+        "time": "09:40",
+        "status": "Resulted",
+        "status_day_offset": -12,
+        "status_time": "07:30",
+        "standing": true
+      },
+      {
+        "order_id": "sr-ord-genetics",
+        "kind": "Genetic test",
+        "what": "Invitae Comprehensive Genetic Risk Panel",
+        "sent_to": "Invitae",
+        "diagnosis": "Z13.79",
+        "day_offset": -26,
+        "time": "09:42",
+        "status": "Resulted",
+        "status_day_offset": -1,
+        "status_time": "08:15",
+        "standing": true,
+        "consent": "given"
+      }
+    ],
+    "mara-chen": [
+      {
+        "order_id": "mc-ord-labs-1",
+        "kind": "Lab",
+        "what": "Quest Elite Health Profile, Lp(a), UACR",
+        "sent_to": "Quest",
+        "diagnosis": "Z13.6",
+        "date": "2026-10-27",
+        "time": "10:00",
+        "status": "Resulted",
+        "status_date": "2026-11-04",
+        "status_time": "07:30",
+        "standing": true
+      },
+      {
+        "order_id": "mc-ord-genetics",
+        "kind": "Genetic test",
+        "what": "Invitae Comprehensive Genetic Risk Panel",
+        "sent_to": "Invitae",
+        "diagnosis": "Z13.79",
+        "date": "2026-10-27",
+        "time": "10:05",
+        "status": "Resulted",
+        "status_day_offset": -2,
+        "status_time": "08:15",
+        "standing": true,
+        "consent": "given"
+      }
+    ],
+    "ethan-park": [
+      {
+        "order_id": "quest-synth-001",
+        "kind": "Lab",
+        "what": "Quest Elite Health Profile, Lp(a), UACR, PSA",
+        "sent_to": "Quest",
+        "diagnosis": "Z13.6",
+        "date": "2026-10-14",
+        "time": "10:48",
+        "status": "Resulted",
+        "status_date": "2026-11-07",
+        "status_time": "10:12",
+        "standing": true
+      },
+      {
+        "order_id": "ep-ord-genetics",
+        "kind": "Genetic test",
+        "what": "Invitae Comprehensive Genetic Risk Panel",
+        "sent_to": "Invitae",
+        "diagnosis": "Z13.79",
+        "date": "2026-10-14",
+        "time": "10:50",
+        "status": "Resulted",
+        "status_date": "2026-11-05",
+        "status_time": "09:00",
+        "standing": true,
+        "consent": "given"
+      }
+    ]
+  },
+  "visit_notes": {},
+  "visits": [
+    {
+      "visit_id": "visit-003",
+      "daily": true,
+      "patient_id": "ethan-park",
+      "starts_in_min": 30,
+      "visit_type": "Initial visit",
+      "modality": "video",
+      "open_tab": null,
+      "open_view": null
+    },
+    {
+      "visit_id": "visit-004",
+      "daily": true,
+      "patient_id": "mara-chen",
+      "starts_in_min": 135,
+      "rounded_to_min": 15,
+      "visit_type": "Initial visit",
+      "modality": "video",
+      "open_tab": null,
+      "open_view": null
+    },
+    {
+      "visit_id": "visit-007",
+      "daily": true,
+      "patient_id": "claire-donovan",
+      "starts_in_min": 225,
+      "rounded_to_min": 15,
+      "visit_type": "Introductory call",
+      "modality": "video",
+      "open_tab": null,
+      "open_view": null
+    },
+    {
+      "visit_id": "visit-005",
+      "daily": true,
+      "patient_id": "samuel-reed",
+      "starts_in_min": 300,
+      "rounded_to_min": 15,
+      "visit_type": "Initial visit",
+      "modality": "video",
+      "open_tab": null,
+      "open_view": null
+    }
+  ],
+  "inbox": [],
+  "research": [
+    {
+      "headline": "Lowering lipoprotein(a) by 78% did not reduce cardiovascular events.",
+      "detail": "Lp(a)HORIZON, published in The New England Journal of Medicine: pelacarsen against placebo in 8,323 adults with cardiovascular disease and lipoprotein(a) of 70 mg/dL or higher.",
+      "source": "American Heart Association",
+      "date": "2026-11-07",
+      "url": "https://newsroom.heart.org/news/lp-a-horizon-trial-lp-a-fell-by-78-but-cardiovascular-outcomes-unexpectedly-neutral"
+    },
+    {
+      "headline": "A daily oral GLP-1 medication reduced sleep apnea by about 18 events per hour.",
+      "detail": "ATTAIN-OSA, published in JAMA: orforglipron against placebo for 52 weeks in 712 adults with moderate to severe sleep apnea and a BMI of 27 kg/m² or higher. Placebo reduced it by about 5 events per hour.",
+      "source": "American Heart Association",
+      "date": "2026-11-09",
+      "url": "https://newsroom.heart.org/news/daily-oral-glp-1-medication-reduced-episodes-of-sleep-apnea-in-adults-with-excess-weight"
+    },
+    {
+      "headline": "Smartwatch ECGs read by an AI model picked out reduced heart pumping function.",
+      "detail": "Presented at Scientific Sessions 2026 and not yet peer reviewed: among 146 outpatients recording at home, 81% of those with consistently positive readings had an ejection fraction of 40% or less on echocardiogram, against about 6% of those consistently negative.",
+      "source": "American Heart Association",
+      "date": "2026-11-09",
+      "url": "https://newsroom.heart.org/news/ai-analysis-of-ecg-data-measured-by-smartwatch-may-help-detect-reduced-heart-pumping-function"
+    },
+    {
+      "headline": "Four weeks of low-dose rapamycin improved brain blood flow in APOE4 carriers.",
+      "detail": "A single-arm pilot in healthy adults aged 45 to 65, published in the Journal of Cerebral Blood Flow & Metabolism. Blood flow did not change in non-carriers, and the study does not show whether this prevents Alzheimer's disease.",
+      "source": "ScienceDaily",
+      "date": "2026-11-05",
+      "url": "https://www.sciencedaily.com/releases/2026/11/261104084017.htm"
+    }
+  ]
+}

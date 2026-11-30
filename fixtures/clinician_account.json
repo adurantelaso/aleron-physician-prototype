@@ -1,0 +1,122 @@
+{
+  "schema_version": "clinician_account.v1",
+  "prepared_by": "Aleron clinical operations",
+  "prepared_day_offset": -1,
+  "physician": {
+    "given_name": "Anna",
+    "family_name": "Reyes",
+    "credential": "MD",
+    "title": "Chief Medical Officer",
+    "specialty": "Preventive cardiology",
+    "npi": "1234567893"
+  },
+  "verified_day_offset": {
+    "name": -3,
+    "credential": -3,
+    "specialty": -3,
+    "npi": -4
+  },
+  "time_zone": "America/Chicago",
+  "email": "anna.reyes@aleronmd.com",
+  "phone_masked": "(•••) •••-••42",
+  "invitation": {
+    "token": "inv-4q7m2k9x",
+    "sent_day_offset": 0,
+    "expires_in_days": 7
+  },
+  "licenses": [
+    {
+      "state": "Illinois",
+      "home_state": true,
+      "number": "036.148392",
+      "status": "active",
+      "expires_day_offset": 592,
+      "verified_day_offset": -3
+    },
+    {
+      "state": "Michigan",
+      "number": "4301096218",
+      "status": "active",
+      "expires_day_offset": 330,
+      "verified_day_offset": -3
+    },
+    {
+      "state": "Indiana",
+      "number": "01088417A",
+      "status": "active",
+      "expires_day_offset": 349,
+      "verified_day_offset": -3
+    },
+    {
+      "state": "Washington",
+      "number": "MD61402957",
+      "status": "active",
+      "expires_day_offset": 414,
+      "verified_day_offset": -3
+    },
+    {
+      "state": "New Jersey",
+      "number": "25MA11630400",
+      "status": "active",
+      "expires_day_offset": 227,
+      "verified_day_offset": -2
+    },
+    {
+      "state": "Wisconsin",
+      "number": "78214-20",
+      "status": "active",
+      "expires_day_offset": 349,
+      "verified_day_offset": -2
+    },
+    {
+      "state": "Florida",
+      "number": "ME168230",
+      "status": "active",
+      "expires_day_offset": 441,
+      "verified_day_offset": -2
+    },
+    {
+      "state": "Texas",
+      "number": "V4127",
+      "status": "active",
+      "expires_day_offset": 724,
+      "verified_day_offset": -1
+    },
+    {
+      "state": "Pennsylvania",
+      "number": null,
+      "status": "pending",
+      "expected_day_offset": 7,
+      "verified_day_offset": -1
+    },
+    {
+      "state": "California",
+      "number": null,
+      "status": "pending",
+      "expected_day_offset": 21,
+      "verified_day_offset": -1
+    },
+    {
+      "state": "New York",
+      "number": null,
+      "status": "pending",
+      "expected_day_offset": 105,
+      "verified_day_offset": -1
+    },
+    {
+      "state": "Virginia",
+      "number": null,
+      "status": "pending",
+      "verified_day_offset": -1
+    }
+  ],
+  "profile": {
+    "photo": "",
+    "introduction": "I’m a preventive cardiologist and Aleron’s Chief Medical Officer. I look for risk early, while there is still time to change its course, and I explain what I find in plain terms. Together we’ll decide what matters most for you, act on it, and check that it’s working."
+  },
+  "terms_version": "2026.1",
+  "established": {
+    "provider": "password",
+    "second_step": "text"
+  }
+}

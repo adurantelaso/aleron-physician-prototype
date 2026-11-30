@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+<meta name="robots" content="noindex,nofollow">
+<script data-publish-fixture>(function(){try{document.documentElement.setAttribute('data-copy','published');}catch(e){}try{var u=new URL(window.location.href);if(u.searchParams.get('fixture')!=='1'){u.searchParams.set('fixture','1');window.location.replace(u.pathname+u.search+u.hash);}}catch(e){}})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Your Aleron account is ready</title>
+    <link rel="stylesheet" href="./src/aleronmd/tokens.css?v=amd-2" />
+    <link rel="stylesheet" href="./src/aleronmd/bundle.css?v=amd-2" />
+    <link rel="stylesheet" href="./src/appBase.css?v=amd-1" />
+    <link rel="stylesheet" href="./src/styles.css?v=amd-1" />
+    <link rel="stylesheet" href="./src/account/account.css?v=amd-1" />
+    <link rel="stylesheet" href="./src/account/mailReader.css?v=amd-1" />
+  </head>
+  <body class="invitation-page">
+    <div class="mail-reader" data-invitation hidden>
+      <header class="mail-bar" aria-hidden="true">
+        <span class="mail-mark"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><span>Mail</span></span>
+        <span class="mail-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search mail</span></span>
+        <span class="mail-me" data-invitation-me></span>
+      </header>
+      <div class="mail-folders" aria-hidden="true">
+        <span class="mail-compose"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>Compose</span>
+        <span class="mail-folder is-open"><svg viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg>Inbox</span>
+        <span class="mail-folder"><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Starred</span>
+        <span class="mail-folder"><svg viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>Sent</span>
+        <span class="mail-folder"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>Drafts</span>
+      </div>
+      <main class="invitation">
+        <header class="invitation-header">
+          <h1>Your Aleron account is ready</h1>
+          <div class="invitation-sender">
+            <span class="mail-avatar" aria-hidden="true">A</span>
+            <div class="invitation-from">
+              <div class="invitation-from-line">
+                <strong>Aleron</strong>
+                <time class="invitation-sent" data-invitation-sent></time>
+              </div>
+              <span class="invitation-to">to me</span>
+            </div>
+          </div>
+        </header>
+        <div class="invitation-message">
+          <div class="invitation-letter">
+            <div class="brand">aleron<span>MD</span></div>
+            <p class="invitation-text" data-invitation-salutation></p>
+            <p class="invitation-text">We have entered your credentials, NPI and state licenses for you to check. Creating your sign-in and checking them takes about ten minutes.</p>
+            <a class="invitation-action" data-invitation-link href="./join.html">Set up your account</a>
+            <p class="invitation-text invitation-signoff" data-invitation-signoff></p>
+            <p class="invitation-foot" data-invitation-foot></p>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script type="module">
+      import { loadClinicianAccount } from './src/account/clinicianAccount.js?v=account-2';
+      import { invitationLink, invitationFoot, invitationSalutation, invitationSentDay } from './src/account/invitation.js?v=account-2';
+
+      const page = document.querySelector('[data-invitation]');
+      const account = await loadClinicianAccount();
+      const sent = page.querySelector('[data-invitation-sent]');
+      sent.textContent = invitationSentDay(account);
+      sent.dateTime = account.invitation.sentOn ?? '';
+      page.querySelector('[data-invitation-me]').textContent = [account.physician.givenName, account.physician.familyName].map((part) => String(part ?? '').charAt(0)).join('');
+      page.querySelector('[data-invitation-salutation]').textContent = invitationSalutation(account);
+      page.querySelector('[data-invitation-link]').href = invitationLink(account, window.location.search);
+      page.querySelector('[data-invitation-signoff]').textContent = account.preparedBy;
+      page.querySelector('[data-invitation-foot]').textContent = invitationFoot(account);
+      page.hidden = false;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+/* The physician app's own base, loaded on every page after src/aleronmd/tokens.css and
+   src/aleronmd/bundle.css and before any page's own styles:
+   - the platform face, served by the app so no page asks an outside host for a font: Source Sans 3,
+     SIL Open Font License 1.1 (assets/fonts/SourceSans3-OFL.txt). AleronMD's display face, Hanken
+     Grotesk, is declared by tokens.css.
+   - the layout measures AleronMD does not hold because they belong to this app's structure (rail
+     and column widths, row heights, chart widths, its layer ladder). Every color, type size, space
+     step, radius, shadow and motion value comes from AleronMD; nothing here may name one. */
+@font-face { font-family: "Source Sans 3"; src: url("../assets/fonts/SourceSans3-Variable.ttf") format("truetype"); font-weight: 200 900; font-style: normal; font-display: swap; }
+:root {
+  /* Structure */
+  --rail-width: 232px; /* holds "Assessment & Plan" on one line (Nov 21: 216px) and, at the foot, her name and title with her avatar */
+  --rail-width-closed: 65px;
+  --logo-width: 92px;
+  --column-width: 216px;
+  --measure-prose: 640px;
+  --content-max: 1020px;
+  --panel-min: 384px;
+  --chart-keep: 720px;
+  --chart-min: 480px;
+  --inset-page: var(--s-xl);
+  --chart-banner-h: 72px; /* the chart's patient banner (styles.css, .chart-head) */
+  --chart-head-h: calc(var(--chart-banner-h) + 1px); /* the banner and the hairline under it */
+  --alert-top: 0px; /* the visit alert's strip, when it shows (styles.css) */
+
+  /* Heights. Controls take AleronMD's control-min-h (44px); the compact control is this app's
+     proposed addition (see bundle additions in styles.css). */
+  --height-control-compact: 32px;
+  --height-row: var(--control-min-h);
+  --height-band: var(--control-min-h);
+  --height-column-bar: 36px;
+  --height-object: 56px;
+  --target-min: 24px;
+  --icon-size: 16px;
+  --icon-size-record: 24px;
+
+  /* The app's layer ladder, below AleronMD's z-raised (100) and z-overlay (200). */
+  --layer-raised: 1;
+  --layer-sticky: 10;
+  --layer-rail: 20;
+  --layer-dock: 30;
+  --layer-popover: 40;
+  --layer-toast: 210;
+}

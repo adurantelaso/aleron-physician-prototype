@@ -1,0 +1,118 @@
+{
+  "about": "Drafts by Kara on the chart's Assessment & Plan, written once and kept with the app's files, so nothing is asked of Kara's service for them. Each is reasoning the rules do not state: a link or explanation between problems already on that page, or one open question. Each rests on findings in that patient's record and profile, names the items it attaches to, holds no typed number, no order and no dose, and stays a draft until the physician accepts, edits or dismisses it. src/karaDrafts.js turns them off with one constant.",
+  "written": "2026-11-20T07:00:00",
+  "drafts": {
+    "ethan-park": [
+      {
+        "id": "kara:ethan-park:coronary-before-fitness",
+        "band": "questions",
+        "kind": "question",
+        "rows": [
+          "gene:LDLR",
+          "rule:low-cardiorespiratory-fitness",
+          "rule:suspected-sleep-apnea"
+        ],
+        "text": "Whether coronary artery disease may already be present, worth asking before his breathlessness on the bike is put down to fitness or sleep. He has felt winded sooner for several months, without chest pain or fainting, and he carries an LDLR variant.",
+        "rests_on": [
+          "reduced exercise tolerance for several months, winded sooner during cycling (intake symptoms and recording)",
+          "no chest pain, fainting or anything sudden (intake recording)",
+          "LDLR pathogenic variant (genetics)"
+        ]
+      },
+      {
+        "id": "kara:ethan-park:psa-repeat",
+        "band": "questions",
+        "kind": "question",
+        "rows": [],
+        "text": "Whether his PSA, though inside the lab's range, deserves a repeat at his age. The answer may decide whether it is followed over time.",
+        "rests_on": [
+          "PSA inside the reference range, not flagged (Quest, Nov 7 labs)",
+          "his age (profile)"
+        ]
+      },
+      {
+        "id": "kara:ethan-park:fatigue-sleep",
+        "band": "assessment",
+        "kind": "explanation",
+        "group": "group:ckm",
+        "rows": [
+          "rule:suspected-sleep-apnea"
+        ],
+        "text": "With his thyroid, testosterone, iron stores and B12 in range, his fatigue may come from his sleep.",
+        "rests_on": [
+          "about six months of fatigue with unrefreshing sleep (intake recording)",
+          "TSH, total testosterone, ferritin and B12 in range (Nov 7 labs)",
+          "overnight desaturation index (wearable)"
+        ]
+      }
+    ],
+    "samuel-reed": [
+      {
+        "id": "kara:samuel-reed:smoking-kidney-pressure",
+        "band": "assessment",
+        "kind": "link",
+        "group": "group:rule:tobacco-use",
+        "rows": [
+          "rule:tobacco-use",
+          "rule:chronic-kidney-disease",
+          "rule:hypertension-above-goal"
+        ],
+        "text": "His smoking may be adding to his kidney disease and to his blood pressure above goal.",
+        "rests_on": [
+          "a pack a day for 45 years, still smoking (intake)",
+          "eGFR and UACR (labs)",
+          "home systolic blood pressure on one medicine (home cuff, intake)"
+        ]
+      },
+      {
+        "id": "kara:samuel-reed:quitting-before",
+        "band": "questions",
+        "kind": "question",
+        "rows": [
+          "rule:tobacco-use"
+        ],
+        "text": "Whether he has tried to stop smoking before, and what helped. The answer may shape which support he is offered first.",
+        "rests_on": [
+          "still smoking after 45 years (intake)",
+          "the plan's varenicline with counseling and its listed alternatives (USPSTF 2021)"
+        ]
+      }
+    ],
+    "mara-chen": [
+      {
+        "id": "kara:mara-chen:sleep-not-apnea",
+        "band": "assessment",
+        "kind": "explanation",
+        "group": "group:rule:short-broken-sleep",
+        "rows": [
+          "rule:short-broken-sleep"
+        ],
+        "text": "Her overnight oxygen readings do not suggest sleep apnea, so her broken sleep may have another cause worth asking about.",
+        "rests_on": [
+          "overnight desaturation index and SpO2 minimum (wearable)",
+          "sleep duration and sleep efficiency (wearable)",
+          "broken sleep reported at intake"
+        ]
+      },
+      {
+        "id": "kara:mara-chen:fatigue-cause",
+        "band": "questions",
+        "kind": "question",
+        "rows": [
+          "rule:iron-deficiency-without-anemia",
+          "rule:possible-subclinical-hypothyroidism",
+          "rule:short-broken-sleep",
+          "rule:low-cardiorespiratory-fitness"
+        ],
+        "text": "Which of her low iron stores, her TSH, her short sleep and her low fitness is behind her fatigue. The answer may decide which to treat first.",
+        "rests_on": [
+          "fatigue reported at intake",
+          "ferritin and TSH (labs)",
+          "sleep duration (wearable)",
+          "VO2 max at the 25th percentile (wearable)",
+          "the profile's To look into"
+        ]
+      }
+    ]
+  }
+}

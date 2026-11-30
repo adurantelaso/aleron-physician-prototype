@@ -1,0 +1,460 @@
+{
+  "schema_version": 1,
+  "briefs": [
+    {
+      "patient_id": "ethan-park",
+      "visit_type": "Initial visit",
+      "model": "claude-fable-5-2",
+      "brief": {
+        "summary": "Ethan Park, 47, comes for a first visit wanting his energy back after six months of fatigue and unrefreshing sleep. His baseline results are back: a pathogenic LDLR variant for familial hypercholesterolemia is his largest risk, with raised blood pressure and glucose.",
+        "background": {
+          "medicines": "No medicines; takes red yeast rice and berberine, supplements reported at intake",
+          "allergies": "No known medicine allergies, reported at intake on October 14, 2026",
+          "family_history": "Father has type 2 diabetes; no heart disease or stroke known, per intake"
+        },
+        "actions": [
+          {
+            "action": "Statin LDL-C lowering decision for the pathogenic LDLR variant, and family cascade testing",
+            "why": "PREVENT does not count the pathogenic LDLR variant, so its low estimate should not settle treatment, and this LDL-C may understate his untreated level given the red yeast rice he logs.",
+            "facts": [
+              {
+                "finding": "LDLR p.Gly592Glu",
+                "value": "Pathogenic",
+                "date": "Nov 5, 2026",
+                "fact": "genetic:ldlr"
+              },
+              {
+                "finding": "LDL-C",
+                "value": "137 mg/dL",
+                "date": "Nov 7, 2026",
+                "fact": "lab:ldl-c"
+              },
+              {
+                "finding": "PREVENT ASCVD first event, 10-year",
+                "value": "2.7%",
+                "date": "",
+                "fact": "model:prevent-ascvd-10y"
+              }
+            ]
+          },
+          {
+            "action": "Home sleep apnea test",
+            "why": "His wife reports snoring with pauses in breathing, he reports six months of fatigue and unrefreshing sleep, the watch suggests overnight desaturation, and no sleep study is on record.",
+            "facts": [
+              {
+                "finding": "Oxygen desaturation index",
+                "value": "8.2 events/hr",
+                "date": "Nov 13, 2026",
+                "fact": "wearable:overnight-odi"
+              },
+              {
+                "finding": "Overnight SpO₂ minimum",
+                "value": "89%",
+                "date": "Nov 13, 2026",
+                "fact": "wearable:overnight-spo2-nadir"
+              },
+              {
+                "finding": "BMI",
+                "value": "29.4 kg/m²",
+                "date": "",
+                "fact": "vital:bmi"
+              }
+            ]
+          },
+          {
+            "action": "Home blood pressure monitoring on a fixed schedule to confirm hypertension",
+            "why": "The office reading he reported at joining, from his last physical, is hypertensive, and his home readings are occasional; a scheduled home average at or above 130/80 mmHg would confirm hypertension and open treatment.",
+            "facts": [
+              {
+                "finding": "Blood pressure",
+                "value": "142/90 mmHg · office",
+                "date": "Oct 14, 2026",
+                "fact": "vital:office-blood-pressure"
+              }
+            ]
+          },
+          {
+            "action": "DPP lifestyle program or metformin decision for prediabetes",
+            "why": "HbA1c and fasting glucose are in the prediabetes range while on berberine, taken since June 2026 by his log, a week of food diary shows sugared drinks most days, and no treatment is on record.",
+            "facts": [
+              {
+                "finding": "Hemoglobin A1c",
+                "value": "6%",
+                "date": "Nov 7, 2026",
+                "fact": "lab:hba1c"
+              },
+              {
+                "finding": "Glucose",
+                "value": "110 mg/dL",
+                "date": "Nov 7, 2026",
+                "fact": "lab:fasting-glucose"
+              },
+              {
+                "finding": "HOMA-IR",
+                "value": "4.3 index",
+                "date": "Nov 7, 2026",
+                "fact": "lab:homa-ir"
+              }
+            ]
+          }
+        ],
+        "concerns": [
+          {
+            "concern": "Wants to know whether this is just stress and poor sleep or whether something else is going on",
+            "source": "His recording of November 7, 2026"
+          },
+          {
+            "concern": "Wants his energy back and does not want this to keep getting worse",
+            "source": "His recording of November 7, 2026"
+          },
+          {
+            "concern": "Takes red yeast rice for cholesterol, started after a colleague's heart attack, and berberine for blood sugar because his father has diabetes",
+            "source": "His supplement log, kept since October 14, 2026"
+          }
+        ],
+        "agenda": [
+          {
+            "item": "His fatigue, sleep and being winded sooner on rides"
+          },
+          {
+            "item": "How red yeast rice and berberine affect LDL-C and glucose"
+          },
+          {
+            "item": "LDLR result with the full lipid panel, ApoB and hs-CRP"
+          },
+          {
+            "item": "Sleep apnea testing and blood pressure confirmation at home"
+          },
+          {
+            "item": "Prediabetes results, his food diary and weight"
+          },
+          {
+            "item": "Colorectal screening, PSA 2.6 ng/mL and vitamin D 28 ng/mL"
+          }
+        ]
+      },
+      "days": {}
+    },
+    {
+      "patient_id": "mara-chen",
+      "visit_type": "Initial visit",
+      "model": "claude-fable-5-2",
+      "brief": {
+        "summary": "Mara Chen is a 56-year-old woman reporting fatigue and fragmented sleep, seen for the first time. Her first laboratory panel and a negative genetic panel are back, and elevated Lp(a) is her largest risk.",
+        "background": {
+          "medicines": "No regular medicines or supplements, reported at intake on October 27, 2026",
+          "allergies": "No medicine allergies, reported at intake",
+          "family_history": "Premature cardiovascular disease in a first-degree relative; osteoporosis"
+        },
+        "actions": [
+          {
+            "action": "Coronary calcium score to settle the Statin LDL-C lowering decision",
+            "why": "The 10-year PREVENT ASCVD estimate counts neither her elevated Lp(a) nor premature cardiovascular disease reported in a first-degree relative, so it cannot settle treatment; no calcium score is on record, and any calcium favors starting.",
+            "facts": [
+              {
+                "finding": "Lp(a)",
+                "value": "165 nmol/L",
+                "date": "Nov 4, 2026",
+                "fact": "lab:lpa"
+              },
+              {
+                "finding": "PREVENT ASCVD first event, 10-year",
+                "value": "1.3%",
+                "date": "",
+                "fact": "model:prevent-ascvd-10y"
+              },
+              {
+                "finding": "LDL-C",
+                "value": "106 mg/dL",
+                "date": "Nov 4, 2026",
+                "fact": "lab:ldl-c"
+              }
+            ]
+          },
+          {
+            "action": "Celiac serology and colonoscopy for low ferritin, and iron repletion",
+            "why": "Ferritin is low with reported fatigue, hemoglobin is still normal, and the chart holds no menstrual status, bleeding history or colorectal screening; at 56 an unexplained iron deficit needs a gastrointestinal source excluded.",
+            "facts": [
+              {
+                "finding": "Ferritin",
+                "value": "18 ng/mL",
+                "date": "Nov 4, 2026",
+                "fact": "lab:ferritin"
+              },
+              {
+                "finding": "Hemoglobin",
+                "value": "12.4 g/dL",
+                "date": "Nov 4, 2026",
+                "fact": "lab:hemoglobin"
+              },
+              {
+                "finding": "Mean corpuscular volume",
+                "value": "87.1 fL",
+                "date": "Nov 4, 2026",
+                "fact": "lab:mcv"
+              }
+            ]
+          },
+          {
+            "action": "A repeat TSH with free T4 and TPO antibodies in 6 to 12 weeks",
+            "why": "TSH is mildly raised with normal free T4, a single unconfirmed value in a patient reporting fatigue; persistence or positive antibodies would open a treatment decision, and nothing has been repeated.",
+            "facts": [
+              {
+                "finding": "Thyroid-stimulating hormone",
+                "value": "4.7 mIU/L",
+                "date": "Nov 4, 2026",
+                "fact": "lab:tsh"
+              },
+              {
+                "finding": "Free T4",
+                "value": "1 ng/dL",
+                "date": "Nov 4, 2026",
+                "fact": "lab:free-t4"
+              }
+            ]
+          },
+          {
+            "action": "DXA, and repletion of low vitamin D",
+            "why": "A family history of osteoporosis reported at intake and low vitamin D at 56 call for a baseline bone density measurement; no DXA or fracture history is on record.",
+            "facts": [
+              {
+                "finding": "Vitamin D, 25-hydroxy",
+                "value": "22 ng/mL",
+                "date": "Nov 4, 2026",
+                "fact": "lab:vitamin-d-25-oh"
+              },
+              {
+                "finding": "Calcium",
+                "value": "9.3 mg/dL",
+                "date": "Nov 4, 2026",
+                "fact": "lab:calcium"
+              }
+            ]
+          }
+        ],
+        "concerns": [],
+        "agenda": [
+          {
+            "item": "History of fatigue, sleep, menstrual status and bleeding"
+          },
+          {
+            "item": "Lp(a), family history and coronary calcium scoring"
+          },
+          {
+            "item": "Low ferritin: celiac serology, colonoscopy and repletion"
+          },
+          {
+            "item": "Thyroid results and repeat testing plan"
+          },
+          {
+            "item": "Bone density, vitamin D and cancer screening history"
+          },
+          {
+            "item": "Sleep and activity against wearable data, and next steps"
+          }
+        ]
+      },
+      "days": {}
+    },
+    {
+      "patient_id": "claire-donovan",
+      "visit_type": "Introductory call",
+      "model": "claude-fable-5-2",
+      "brief": {
+        "summary": "Claire Donovan, 44, joined Aleron to know where she stands. Her Apple Watch is connected, lab collection is booked for November 20, 2026 at 7:15 AM, and the genetic kit arrived November 16, 2026 without consent on record. Nobody has asked her health background yet.",
+        "actions": [
+          {
+            "action": "What she wants from Aleron and how she likes to work",
+            "why": "Her intake recording is the only place her reasons appear, and no goal, worry or working preference has been recorded by a physician.",
+            "facts": []
+          },
+          {
+            "action": "Her view of the genetic panel and her questions about it",
+            "why": "Her consent to the Invitae panel is not on record though the kit is with her, and consent is hers to give in time set aside for it, outside this call.",
+            "facts": []
+          },
+          {
+            "action": "What happens next: fasting labs, health background, first full visit",
+            "why": "The booked collection covers the Quest Elite Health Profile, Lp(a) and UACR after a 10 to 12 hour fast, and the record holds no order yet for a first full visit to review results.",
+            "facts": []
+          },
+          {
+            "action": "Whether her weekday tiredness is a worry she wants addressed",
+            "why": "She reports being worn out by Thursday since the spring, and the watch's one sleep reading falls on a weekend, when she says she catches up, so it does not contradict her.",
+            "facts": [
+              {
+                "finding": "Sleep duration",
+                "value": "7.8 h",
+                "date": "Through Nov 14, 2026",
+                "fact": "wearable:sleep-duration"
+              }
+            ]
+          }
+        ],
+        "concerns": [
+          {
+            "concern": "She would like to know where she actually stands, instead of guessing.",
+            "source": "Intake recording, November 17, 2026"
+          },
+          {
+            "concern": "She is worn out by Thursday every week since taking over a bigger team in the spring, with bed after midnight and up at six with the kids.",
+            "source": "Intake recording, November 17, 2026"
+          },
+          {
+            "concern": "Running three mornings a week is the best part of her day.",
+            "source": "Intake recording, November 17, 2026"
+          }
+        ],
+        "agenda": [
+          {
+            "item": "Introductions and what this call is for"
+          },
+          {
+            "item": "Her reasons for joining and what she wants from Aleron"
+          },
+          {
+            "item": "Her worries and her questions, including the genetic panel"
+          },
+          {
+            "item": "How she likes to work with her physician"
+          },
+          {
+            "item": "What happens next: fasting labs, health background, first full visit"
+          },
+          {
+            "item": "Confirm next steps and how to reach Aleron"
+          }
+        ]
+      },
+      "days": {
+        "2026-11-20": 2,
+        "2026-11-16": -2,
+        "2026-11-17": -1
+      }
+    },
+    {
+      "patient_id": "samuel-reed",
+      "visit_type": "Initial visit",
+      "model": "claude-fable-5-2",
+      "brief": {
+        "summary": "68-year-old man smoking 20 cigarettes a day, with reduced kidney function, albuminuria and a raised PSA. A pathogenic BRCA2 variant resulted on November 17, 2026, the day before this first visit.",
+        "background": {
+          "medicines": "A statin and a blood pressure medicine, unnamed, reported at intake on October 23, 2026",
+          "allergies": "Not on record",
+          "family_history": "No heart disease, stroke, cancer or diabetes known in parents or siblings, reported at intake"
+        },
+        "actions": [
+          {
+            "action": "Urology referral with prostate MRI, and genetic counseling for BRCA2",
+            "why": "A raised PSA in a BRCA2 carrier meets the indication for urology workup; the PBCG estimate counts neither the variant nor an examination, so it cannot argue against referral, and no order addresses either.",
+            "facts": [
+              {
+                "finding": "BRCA2 p.Ser1982Argfs*22",
+                "value": "Pathogenic",
+                "date": "Nov 17, 2026",
+                "fact": "genetic:brca2"
+              },
+              {
+                "finding": "PSA",
+                "value": "4.8 ng/mL",
+                "date": "Nov 6, 2026",
+                "fact": "lab:psa"
+              },
+              {
+                "finding": "PBCG Prostate, high-grade cancer on biopsy",
+                "value": "27%",
+                "date": "",
+                "fact": "model:pbcg-high-grade"
+              }
+            ]
+          },
+          {
+            "action": "Low-dose chest CT and smoking cessation treatment",
+            "why": "He reported 20 cigarettes a day for 45 years at intake, which meets annual lung screening criteria and drives his cardiovascular and kidney risk, and the record shows no chest CT or cessation treatment.",
+            "facts": [
+              {
+                "finding": "PLCOm2012 Lung cancer incidence, 6 years",
+                "value": "3.9%",
+                "date": "",
+                "fact": "model:plcom2012-lung-6y"
+              }
+            ]
+          },
+          {
+            "action": "Prior creatinine results, a repeat eGFR and UACR, and an SGLT2 inhibitor (CKD)",
+            "why": "Reduced eGFR with albuminuria was measured once; prior values or a repeat showing persistence would confirm chronic kidney disease and settle the treatment decision, with home pressure above target.",
+            "facts": [
+              {
+                "finding": "eGFR",
+                "value": "42 mL/min/1.73m2",
+                "date": "Nov 6, 2026",
+                "fact": "lab:egfr"
+              },
+              {
+                "finding": "UACR",
+                "value": "180 mg/g",
+                "date": "Nov 6, 2026",
+                "fact": "lab:uacr"
+              },
+              {
+                "finding": "Systolic blood pressure",
+                "value": "136 mmHg · home",
+                "date": "Nov 9, 2026",
+                "fact": "vital:home-systolic-bp"
+              }
+            ]
+          },
+          {
+            "action": "His statin's name and dose, then intensifying Statin LDL-C lowering",
+            "why": "LDL-C and ApoB remain above goal on an unnamed statin, and the PREVENT estimate was not given his albuminuria, so it should not be used to argue against intensifying.",
+            "facts": [
+              {
+                "finding": "LDL-C",
+                "value": "109 mg/dL",
+                "date": "Nov 6, 2026",
+                "fact": "lab:ldl-c"
+              },
+              {
+                "finding": "Apolipoprotein B",
+                "value": "94 mg/dL",
+                "date": "Nov 6, 2026",
+                "fact": "lab:apob"
+              },
+              {
+                "finding": "PREVENT Total CVD, 10-year",
+                "value": "26.5%",
+                "date": "",
+                "fact": "model:prevent-total-cvd-10y"
+              }
+            ]
+          }
+        ],
+        "concerns": [],
+        "agenda": [
+          {
+            "item": "His goals; medicine names, allergies, surgery, family cancer history"
+          },
+          {
+            "item": "BRCA2 result and raised PSA: meaning, referrals, relatives' testing"
+          },
+          {
+            "item": "Smoking: readiness to quit, cessation treatment, lung screening CT"
+          },
+          {
+            "item": "Kidney results, raised creatinine and urea, blood pressure control"
+          },
+          {
+            "item": "Lipids, prediabetes-range HbA1c, raised hs-CRP and triglycerides, low vitamin D"
+          },
+          {
+            "item": "Low activity and fitness on wearable; orders and follow-up"
+          }
+        ]
+      },
+      "days": {
+        "2026-11-17": -1,
+        "2026-10-23": -26
+      }
+    }
+  ]
+}

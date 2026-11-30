@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<script data-publish-fixture>(function(){try{document.documentElement.setAttribute('data-copy','published');}catch(e){}try{var u=new URL(window.location.href);if(u.searchParams.get('fixture')!=='1'){u.searchParams.set('fixture','1');window.location.replace(u.pathname+u.search+u.hash);}}catch(e){}})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Video visit · Aleron MD</title>
+    <link rel="stylesheet" href="./src/aleronmd/tokens.css?v=amd-2" />
+    <link rel="stylesheet" href="./src/aleronmd/bundle.css?v=amd-2" />
+    <link rel="stylesheet" href="./src/appBase.css?v=amd-1" />
+    <link rel="stylesheet" href="./src/styles.css?v=amd-1">
+  </head>
+  <body class="visit-window">
+    <p role="status" data-visit-window-status>To open a visit here, choose Open in a new window in the original chart.</p>
+    <script type="module">
+      if (window.opener && !window.opener.closed) {
+        const notice = document.querySelector('[data-visit-window-status]');
+        notice.textContent = 'Opening visit…';
+        window.opener.postMessage('aleron-visit-window-ready', window.location.origin);
+        window.setTimeout(() => {
+          if (notice.isConnected) notice.textContent = 'This window could not connect. Return to the original chart to continue your visit.';
+        }, 8000);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,185 @@
+/* The account page and the invitation's web view, in the dashboard's day register. Loaded
+   after styles.css, whose tokens and patterns it builds on: the chart's side column and its
+   documents (side-rail-*, rec-doc-*, rec-fields), the calendar's step control (ws-cal-step),
+   the buttons and the quiet text control (ai-place-control). No rail, no panel, no card for
+   what she reads. Grid track widths are sizing geometry; every gap names a --space-*
+   relationship. */
+.account-page{min-height:100vh}
+
+/* Type she reads, for a physician in her fifties: nothing under --size-read-min, rows, names,
+   cells and controls at --size-read-row, sentences at --size-text (tokens in styles.css).
+   The page's own container sets the row size for what would inherit body's smaller size;
+   the shared patterns it borrows (tables, fields, the hours editor, the day and time picker,
+   the quiet control) are brought to the floor here, on this page only. A heading that would
+   be no larger than what it heads goes up to --size-text. Anything pressed is at least
+   --s-xl tall. Labelled rows read as the chart's (styles.css, .rec-doc .rec-fields). */
+#account{font-size:var(--size-text);line-height:20px}
+#account .screen-head p{font-size:var(--size-text);line-height:20px}
+#account .rec-row-line{font-size:var(--size-small);line-height:20px}
+#account .account-group h2,#account .ws-avail-part h2{font-size:var(--size-text);line-height:24px}
+#account .ws-avail-hours,#account .ws-avail-zone label,#account .ws-away-allday,#account .ws-away-clash{font-size:var(--size-text);line-height:20px}
+#account .ws-avail-none,#account .ws-away-why,#account .ws-away-problem,#account .ws-away-remove,#account .ws-away-field>span:first-child{font-size:var(--size-small);line-height:20px}
+#account .ws-avail-day{min-height:var(--s-xl)}
+/* The "+ Add time off" line is the chart's "+ New" line; its + sits on the edge the part's
+   heading sits on, as a "+ New" line's sits under its column's headline. */
+#account .ws-avail-part>.side-rail-new{margin-left:calc(-1*var(--s-sm))}
+
+/* The page is read as a chart is: its own width decides when the side column gives way to
+   the band with a select (styles.css, @container chart, below 796px). The wordmark, her name
+   and Sign out run across the top, a control's height under the page's top inset, the
+   wordmark on the edge the column's words start on; where the column shows, they stay there
+   and the column sticks beneath them to the foot of the window. */
+#account{container:chart work/inline-size;--account-top-room:calc(var(--air-group) + var(--s-2xs) + var(--s-xl))}
+.account-top{display:flex;align-items:center;justify-content:space-between;gap:var(--s-md);height:var(--account-top-room);padding:var(--inset-page);padding-bottom:0;padding-left:calc(var(--s-md) + var(--s-xs))}
+@container chart (width < 796px){
+  .account-top{padding-right:var(--air-group);padding-left:var(--air-group)}
+}
+.account-top .brand{margin:0}
+.account-who{display:flex;align-items:center;gap:var(--s-md);color:var(--text-primary);font-size:var(--size-text);line-height:20px;font-weight:var(--w-emphasis)}
+.account-who .ai-place-control{margin-right:calc(-1*var(--s-sm))}
+.account-column{width:min(calc(var(--s-3xl)*12),100%);margin:0 auto;padding:var(--air-section) var(--s-xl) var(--s-3xl)}
+.account-layout{min-height:calc(100vh - var(--account-top-room))}
+@container chart (width >= 796px){
+  .account-top{position:sticky;top:0;z-index:var(--layer-sticky);background:var(--background)}
+  .account-layout>.side-rail{top:var(--account-top-room);height:calc(100vh - var(--account-top-room))}
+  /* The column's title and the open item's heading share a top edge and differ in size; the
+     smaller title steps down by the difference in their baselines, so both read on one
+     baseline (styles.css, --voice-baseline-depth). */
+  .account-layout .side-rail-head h1{--lift:calc((28px - 24px)/2 + (22px - 18px)*var(--voice-baseline-depth));margin-top:var(--lift)}
+}
+/* How far setup is, in the secondary ink under the headline (styles.css, .screen-head p);
+   on a narrow window, after the select on the band's one line. */
+.account-progress{font-variant-numeric:tabular-nums}
+@container chart (width < 796px){
+  .account-layout .side-rail-head{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:var(--s-sm)}
+  .account-layout .account-progress{margin:0}
+}
+
+/* The open item: a document on the page's ground, as a chart's are (styles.css, .rec-doc):
+   its name and where it stands, its line, then its body and Confirm or Continue. What stands
+   in the way of Confirm is said beside it. */
+.account-body{display:grid;gap:var(--air-group)}
+.account-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-xs);margin-top:var(--air-group)}
+.account-body>.account-actions{margin-top:0}
+.account-status{margin:0;color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
+.account-sentence{max-width:68ch;margin:0;color:var(--text-primary);font-size:var(--size-text);line-height:20px}
+.account-problem{max-width:68ch;margin:0;color:var(--text-primary);font-size:var(--size-text);line-height:20px;font-weight:var(--w-emphasis)}
+.account-group{display:grid;gap:var(--s-xs)}
+.account-group h2{margin:0}
+.account-group p{max-width:68ch;margin:0;font-size:var(--size-text);line-height:20px}
+.account-group>.account-actions{margin-top:var(--s-2xs)}
+.account-result{display:flex;align-items:center;gap:var(--s-xs);margin:0;color:var(--text-primary);font-size:var(--size-text);line-height:20px}
+.account-inline{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-xs)}
+
+/* Rows of several columns (the details, the licenses, how she is told), drawn as the chart
+   document's Linked rows (styles.css, .rec-ties): on the page's ground, the first column on
+   the edge the sentence above starts on, a hairline between rows, column names where they are
+   needed in the secondary ink with no shading, a row's own label in that ink too. The columns
+   are sized for these items, wide enough at the row size for "Sent to Aleron to verify",
+   "Pending, expected Mar 1, 2027" and "Text message" to keep to one line; the label column is
+   the chart's. A checkbox sits in a label as tall as a control row, and the whole label takes
+   the press. In the app is always on, said in a word. */
+.account-part{min-width:0}
+/* Rows carry their own air (styles.css, --space-inset-row): the item's sentence and what
+   follows a part of rows stand off by more, so the step into and out of the rows reads as at
+   least twice the step between them (air-audit.js, T2). */
+.account-body>.account-part:not(:last-child){margin-bottom:var(--s-xs)}
+.account-doc>.account-sentence{margin-bottom:var(--s-2xs)}
+.account-rows-scroll{overflow-x:auto}
+.account-rows{width:100%;min-width:calc(var(--s-3xl)*8);border-collapse:collapse;table-layout:fixed}
+.account-rows th,.account-rows td{padding:var(--s-xs) 0;border-bottom:1px solid var(--border-divider);text-align:left;vertical-align:baseline;overflow-wrap:anywhere}
+.account-rows :is(th,td)+:is(th,td){padding-left:var(--s-sm)}
+.account-rows th{color:var(--text-secondary);font-size:var(--size-small);line-height:20px;font-weight:var(--w-emphasis)}
+.account-rows thead th{border-bottom-color:var(--border-divider)}
+.account-rows td{color:var(--text-primary);font-size:var(--size-text);line-height:20px}
+.account-rows td.rec-cell-state{color:var(--text-secondary);font-size:var(--size-text);line-height:20px}
+.account-rows td.rec-cell-state.is-flag{color:var(--text-advisory)}
+.account-rows tbody tr:last-child :is(th,td){border-bottom:0}
+.account-rows .account-col-term{width:calc(var(--s-3xl)*1.75)}
+.account-rows .account-col-state{width:calc(var(--s-3xl)*3)}
+.account-rows .account-col-state-name{width:calc(var(--s-3xl)*2)}
+.account-rows .account-col-status{width:calc(var(--s-3xl)*3.5)}
+.account-rows .account-col-expires{width:calc(var(--s-3xl)*2)}
+.account-rows .account-col-check{width:calc(var(--s-3xl)*1.75);text-align:center;white-space:nowrap}
+.account-rows input[type="text"],.account-rows input[type="date"]{min-height:var(--s-xl);font-variant-numeric:tabular-nums}
+.account-check{display:grid;place-items:center;min-height:var(--s-xl);cursor:pointer}
+.account-rows input[type="checkbox"]{width:var(--s-md);min-height:0;height:var(--s-md);margin:0;padding:0;accent-color:var(--button-primary);cursor:pointer}
+.account-rows .account-always{color:var(--text-secondary);font-size:var(--size-text);line-height:20px}
+.account-rows .rec-row-line{white-space:normal}
+/* How she is told: a row's checkboxes are centred on its words' line. */
+.account-notify td{vertical-align:middle}
+
+/* The three policies: each a name, what it covers, and a control that opens it to read. */
+.account-policies{display:grid}
+.account-policy{padding:var(--s-xs) 0;border-top:1px solid var(--border-divider)}
+.account-policy:last-child{border-bottom:1px solid var(--border-divider)}
+.account-policy-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-md)}
+.account-policy-head h2{margin:0}
+.account-policy-head p{margin:var(--s-2xs) 0 0;font-size:var(--size-small);line-height:20px}
+.account-policy-text{display:grid;gap:var(--s-xs);max-width:68ch;margin-top:var(--s-md)}
+.account-policy-text p{margin:0;color:var(--text-primary);font-size:var(--size-text);line-height:20px}
+
+/* How members see her: her fields beside the card as a member sees it. The card follows
+   the member register's person block: a wide portrait, the name at 500, the role in the
+   secondary ink, her introduction as prose. */
+.account-profile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--air-group);align-items:start}
+.account-profile-fields{display:grid;gap:var(--s-md)}
+.account-field{display:grid;gap:var(--s-2xs)}
+.account-label{color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
+.account-field textarea{width:100%;min-width:0;resize:vertical}
+.account-field small{font-size:var(--size-small);line-height:20px;font-variant-numeric:tabular-nums}
+.account-member-card{display:grid;gap:var(--s-xs);align-content:start;padding:var(--s-md);border:1px solid var(--border-divider);border-radius:var(--radius-tier2);background:var(--surface-card)}
+.account-card-photo,.account-card-initials{display:block;width:100%;aspect-ratio:353/236;border-radius:var(--radius-full);background:var(--surface-inset)}
+.account-card-photo{object-fit:cover;object-position:50% 14%}
+.account-card-initials{display:grid;place-items:center;color:var(--text-secondary);font-size:var(--size-h1);line-height:40px;font-weight:var(--w-h1);font-family:var(--font-display);letter-spacing:-0.02em}
+.account-card-who{display:grid;gap:var(--s-2xs)}
+.account-card-who strong{font-size:var(--size-text);line-height:20px;font-weight:var(--w-emphasis)}
+.account-card-who span{color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
+.account-card-intro{margin:0;color:var(--text-primary);font-size:var(--size-text);line-height:20px;overflow-wrap:anywhere}
+
+/* The test visit's picker, as a booking page's: the month on the left, its days in seven
+   columns, Monday first; those with an open time a soft field, the one chosen in ink, the
+   rest quiet; today with the calendar's mark (styles.css, .ws-month-day.on). The day's open
+   times beside it, chosen in ink. Where the page is narrow the times go under the month. */
+#account{--account-cal-cell:calc(var(--s-xl) + var(--s-xs))}
+.account-test-picker{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--air-group) var(--s-xl);align-items:start}
+@container chart (width < 796px){
+  .account-test-picker{grid-template-columns:minmax(0,1fr)}
+}
+.account-cal,.account-cal-times-part{display:grid;gap:var(--s-xs);align-content:start}
+.account-cal{justify-self:start}
+.account-cal-head,.account-cal-times-part h3{display:flex;align-items:center;min-height:var(--control-min-h)}
+.account-cal-head{justify-content:space-between;gap:var(--s-xs)}
+.account-cal-head h3,.account-cal-times-part h3{margin:0;font-size:var(--size-text);line-height:24px;font-weight:var(--w-emphasis)}
+.account-cal-times-part h3{flex-wrap:wrap;align-items:baseline;align-content:center;column-gap:var(--s-xs)}
+.account-cal-times-part h3 small{color:var(--text-secondary);font-size:var(--size-small);line-height:20px;font-weight:400}
+.account-cal-steps{display:flex;gap:var(--s-2xs);margin-right:calc(-1*var(--s-sm))}
+.account-cal-heads,.account-cal-grid{display:grid;grid-template-columns:repeat(7,var(--account-cal-cell));gap:var(--s-2xs)}
+.account-cal-heads span{color:var(--text-secondary);font-size:var(--size-small);line-height:20px;text-align:center}
+.account-cal-day{display:grid;place-items:center;min-width:0;height:var(--account-cal-cell);min-height:0;padding:0;border:0;border-radius:var(--radius-tier2);background:transparent;color:var(--text-secondary);font-size:var(--size-text);line-height:20px;font-weight:400;font-variant-numeric:tabular-nums}
+button.account-cal-day{background:var(--surface-inset);color:var(--text-primary);font-weight:var(--w-emphasis);cursor:pointer}
+button.account-cal-day:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--button-primary) 8%,var(--surface-inset))}
+.account-cal-day[aria-current=date]{box-shadow:inset 0 2px 0 var(--signal-forward);font-weight:var(--w-emphasis)}
+.account-cal-times{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--s-3xl)*1.5),1fr));gap:var(--s-xs)}
+.account-cal-times button{min-width:0;min-height:var(--control-min-h);padding:0 var(--s-xs);border:1px solid var(--border-default);border-radius:var(--radius-control);background:transparent;color:var(--text-primary);font-size:var(--size-text);line-height:20px;font-weight:400;font-variant-numeric:tabular-nums;box-shadow:none;cursor:pointer}
+.account-cal-times button:not([aria-pressed=true]):hover{background:var(--surface-inset)}
+.account-test-picker [aria-pressed=true]{border-color:var(--button-primary);background:var(--button-primary);color:var(--text-primary);font-weight:var(--w-emphasis)}
+
+@media(max-width:860px){
+  #account{--account-top-room:calc(var(--s-md) + var(--s-xl))}
+  .account-top{padding-top:var(--s-md)}
+  .account-column{padding:var(--air-group) var(--s-md) var(--s-3xl)}
+  .account-profile{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Aleron's invitation email: the letter inside her mail reader (mailReader.css draws the
+   reader around it). The wordmark, the salutation, the message, one button, the sign-off and
+   the foot line, in Aleron's own type. */
+.invitation-letter{width:min(calc(var(--s-3xl)*9),100%);font-family:var(--font-platform);color:var(--text-primary)}
+.invitation .brand{margin:0 0 var(--air-section)}
+.invitation-text{margin:0;color:var(--text-primary);font-size:var(--size-text);line-height:24px}
+.invitation-text+.invitation-text{margin-top:var(--s-md)}
+.invitation-action{display:grid;place-items:center;width:fit-content;min-height:var(--control-min-h);margin-top:var(--air-group);padding:0 var(--s-md);border:1px solid var(--text-primary);border-radius:var(--radius-control);background:var(--text-primary);color:var(--button-primary-text);font-weight:var(--w-emphasis);text-decoration:none}
+.invitation-action:hover{background:var(--text-secondary);border-color:var(--text-secondary)}
+.invitation-signoff{margin-top:var(--air-group)}
+.invitation-foot{margin:var(--air-section) 0 0;padding-top:var(--s-md);border-top:1px solid var(--border-divider);color:var(--text-secondary);font-size:var(--size-small);line-height:20px}

@@ -1,0 +1,252 @@
+/* The genetic reference, drawn on the physician workspace standard (design/physician-workspace/project).
+   Every value is a token from the workspace's tokens.css, which index.html loads in both modes with
+   the app's Inter. On its own page it reads as a workspace page: the white work area, one panel
+   headed as the chart heads a panel, the search, then the three columns (categories, genes, the
+   gene's page), each scrolling on its own. Inside a chart (embed=1) the chart's box draws the panel
+   and its heading, and the reference fills it. */
+html { color-scheme: light; }
+body { margin: 0; background: var(--surface-card); }
+
+/* ---------- Base ---------- */
+#gene-library { box-sizing: border-box; height: 100dvh; padding: var(--inset-page); background: var(--surface-card); color: var(--text-primary); font-family: var(--font-platform);  font-size:var(--size-text); line-height: 20px; font-weight: 400; -webkit-font-smoothing: antialiased; }
+#gene-library *, #gene-library *::before, #gene-library *::after { box-sizing: border-box; }
+#gene-library :is(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) { margin: 0; }
+#gene-library :is(th, strong, b) { font-weight: var(--w-emphasis); }
+/* Controls take the page's face and its clear I and l: the browser's own control style resets both. */
+#gene-library :is(button, input, select, textarea) { margin: 0; color: inherit; font-family: inherit; font-feature-settings: inherit; font-size: inherit; line-height: inherit; font-weight: 400; }
+#gene-library button { cursor: pointer; }
+#gene-library :focus-visible { outline: var(--line-focus) solid var(--focus-ring); outline-offset: var(--s-2xs); }
+#gene-library a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+/* A short or narrow window (720 px tall or less, narrower than 1320 px): the page's inset steps down to 24 px. */
+@media (max-height: 720px), (max-width: 1319px) { #gene-library { padding: var(--s-lg); } }
+
+/* ---------- The panel ---------- */
+/* One section box: the structure edge, the structure corner, white inside, holding the heading,
+   the search and the three columns. */
+#gene-library .gl-panel { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; border: 1px solid var(--border-default); border-radius: var(--radius-tier2); background: var(--surface-card); }
+/* Its heading, drawn as the chart draws a panel head (panels.js): the name in type-heading, a quiet
+   rule, the qualifier in type-label, on the one shaded band, their baselines on one line. */
+#gene-library .gl-top { display: grid; grid-auto-flow: column; justify-content: start; align-content: center; align-items: baseline; column-gap: var(--s-xs); min-height: var(--height-band); padding: 0 var(--s-sm); border-bottom: 1px solid var(--border-default); background: var(--surface-inset); }
+#gene-library .gl-top h1 { font-size:var(--size-text); line-height: 24px; font-weight: var(--w-emphasis); }
+#gene-library .gl-top-rule { color: var(--control-border); font-size:var(--size-small); line-height: 20px; }
+#gene-library .gl-top-qualifier { color: var(--text-secondary); font-size:var(--size-small); line-height: 20px; }
+/* Inside a chart the chart's box is the panel and its heading names the reference. */
+#gene-library.is-embedded { padding: 0; }
+#gene-library.is-embedded .gl-panel { border: 0; border-radius: 0; }
+#gene-library.is-embedded .gl-top{display:none}
+
+/* ---------- Search ---------- */
+/* A field (Field, SearchField): its label above in type-label-strong, then the field on white with the
+   control edge, 36 px tall, its one line of type-body centered top to bottom (Nov 20). */
+#gene-library .gl-search { display: grid; gap: var(--s-2xs); padding: var(--s-sm) var(--s-sm) var(--s-md); }
+#gene-library .gl-search-label { color: var(--text-primary); font-size:var(--size-small); line-height: 20px; font-weight: var(--w-emphasis); }
+#gene-library .gl-search-input { width: 100%; min-width: 0; min-height: var(--control-min-h); padding: 0 var(--s-sm); border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--surface-card); color: var(--text-primary); font-size:var(--size-text); line-height: 24px; font-weight: 400; appearance: none; }
+
+/* ---------- Three columns ---------- */
+/* Categories and genes are lists at fixed widths, written from the scale; the gene's page takes the rest.
+   Each column ends at a structure rule and scrolls on its own. */
+#gene-library .gl-layout { --gl-list-width: calc(3 * var(--s-3xl)); --gl-genes-width: calc(3.5 * var(--s-3xl)); display: grid; grid-template-columns: var(--gl-list-width) var(--gl-genes-width) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; border-top: 1px solid var(--border-default); }
+#gene-library :is(.gl-rail, .gl-results, .gl-detail) { min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
+#gene-library :is(.gl-rail, .gl-results) { border-right: 1px solid var(--border-default); }
+/* Narrow: the gene list takes the categories' width, so the gene's page keeps its room. */
+@media (max-width: 860px) { #gene-library .gl-layout { --gl-genes-width: var(--gl-list-width); } }
+
+/* ---------- Categories and genes ---------- */
+/* Each list is drawn as the chart's section column draws its items (SectionList): at least a row tall,
+   in type-data and text-secondary; the open item in text-primary at weight-strong with the 3 px
+   text-advisory bar at its left edge, and no field behind it. Hover is ink only. The bar stands on the
+   panel's inset, and the words one cell inset further, at every column's first edge. */
+#gene-library .gl-rail { padding: var(--s-sm) 0 var(--s-md) var(--s-sm); }
+#gene-library .gl-results { padding: 0 0 var(--s-md) var(--s-sm); }
+#gene-library :is(.gl-categories, .gl-genelist) { display: grid; gap: var(--s-2xs); }
+#gene-library :is(.gl-category, .gl-gene) { width: 100%; min-height: var(--height-row); padding: var(--s-xs) var(--s-sm); border: 0; border-radius: 0; background: transparent; color: var(--text-secondary); font-size:var(--size-text); line-height: 20px; font-weight: 400; text-align: left; transition: color var(--dur-fast) var(--ease); }
+#gene-library :is(.gl-category, .gl-gene):hover { color: var(--text-primary); }
+#gene-library :is(.gl-category, .gl-gene)[aria-pressed="true"] { color: var(--text-primary); font-weight: var(--w-emphasis); background: var(--surface-selected); }
+/* A category and its count share the first line; the count is a plain tabular number in secondary ink. */
+#gene-library .gl-category { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: baseline; column-gap: var(--s-xs); }
+#gene-library .gl-category > span:last-child { color: var(--text-secondary); font-size:var(--size-small); line-height: 20px; font-weight: 400; font-variant-numeric: tabular-nums; }
+/* A gene: its symbol heads the item, the condition under it, then the patient's mark. */
+#gene-library .gl-gene { display: grid; align-content: center; gap: var(--s-2xs); }
+#gene-library .gl-gene .gl-genename { color: var(--text-secondary); font-size:var(--size-small); line-height: 20px; font-weight: 400; }
+#gene-library .gl-gene .gl-result-mark{display:block;color:var(--text-primary);font-size:var(--size-small);line-height:20px;font-weight:var(--w-emphasis)}
+/* The list's name and count stay in view while the genes scroll under them; once they do, the name
+   stands over the structure rule, as a column head does. */
+#gene-library .gl-resulttitle { position: sticky; top: 0; z-index: var(--layer-sticky); display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-xs); padding: var(--s-lg) var(--s-sm) var(--s-2xs); background: var(--surface-card); color: var(--text-secondary); font-size:var(--size-small); line-height: 20px; font-weight: var(--w-emphasis); animation: gl-list-scrolled linear both; animation-timeline: scroll(nearest block); animation-range: 0 var(--s-2xs); }
+@keyframes gl-list-scrolled { from { box-shadow: 0 1px 0 transparent; } to { box-shadow: 0 1px 0 var(--border-default); } }
+#gene-library #gl-count { font-weight: 400; font-variant-numeric: tabular-nums; }
+#gene-library .gl-empty { padding: var(--s-sm) var(--s-sm); color: var(--text-secondary); font-size:var(--size-text); line-height: 20px; }
+#gene-library .gl-empty h2 { font-size:var(--size-text); line-height: 20px; font-weight: 400; }
+
+/* ---------- The gene's page ---------- */
+/* A record: its name in type-title and one line under it, a structure rule, the result as facts, then
+   the parts of the page a section apart. Its words stand two cell insets inside the column's rule, as
+   the lists' words do; a table reaches one inset past them, so its cells' words share that edge. */
+#gene-library .gl-detail { container: gl-page / inline-size; padding: var(--s-lg) calc(2 * var(--s-sm)) var(--air-section); }
+#gene-library .gl-detail > .gl-empty { padding: 0; }
+#gene-library .gl-titleline h2 { font-size:var(--size-h2); line-height: 28px; font-weight:var(--w-h2); ;font-family:var(--font-display)}
+#gene-library .gl-atm-genotype { margin-top: var(--s-2xs); color: var(--text-secondary); font-size:var(--size-small); line-height: 20px; }
+/* At phone width a gene opens on its own, with the way back to the list above it. */
+#gene-library .gl-back { display: none; align-items: center; min-height: var(--height-control-compact); margin-bottom: var(--air-group); padding: 0 var(--s-sm); border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--surface-card); color: var(--text-primary); font-size:var(--size-text); line-height: 20px; font-weight: var(--w-emphasis); }
+#gene-library .gl-back:hover { background: var(--surface-inset); }
+
+/* The result: who the risks are for and the zygosity, as facts (label over value), side by side while
+   they fit; then what the result means, in prose. */
+#gene-library .gl-zygosity { display: grid; gap: var(--s-md); margin-top: var(--air-group); padding-top: var(--air-group); border-top: 1px solid var(--border-default); }
+#gene-library .gl-facts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-md) var(--air-group); }
+#gene-library .gl-fact { display: grid; justify-items: start; gap: var(--s-2xs); min-width: 0; max-width: 100%; }
+#gene-library .gl-zygosity-label { color: var(--text-secondary); font-size:var(--size-small); line-height: 20px; font-weight: 400; }
+/* A result with one zygosity says it, its line level with a switch's beside it. */
+#gene-library .gl-zygosity-fixed { display: flex; align-items: center; min-height: var(--control-min-h); font-size:var(--size-text); line-height: 20px; }
+#gene-library .gl-zygosity-meaning { display: grid; gap: var(--s-xs); max-width: var(--measure-prose); font-size:var(--size-text); line-height: 24px; }
+#gene-library .gl-zygosity-check { color: var(--text-secondary); }
+
+/* The one view switch (ViewSwitch): the control edge, the control corner, space-4 inside; options in
+   type-control and text-secondary; the selected option in text-primary on surface-band. An option with
+   a second line carries it in type-label. */
+#gene-library .gl-population-switch { display: inline-flex; flex-wrap: wrap; align-items: stretch; gap: var(--s-2xs); max-width: 100%; min-height: var(--control-min-h); padding: var(--s-2xs); border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--surface-card); }
+#gene-library .gl-population-switch button { padding: 0 var(--s-sm); border: 0; border-radius: calc(var(--radius-control) - var(--s-2xs)); background: transparent; color: var(--text-secondary); font-size:var(--size-text); line-height: 20px; font-weight: var(--w-emphasis); text-align: left; transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+#gene-library .gl-population-switch button:hover { color: var(--text-primary); }
+#gene-library .gl-population-switch button[aria-pressed="true"] { background: var(--surface-inset); color: var(--text-primary); }
+#gene-library .gl-population-switch button:has(small) { padding-block: var(--s-2xs); }
+#gene-library .gl-population-switch small { display: block; color: var(--text-secondary); font-size:var(--size-small); line-height: 20px; font-weight: 400; }
+
+/* The parts of the page, a section apart: the risk table, guidance, then the rows that open. */
+#gene-library .gl-body { display: grid; margin-top: var(--air-section); }
+#gene-library .gl-body > * + * { margin-top: var(--air-section); }
+#gene-library .gl-body > .gl-risk-note { margin-top: var(--s-xs); }
+#gene-library .gl-body > details.gl-caption + details.gl-caption { margin-top: 0; }
+#gene-library .gl-row { max-width: var(--measure-prose); font-size:var(--size-text); line-height: 24px; }
+#gene-library .gl-section { display: grid; gap: var(--s-xs); }
+#gene-library .gl-row + .gl-row { margin-top: var(--s-2xs); }
+#gene-library .gl-body > .gl-section > h3 { font-size:var(--size-h3); line-height: 24px; font-weight: var(--w-emphasis); }
+#gene-library .gl-risk-note { max-width: var(--measure-prose); color: var(--text-secondary); font-size:var(--size-small); line-height: 20px; }
+/* Where a result has no table, the page says why in its place. */
+#gene-library .gl-physician-decision { display: grid; gap: var(--s-sm); max-width: var(--measure-prose); }
+#gene-library .gl-physician-decision h3 { font-size:var(--size-h3); line-height: 24px; font-weight: var(--w-emphasis); }
+#gene-library .gl-physician-decision p { font-size:var(--size-text); line-height: 24px; }
+
+/* ---------- Risk table ---------- */
+/* A data table (DataTable) in the panel: its name as a section heading; column heads in
+   type-label-strong and text-secondary on white over the structure rule; rows a row tall with divider
+   rules; names in type-data, values in type-value with tabular figures, each value's qualifier under it
+   in type-label. No rules between columns. */
+#gene-library .gl-matrix-wrap { max-width: calc(var(--content-max) + 2 * var(--s-sm)); margin-inline: calc(-1 * var(--s-sm)); overflow-x: auto; }
+/* Separate borders, so a cell held in place keeps its own rule. */
+#gene-library .gl-cancer-matrix { width: 100%; border-collapse: separate; border-spacing: 0; font-size:var(--size-text); line-height: 20px; }
+#gene-library .gl-atm-matrix { table-layout: fixed; }
+#gene-library .gl-atm-matrix .gl-atm-cancer-col { width: 26%; }
+#gene-library .gl-atm-matrix.gl-compact thead th:last-child { width: 18%; }
+#gene-library .gl-cancer-matrix caption { padding: 0 var(--s-sm) var(--s-sm); text-align: left; font-size:var(--size-h3); line-height: 24px; font-weight: var(--w-emphasis); }
+#gene-library .gl-cancer-matrix thead th { height: var(--height-column-bar); padding: 0 var(--s-sm); border-bottom: 1px solid var(--border-default); color: var(--text-secondary); font-size:var(--size-small); line-height: 20px; font-weight: var(--w-emphasis); text-align: left; vertical-align: middle; }
+#gene-library .gl-cancer-matrix :is(tbody th, td) { padding: var(--s-sm) var(--s-sm); border-bottom: 1px solid var(--border-divider); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+#gene-library .gl-cancer-matrix tbody th { font-weight: 400; hyphens: auto; }
+#gene-library .gl-cancer-matrix tbody tr:last-child > * { border-bottom: 0; }
+#gene-library .gl-atm-value { font-weight: var(--w-emphasis); font-variant-numeric: tabular-nums; }
+#gene-library :is(.gl-atm-unknown, .gl-not-applicable) { color: var(--text-secondary); }
+#gene-library .gl-risk-period { display: block; margin-top: var(--s-2xs); color: var(--text-secondary); font-size:var(--size-small); line-height: 20px; overflow-wrap: anywhere; }
+/* A table of both sexes names each group over its measures. */
+#gene-library .gl-atm-matrix thead tr:first-child th[colspan] { color: var(--text-primary); }
+#gene-library .gl-atm-matrix:not(.gl-compact) { min-width: calc(10 * var(--s-3xl)); }
+#gene-library .gl-atm-scroll-hint { display: none; }
+/* A page too narrow for four columns (inside a chart at her window): each condition's name takes the
+   row's first line and its three figures share the line under it, so nothing scrolls sideways and
+   nothing is cut. The names' column head is kept for assistive technology only. */
+@container gl-page (max-width: 479px) {
+  #gene-library .gl-atm-matrix.gl-compact, #gene-library .gl-atm-matrix.gl-compact :is(caption, thead, tbody) { display: block; }
+  #gene-library .gl-atm-matrix.gl-compact colgroup { display: none; }
+  #gene-library .gl-atm-matrix.gl-compact tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #gene-library .gl-atm-matrix.gl-compact thead th:first-child { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Each head takes its whole column here (not the table's 18 %), and a head that wraps grows the band. */
+  #gene-library .gl-atm-matrix.gl-compact thead th:not(:first-child) { display: flex; align-items: center; width: auto; height: auto; min-height: var(--height-column-bar); padding-block: var(--s-2xs); }
+  #gene-library .gl-atm-matrix.gl-compact tbody th { grid-column: 1 / -1; padding-bottom: 0; border-bottom: 0; }
+  #gene-library .gl-atm-matrix.gl-compact td { padding-top: var(--s-xs); }
+  #gene-library .gl-atm-matrix.gl-compact td[colspan] { grid-column: 1 / -1; }
+}
+
+/* A citation: its number raised after the figure or sentence it supports, at the reading floor, and a
+   link to its source. Raised in place, so a line holding one keeps its height. */
+#gene-library .gl-cite { position: relative; top: -0.4em; color: var(--text-secondary); font-size:var(--size-small); line-height: 20px; font-weight: 400; white-space: nowrap; }
+#gene-library .gl-cite a { text-decoration: none; }
+#gene-library .gl-cite a:hover { text-decoration: underline; }
+
+/* ---------- Guidance ---------- */
+/* What to do, as labelled rows (the chart's record rows): the label in type-label and text-secondary,
+   the guidance in type-body, beside each other when the page has room for both and the label above it
+   when it does not. A row's further line (an average-risk standard, a local counselor) is its
+   qualifier, in type-label. Where to go next follows under a divider rule. */
+#gene-library .gl-guidance { display: grid; gap: var(--s-sm); }
+#gene-library .gl-guidance > h3 { font-size:var(--size-h3); line-height: 24px; font-weight: var(--w-emphasis); }
+#gene-library .gl-guide-label { margin-top: var(--s-sm); color: var(--text-secondary); font-size:var(--size-small); line-height: 20px; font-weight: var(--w-emphasis); }
+#gene-library :is(.gl-guide-summary, .gl-guide-resources) { display: grid; gap: var(--s-sm); }
+#gene-library :is(.gl-guide-summary, .gl-guide-resources) > div { display: grid; gap: var(--s-2xs); }
+#gene-library :is(.gl-guide-summary, .gl-guide-resources) dt { color: var(--text-secondary); font-size:var(--size-small); line-height: 20px; font-weight: 400; }
+#gene-library :is(.gl-guide-summary, .gl-guide-resources) dd { max-width: var(--measure-prose); font-size:var(--size-text); line-height: 24px; }
+#gene-library .gl-guidance dd small { display: block; margin-top: var(--s-2xs); color: var(--text-secondary); font-size:var(--size-small); line-height: 20px; }
+#gene-library .gl-guide-resources { padding-top: var(--s-sm); border-top: 1px solid var(--border-divider); }
+#gene-library .gl-guide-resources .gl-source { display: inline-block; }
+@container gl-page (min-width: 480px) {
+  #gene-library :is(.gl-guide-summary, .gl-guide-resources) > div { grid-template-columns: calc(2.5 * var(--s-3xl)) minmax(0, var(--measure-prose)); align-items: baseline; column-gap: var(--s-md); }
+}
+
+/* ---------- Rows that open ---------- */
+/* The workspace's one disclosure (DisclosureRow; Jason, Nov 19), one control per row. Closed, a quiet
+   down-chevron in text-secondary with no edge or field, which darkens under the pointer; open, a
+   24 px control-open button with the chevron turned up in text-on-fill, which stays filled when the
+   pointer leaves. The whole row is the target, and what opens lies beneath it at the row's edge. */
+#gene-library details.gl-caption { border-top: 1px solid var(--border-divider); }
+#gene-library .gl-body > details.gl-caption:last-child { border-bottom: 1px solid var(--border-divider); }
+#gene-library details.gl-caption[open] { padding-bottom: var(--air-group); }
+#gene-library details.gl-caption > summary { position: relative; display: flex; align-items: center; gap: var(--s-xs); min-height: var(--height-row); list-style: none; cursor: pointer; font-size:var(--size-h3); line-height: 24px; font-weight: var(--w-emphasis); }
+#gene-library details.gl-caption > summary::-webkit-details-marker { display: none; }
+#gene-library details.gl-caption > summary::before { content: ""; flex: 0 0 var(--target-min); height: var(--target-min); border-radius: var(--radius-control); background: transparent; transition: background-color var(--dur-fast) var(--ease); }
+#gene-library details.gl-caption > summary::after { content: ""; position: absolute; left: calc((var(--target-min) - var(--icon-size)) / 2); top: 50%; width: var(--icon-size); height: var(--icon-size); background: var(--text-secondary); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; transform: translateY(-50%); transition: transform var(--dur-base) var(--ease); }
+#gene-library details.gl-caption > summary:hover::after { background: var(--text-primary); }
+#gene-library details.gl-caption[open] > summary::before { background: var(--button-primary); }
+#gene-library details.gl-caption[open] > summary::after { background: var(--button-primary-text); transform: translateY(-50%) rotate(180deg); }
+#gene-library details.gl-caption > summary:focus-visible { outline: none; }
+#gene-library details.gl-caption > summary:focus-visible::before { outline: var(--line-focus) solid var(--focus-ring); outline-offset: var(--s-2xs); }
+/* What opens: prose at the reading measure, sections a group apart, paragraphs close. */
+#gene-library details.gl-caption > summary + * { margin-top: var(--s-2xs); }
+#gene-library details.gl-caption > :not(summary) + * { margin-top: var(--s-sm); }
+#gene-library details.gl-caption > :not(summary) + :is(.gl-section, details), #gene-library details.gl-caption > .gl-section + :not(summary) { margin-top: var(--air-group); }
+#gene-library details.gl-caption .gl-section h3 { font-size:var(--size-text); line-height: 24px; font-weight: var(--w-emphasis); }
+/* A row that opens inside another stands on its own line, a step smaller, with no rules of its own. */
+#gene-library details.gl-caption details.gl-caption { border: 0; }
+#gene-library details.gl-caption details.gl-caption[open] { padding-bottom: 0; }
+#gene-library details.gl-caption details.gl-caption > summary { font-size:var(--size-text); line-height: 24px; }
+/* Sources: a numbered list of links, each a line of type-data. */
+#gene-library .gl-sourcelist { display: grid; gap: var(--s-xs); padding-left: var(--s-lg); font-size:var(--size-text); line-height: 20px; }
+#gene-library .gl-sourcelist li::marker { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+/* A citation followed here marks the source it names: where she is. */
+#gene-library [data-reference-list] li:focus { outline: var(--line-focus) solid var(--focus-ring); outline-offset: var(--s-2xs); }
+
+/* ---------- Phone width ---------- */
+/* One column: the page scrolls as one, the categories run as a row with the bar under the open one,
+   the genes two to a row, and a gene opens on its own. */
+@media (max-width: 680px) {
+  #gene-library { height: auto; min-height: 100dvh; padding: var(--s-md); }
+  #gene-library .gl-panel { height: auto; }
+  #gene-library .gl-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  #gene-library :is(.gl-rail, .gl-results, .gl-detail) { overflow: visible; border-right: 0; }
+  #gene-library .gl-rail { padding: var(--s-2xs) var(--s-sm); border-bottom: 1px solid var(--border-default); }
+  #gene-library .gl-categories { display: flex; flex-wrap: wrap; column-gap: var(--air-group); row-gap: 0; }
+  #gene-library .gl-category { width: auto; padding-inline: 0; }
+  #gene-library .gl-category[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--text-advisory); }
+  #gene-library .gl-results { padding: 0 var(--s-sm) var(--s-md); border-bottom: 1px solid var(--border-default); }
+  #gene-library .gl-resulttitle { position: static; padding-inline: var(--s-sm); }
+  #gene-library .gl-genelist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #gene-library .gl-detail { display: none; padding-inline: var(--air-group); }
+  #gene-library.reading .gl-detail { display: block; }
+  #gene-library.reading :is(.gl-rail, .gl-results) { display: none; }
+  #gene-library .gl-back { display: inline-flex; }
+}
+
+/* ---------- Reduced motion and forced colors ---------- */
+@media (prefers-reduced-motion: reduce) { #gene-library *, #gene-library *::before, #gene-library *::after { transition: none !important; } }
+@media (forced-colors: active) {
+  #gene-library :is(.gl-category, .gl-gene)[aria-pressed="true"] { box-shadow: none; border-left: 3px solid Highlight; }
+  #gene-library .gl-population-switch button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  #gene-library details.gl-caption[open] > summary::before { forced-color-adjust: none; background: Highlight; }
+  #gene-library details.gl-caption > summary::after { forced-color-adjust: none; background: ButtonText; }
+  #gene-library details.gl-caption[open] > summary::after { background: HighlightText; }
+}

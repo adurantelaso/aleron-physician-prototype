@@ -1,0 +1,101 @@
+/* Patient Data and its embedded genetic reference use one inline disclosure. */
+[data-patient-data-panel], #gene-library.is-embedded {
+  --disclosure-size: 24px;
+  --disclosure-glyph: 14px;
+  --disclosure-focus: var(--signal-forward);
+}
+
+[data-patient-data-panel] .patient-temporal-row:has(.temporal-history-toggle) { cursor: pointer; }
+[data-patient-data-panel] .temporal-history-trigger,
+[data-patient-data-panel] .patient-lab-group-mark {
+  width: var(--disclosure-size);
+  height: var(--disclosure-size);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+}
+[data-patient-data-panel] .patient-lab-group-mark {
+  order: -1;
+  flex: 0 0 var(--disclosure-size);
+  padding: calc((var(--disclosure-size) - var(--disclosure-glyph)) / 2 - var(--line-thin, 1px));
+  stroke: currentColor;
+}
+[data-patient-data-panel] .patient-lab-table .patient-lab-section th:has(.patient-lab-group) { padding: 0; }
+[data-patient-data-panel] .patient-lab-group {
+  padding-inline: var(--s-sm);
+  gap: var(--s-xs);
+}
+
+[data-patient-data-panel] .temporal-observation-history > summary,
+#gene-library.is-embedded details.gl-caption > summary {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: var(--s-xs);
+  list-style: none;
+  cursor: pointer;
+}
+:is([data-patient-data-panel] .temporal-observation-history, #gene-library.is-embedded .gl-caption) > summary::-webkit-details-marker { display: none; }
+:is([data-patient-data-panel] .temporal-observation-history, #gene-library.is-embedded details.gl-caption) > summary::before {
+  content: "";
+  flex: 0 0 var(--disclosure-size);
+  height: var(--disclosure-size);
+  border-radius: var(--radius-control);
+}
+:is([data-patient-data-panel] .temporal-observation-history, #gene-library.is-embedded details.gl-caption) > summary::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc((var(--disclosure-size) - var(--disclosure-glyph)) / 2);
+  top: 50%;
+  width: var(--disclosure-glyph);
+  height: var(--disclosure-glyph);
+  transform: translateY(-50%);
+  background: var(--text-secondary);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (hover: hover) {
+  [data-patient-data-panel] .patient-temporal-row:has(.temporal-history-toggle):hover > td,
+  [data-patient-data-panel] .patient-lab-group:hover,
+  :is([data-patient-data-panel] .temporal-observation-history, #gene-library.is-embedded .gl-caption) > summary:hover {
+    background: var(--surface-sunken, var(--surface-inset));
+  }
+}
+[data-patient-data-panel] .temporal-history-toggle:focus-visible + .temporal-history-trigger,
+[data-patient-data-panel] .patient-lab-group:has(input:focus-visible) .patient-lab-group-mark,
+:is([data-patient-data-panel] .temporal-observation-history, #gene-library.is-embedded .gl-caption) > summary:focus-visible::before {
+  outline: var(--line-focus) solid var(--disclosure-focus);
+  outline-offset: var(--s-2xs);
+}
+:is([data-patient-data-panel] .temporal-observation-history, #gene-library.is-embedded .gl-caption) > summary:focus-visible { outline: none; }
+
+[data-patient-data-panel] .temporal-history-toggle:checked + .temporal-history-trigger,
+[data-patient-data-panel] .patient-lab-group:has(input:checked) .patient-lab-group-mark,
+:is([data-patient-data-panel] .temporal-observation-history, #gene-library.is-embedded .gl-caption)[open] > summary::before {
+  background: var(--button-primary);
+  border-color: var(--button-primary);
+  color: var(--button-primary-text);
+}
+[data-patient-data-panel] .patient-lab-group:has(input:checked) .patient-lab-group-mark { transform: rotate(180deg); }
+:is([data-patient-data-panel] .temporal-observation-history, #gene-library.is-embedded .gl-caption)[open] > summary::after {
+  background: white;
+  transform: translateY(-50%) rotate(180deg);
+}
+
+@media (forced-colors: active) {
+  [data-patient-data-panel], #gene-library.is-embedded { --disclosure-focus: Highlight; }
+  [data-patient-data-panel] .temporal-history-toggle:checked + .temporal-history-trigger,
+  [data-patient-data-panel] .patient-lab-group:has(input:checked) .patient-lab-group-mark,
+  :is([data-patient-data-panel] .temporal-observation-history, #gene-library.is-embedded .gl-caption)[open] > summary::before {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+  :is([data-patient-data-panel] .temporal-observation-history, #gene-library.is-embedded .gl-caption) > summary::after {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+  :is([data-patient-data-panel] .temporal-observation-history, #gene-library.is-embedded .gl-caption)[open] > summary::after { background: HighlightText; }
+}

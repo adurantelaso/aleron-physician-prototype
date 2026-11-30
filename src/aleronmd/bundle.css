@@ -1,0 +1,200 @@
+/* AleronMD components: CSS only. Requires tokens.css.
+   Brand layer (al-*): marketing, letters, aleronmd.com. Product layer (amd-*): below. */
+.al-btn{display:inline-block;min-width:180px;padding:14px 0;text-align:center;font-family:var(--font-voice);font-size:16px;font-weight:400;letter-spacing:-0.01em;line-height:1.6;text-decoration:none;border:1px solid transparent;border-radius:var(--radius-none);cursor:pointer;background:transparent;color:var(--text-primary)}
+.al-btn--primary{background:var(--button-primary);color:var(--button-primary-text)}
+.al-btn--secondary{border-color:var(--button-secondary);color:var(--button-secondary-text)}
+.al-btn--tertiary{color:var(--button-tertiary-text)}
+.al-btn[disabled],.al-btn--disabled{background:var(--button-disabled);color:var(--button-disabled-text);cursor:default}
+.al-btn--loading{letter-spacing:0.3em}
+.al-btn:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
+.al-wordmark{display:inline-flex;align-items:flex-start;font-family:var(--font-voice);font-weight:400;letter-spacing:-0.0275em;line-height:1.06;color:var(--wordmark-on-light)}
+[data-theme="night"] .al-wordmark,.al-wordmark--on-dark{color:var(--wordmark-on-dark)}
+.al-wordmark .al-tag{font-family:var(--font-audit);font-size:.444em;font-weight:400;letter-spacing:0;line-height:1;margin:.19em 0 0 .07em;background:linear-gradient(180deg,var(--gold),var(--text-gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.al-icon{position:relative;display:inline-block;overflow:hidden;color:var(--cream);background:linear-gradient(180deg,var(--graphite) 0%,var(--weave-mid) 45%,var(--gunmetal) 75%,var(--steel) 100%);border-radius:var(--radius-icon)}
+.al-icon--square{border-radius:0}
+.al-icon span{position:absolute;font-family:var(--font-voice);font-weight:400;line-height:0}
+.al-annunciator{font-family:var(--font-audit);font-size:12px;letter-spacing:0.06em;text-transform:uppercase;border-top:1px solid var(--border-strong);border-bottom:1px solid var(--border-strong);padding:10px 0}
+.al-annunciator__head{color:var(--text-secondary);font-size:11px;letter-spacing:0.1em;margin-bottom:8px}
+.al-annunciator__item{padding:6px 10px;margin-top:6px}
+.al-annunciator__item--flagged{color:var(--text-hazard)}
+[data-theme="night"] .al-annunciator__item--flagged{background:var(--surface-hazard);color:var(--text-on-hazard)}
+.al-annunciator__item--moved{color:var(--text-advisory)}
+.al-annunciator__item--note{color:var(--text-secondary)}
+.al-record{font-family:var(--font-voice);color:var(--text-primary);border-top:1px solid var(--border-strong)}
+.al-record__group{font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:18px 0 6px}
+.al-record__row{display:grid;grid-template-columns:1fr 140px 1.2fr;gap:18px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--border-divider)}
+.al-record__name{font-size:14px;font-weight:600}
+.al-record__value{font-family:var(--font-audit);font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
+.al-record__unit{color:var(--text-secondary);font-size:12px;margin-left:4px}
+.al-record__note{font-size:13px;color:var(--text-secondary)}
+.al-record__delta{display:block;font-family:var(--font-audit);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-advisory)}
+.al-record__flag{font-family:var(--font-audit);font-size:12px;letter-spacing:0.08em;color:var(--text-secondary)}
+.al-record__foot{font-family:var(--font-audit);font-size:11px;letter-spacing:0.06em;color:var(--text-secondary);padding-top:12px}
+
+/* ==== Product layer ====================================================
+   Aleron MD Product Design System v0.5. Requires tokens.css (from tokens.json).
+   Faces: the platform face (Source Sans 3, Google Fonts) for everything read; the display face (Hanken Grotesk,
+   in fonts/) for display, H1 and H2; Space Mono only for the wordmark tag.
+   Register: data-theme="night" here is data-register="flight-deck" (or .night) in the canonical kit. */
+:root{
+  /* The canonical kit names its families --voice and --audit. Here --voice is the platform face and
+     --display the display face; this system compiles the families as --font-*. */
+  --voice:var(--font-platform);
+  --display:var(--font-display);
+  --audit:var(--font-audit);
+  /* Motion: the system's tokens file keeps no motion family, so the kit's four motion tokens live here. */
+  --ease:cubic-bezier(0.4,0,0.2,1);
+  --dur-fast:150ms;
+  --dur-base:240ms;
+  --dur-slow:400ms;
+}
+
+/* ---- components.css v0.5 (17 Jul 2026), re-pointed to this system's token names (see Getting started › Developing) ---- */
+/* Aleron MD reusable web components. Import after tokens.css. */
+.amd-surface { background: var(--background); color: var(--text-primary); font-family: var(--voice); }
+.amd-button { min-height: var(--control-min-h); padding: var(--s-sm) var(--s-lg); border: 0; border-radius: var(--radius-control); font: inherit; cursor: pointer; transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
+.amd-button[data-variant="primary"] { background: var(--button-primary); color: var(--button-primary-text); }
+.amd-button[data-variant="primary"]:hover:not(:disabled):not([aria-disabled="true"]), .amd-button[data-variant="primary"]:active:not(:disabled):not([aria-disabled="true"]) { background: var(--button-primary-hover); }
+.amd-button[data-variant="secondary"] { background: transparent; color: var(--button-secondary-text); border: var(--line-thin) solid var(--button-secondary); }
+.amd-button[data-variant="secondary"]:hover:not(:disabled):not([aria-disabled="true"]), .amd-button[data-variant="secondary"]:active:not(:disabled):not([aria-disabled="true"]) { border-color: var(--button-secondary-hover); }
+.amd-button[data-variant="tertiary"] { background: transparent; color: var(--button-tertiary-text); }
+.amd-button[data-variant="tertiary"]:hover:not(:disabled):not([aria-disabled="true"]), .amd-button[data-variant="tertiary"]:active:not(:disabled):not([aria-disabled="true"]) { background: var(--button-tertiary-hover); color: var(--button-tertiary-text-hover); }
+.amd-button[data-variant="hazard"] { background: var(--button-hazard); color: var(--button-hazard-text); }
+.amd-button[data-variant="hazard"]:hover:not(:disabled):not([aria-disabled="true"]), .amd-button[data-variant="hazard"]:active:not(:disabled):not([aria-disabled="true"]) { background: var(--button-hazard-hover); }
+.amd-button[data-variant="hazard"]:disabled, .amd-button[data-variant="hazard"][aria-disabled="true"] { background: var(--button-hazard); color: var(--button-hazard-text); opacity: var(--opacity-disabled); }
+.amd-button[data-variant="hazard"][aria-busy="true"] { color: var(--button-hazard-text); opacity: 1; }
+.amd-button[aria-busy="true"] { cursor: progress; color: var(--button-disabled-text); }
+.amd-button:focus-visible, .amd-input:focus-visible, .amd-tabs [role="tab"]:focus-visible, .amd-ask-trigger:focus-visible { outline: var(--line-focus) solid var(--focus-ring); outline-offset: var(--s-2xs); }
+.amd-button:disabled, .amd-button[aria-disabled="true"] { background: var(--button-disabled); color: var(--button-disabled-text); cursor: not-allowed; }
+.amd-prose-heading { display: block; font-size: var(--size-h4); font-weight: var(--w-h4); color: var(--text-primary); }
+.amd-field { display: grid; gap: var(--s-xs); }
+.amd-field__label { color: var(--text-secondary); font-size: var(--size-small); }
+.amd-input { width: 100%; min-height: var(--control-min-h); padding: var(--s-xs) var(--s-sm); border: 0; border-radius: var(--radius-control); background: var(--control-field); color: var(--text-primary); font: inherit; }
+.amd-input:disabled { color: var(--text-disabled); cursor: not-allowed; }
+.amd-input[aria-invalid="true"] { outline: var(--line-focus) solid var(--signal-hazard); outline-offset: var(--s-2xs); }
+.amd-field__unit, .amd-value__unit { color: var(--text-secondary); font-size: var(--size-caption); }
+.amd-value, .amd-value__unit { font-variant-numeric: tabular-nums; font-weight: var(--w-emphasis); }
+.amd-card { border-radius: var(--radius-tier2); padding: var(--s-md); }
+.amd-card[data-tier="1"] { background: var(--surface-card); border-radius: var(--radius-tier1); box-shadow: var(--shadow-raised); }
+.amd-card[data-tier="2"] { background: var(--surface-inset); }
+.amd-card[data-tier="flat"] { background: transparent; border: var(--line-thin) solid var(--border-default); }
+.amd-tabs { display: flex; gap: var(--s-2xs); }
+.amd-tabs [role="tab"] { min-height: var(--control-min-h); padding: var(--s-xs) var(--s-sm); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; }
+.amd-tabs [role="tab"]:hover { color: var(--text-primary); }
+.amd-tabs [role="tab"][aria-selected="true"] { background: var(--surface-selected); color: var(--text-primary); font-weight: var(--w-emphasis); }
+.amd-annunciator { display: grid; gap: var(--s-xs); padding: var(--s-sm); border: var(--line-thin) solid var(--border-default); border-radius: var(--radius-control); }
+.amd-annunciator__hazard { justify-self: start; padding: var(--s-2xs) var(--s-xs); border-radius: var(--radius-tile); background: var(--surface-hazard); color: var(--text-on-hazard); }
+.amd-annunciator__advisory { color: var(--text-advisory); }
+.amd-citation-table, .amd-lab-result { width: 100%; border-collapse: collapse; }
+.amd-citation-table th, .amd-citation-table td, .amd-lab-result th, .amd-lab-result td { padding: var(--s-xs) var(--s-sm); border-bottom: var(--line-thin) solid var(--border-divider); text-align: left; }
+.amd-citation-table [data-role="value"], .amd-lab-result [data-role="value"] { font-variant-numeric: tabular-nums; font-weight: var(--w-emphasis); }
+.amd-trajectory { padding: var(--s-md); border: var(--line-thin) solid var(--border-default); border-radius: var(--radius-tier2); }
+.amd-trajectory svg { display: block; width: 100%; height: auto; }
+.amd-one-thing { padding: var(--s-md); border-radius: var(--radius-tier1); background: var(--surface-card); box-shadow: var(--shadow-raised); }
+.amd-one-thing__label { color: var(--text-advisory); font-weight: var(--w-emphasis); }
+.amd-one-thing__label::before { content: ''; display: inline-block; width: var(--s-lg); height: var(--line-signal); margin-right: var(--s-xs); border-radius: var(--radius-tile); background: var(--signal-forward); vertical-align: middle; }
+.amd-action-card { display: grid; gap: var(--s-xs); padding: var(--s-md); border: var(--line-thin) solid var(--border-default); border-radius: var(--radius-tier2); background: var(--surface-card); }
+.amd-action-card__meta, .amd-action-card__status { color: var(--text-secondary); font-size: var(--size-audit); }
+.amd-action-card[data-state="accepted"] .amd-action-card__status { color: var(--text-advisory); }
+.amd-milestones, .amd-stepper { display: flex; gap: 0; align-items: flex-start; }
+.amd-milestones__item, .amd-stepper__step { flex: 1; display: grid; gap: var(--s-xs); color: var(--text-secondary); }
+.amd-milestones__segment, .amd-stepper__segment { height: var(--line-signal); background: var(--border-default); }
+.amd-milestones__item[data-state="next"] .amd-milestones__segment, .amd-stepper__step[data-state="current"] .amd-stepper__segment { background: var(--signal-forward); }
+.amd-ai-thread { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-sm); padding: var(--s-md); border: var(--line-thin) solid var(--border-default); border-radius: var(--radius-tier2); }
+.amd-ai-thread__message { max-width: 75%; padding: var(--s-sm); border-radius: var(--radius-control); background: var(--surface-inset); }
+.amd-ai-thread__message[data-author="user"] { justify-self: end; }
+.amd-ai-thread__source { color: var(--text-secondary); font-size: var(--size-caption); }
+.amd-ask-trigger { min-height: var(--control-min-h); padding: var(--s-xs) var(--s-sm); border: var(--line-thin) solid var(--border-subtle); border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); font: inherit; }
+.amd-confidence { display: flex; align-items: center; gap: var(--s-sm); }
+.amd-confidence__bars { display: flex; gap: var(--s-2xs); }
+.amd-confidence__bar { width: var(--s-2xs); height: var(--s-md); background: var(--border-subtle); }
+.amd-confidence[data-level="high"] .amd-confidence__bar[data-on="true"] { background: var(--signal-baseline); }
+.amd-confidence[data-level="moderate"] .amd-confidence__bar[data-on="true"] { background: var(--text-advisory); }
+.amd-confidence[data-level="low"] .amd-confidence__bar[data-on="true"] { background: var(--signal-hazard); }
+.amd-proposed-action { display: grid; gap: var(--s-sm); padding: var(--s-md); border: var(--line-thin) solid var(--border-default); border-radius: var(--radius-tier2); background: var(--surface-card); }
+.amd-proposed-action__label { color: var(--text-advisory); font-weight: var(--w-emphasis); }
+.amd-proposed-action__controls { display: flex; flex-wrap: wrap; gap: var(--s-xs); }
+.amd-mic-button { display: inline-grid; place-items: center; min-width: var(--control-min-h); min-height: var(--control-min-h); border: 0; border-radius: var(--radius-control); background: var(--button-primary); color: var(--button-primary-text); }
+.amd-mic-button[data-state="recording"] { box-shadow: 0 0 0 var(--line-focus) var(--signal-baseline); }
+.amd-toast { padding: var(--s-sm) var(--s-md); border-radius: var(--radius-control); background: var(--surface-card); color: var(--text-primary); box-shadow: var(--shadow-raised); }
+.amd-toast[data-state="warning"], .amd-toast[data-state="error"] { background: var(--surface-hazard); color: var(--text-on-hazard); }
+.amd-consent { display: grid; gap: var(--s-sm); padding: var(--s-md); border: var(--line-thin) solid var(--border-default); border-radius: var(--radius-tier2); background: var(--surface-inset); }
+.amd-consent__version { color: var(--text-secondary); font-size: var(--size-caption); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .amd-button, .amd-input, .amd-tabs [role="tab"] { transition: none; } }
+
+/* Form controls, overlay, loading. Proposed 17 Jul 2026; provisional pending field validation. */
+.amd-select-wrap { position: relative; display: block; }
+.amd-select-wrap::after { content: ''; position: absolute; right: var(--s-sm); top: 50%; width: var(--s-xs); height: var(--s-xs); border-right: var(--line-focus) solid var(--text-secondary); border-bottom: var(--line-focus) solid var(--text-secondary); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.amd-select { width: 100%; min-height: var(--control-min-h); padding: var(--s-xs) var(--s-xl) var(--s-xs) var(--s-sm); border: 0; border-radius: var(--radius-control); background: var(--control-field); color: var(--text-primary); font: inherit; appearance: none; }
+.amd-select:disabled { color: var(--text-disabled); cursor: not-allowed; }
+.amd-select[aria-invalid="true"] { outline: var(--line-focus) solid var(--signal-hazard); outline-offset: var(--s-2xs); }
+.amd-segmented { display: flex; gap: var(--s-2xs); padding: var(--s-2xs); border-radius: var(--radius-control); background: var(--control-track); }
+.amd-segmented [role="radio"] { flex: 1; min-height: calc(var(--control-min-h) - var(--s-xs)); border: 0; border-radius: calc(var(--radius-control) - var(--s-2xs)); background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; }
+.amd-segmented [role="radio"]:hover { color: var(--text-primary); }
+.amd-segmented [role="radio"][aria-checked="true"] { background: var(--surface-card); color: var(--text-primary); font-weight: var(--w-emphasis); }
+.amd-segmented [role="radio"]:disabled { color: var(--text-disabled); cursor: not-allowed; }
+.amd-toggle { position: relative; width: calc(var(--s-xl) * 1.75); height: var(--s-xl); border: 0; border-radius: var(--radius-control); background: var(--control-track); cursor: pointer; transition: background var(--dur-fast) var(--ease); }
+.amd-toggle::after { content: ''; position: absolute; left: var(--s-2xs); top: var(--s-2xs); width: calc(var(--s-xl) - var(--s-2xs) - var(--s-2xs)); height: calc(var(--s-xl) - var(--s-2xs) - var(--s-2xs)); border-radius: 50%; background: var(--surface-card); transition: transform var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease); }
+.amd-toggle[aria-checked="true"] { background: var(--control-checked); }
+.amd-toggle[aria-checked="true"]::after { transform: translateX(calc(var(--s-xl) * 0.75)); background: var(--control-checked-mark); }
+.amd-toggle:disabled { cursor: not-allowed; opacity: var(--opacity-disabled); }
+.amd-checkbox { display: inline-grid; place-items: center; width: var(--s-lg); height: var(--s-lg); padding: 0; border: var(--line-thin) solid var(--control-border); border-radius: var(--radius-control); background: transparent; cursor: pointer; }
+.amd-checkbox::after { content: ''; width: var(--s-sm); height: var(--s-xs); border-left: var(--line-focus) solid transparent; border-bottom: var(--line-focus) solid transparent; transform: rotate(-45deg) translateY(calc(var(--s-2xs) / -2)); }
+.amd-checkbox[aria-checked="true"] { background: var(--control-checked); border-color: var(--control-checked); }
+.amd-checkbox[aria-checked="true"]::after { border-color: var(--control-checked-mark); }
+.amd-checkbox:disabled { border-color: var(--border-subtle); cursor: not-allowed; }
+.amd-radio { display: inline-grid; place-items: center; width: var(--s-lg); height: var(--s-lg); padding: 0; border: var(--line-thin) solid var(--control-border); border-radius: 50%; background: transparent; cursor: pointer; }
+.amd-radio::after { content: ''; width: var(--s-xs); height: var(--s-xs); border-radius: 50%; background: transparent; }
+.amd-radio[aria-checked="true"] { border-color: var(--control-checked); }
+.amd-radio[aria-checked="true"]::after { background: var(--control-checked); }
+.amd-radio:disabled { border-color: var(--border-subtle); cursor: not-allowed; }
+.amd-slider { -webkit-appearance: none; appearance: none; width: 100%; height: var(--s-2xs); border-radius: var(--radius-tile); background: var(--control-track); cursor: pointer; }
+.amd-slider::-webkit-slider-thumb { -webkit-appearance: none; width: var(--s-lg); height: var(--s-lg); border: 0; border-radius: 50%; background: var(--control-checked); cursor: pointer; }
+.amd-slider::-moz-range-thumb { width: var(--s-lg); height: var(--s-lg); border: 0; border-radius: 50%; background: var(--control-checked); cursor: pointer; }
+.amd-slider:disabled { cursor: not-allowed; opacity: var(--opacity-disabled); }
+.amd-otp { display: flex; gap: var(--s-xs); }
+.amd-otp__cell { width: var(--control-min-h); height: var(--control-min-h); border: 0; border-radius: var(--radius-control); background: var(--control-field); color: var(--text-primary); font: inherit; font-weight: var(--w-emphasis); font-variant-numeric: tabular-nums; text-align: center; }
+.amd-otp__cell[aria-invalid="true"] { outline: var(--line-focus) solid var(--signal-hazard); outline-offset: var(--s-2xs); }
+.amd-select:focus-visible, .amd-segmented [role="radio"]:focus-visible, .amd-toggle:focus-visible, .amd-checkbox:focus-visible, .amd-radio:focus-visible, .amd-slider:focus-visible, .amd-otp__cell:focus-visible { outline: var(--line-focus) solid var(--focus-ring); outline-offset: var(--s-2xs); }
+.amd-scrim { position: fixed; inset: 0; z-index: var(--z-overlay); background: var(--scrim); }
+.amd-modal { position: fixed; z-index: var(--z-overlay); top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(calc(var(--s-3xl) * 8), calc(100% - var(--s-2xl))); max-height: calc(100% - var(--s-2xl)); overflow: auto; padding: var(--s-lg); border-radius: var(--radius-tier1); background: var(--surface-card); box-shadow: var(--shadow-raised); }
+.amd-modal[data-variant="sheet"] { top: auto; left: 0; right: 0; bottom: 0; transform: none; width: 100%; max-height: calc(100% - var(--s-3xl)); border-radius: var(--radius-tier1) var(--radius-tier1) 0 0; }
+/* PanelHeader: the head of a drawer or side panel. Its name, larger than a label and in the primary
+   ink, then any action of the panel's own and the way to close it, over a divider. */
+.amd-panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-sm); min-height: calc(var(--control-min-h) + var(--s-md)); padding: var(--s-xs) var(--s-sm) var(--s-xs) var(--s-lg); border-bottom: var(--line-thin) solid var(--border-divider); background: var(--surface-card); }
+.amd-panel-head__title { margin: 0; min-width: 0; overflow: hidden; color: var(--text-primary); font-size: var(--size-lede); line-height: 1.35; font-weight: var(--w-emphasis); text-overflow: ellipsis; white-space: nowrap; }
+.amd-panel-head__actions { display: flex; flex: none; align-items: center; gap: var(--s-2xs); }
+.amd-panel-head__close { display: inline-grid; place-items: center; width: var(--control-min-h); padding: 0; }
+.amd-panel-head__close svg { width: var(--s-lg); height: var(--s-lg); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.amd-loading { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-xs); }
+.amd-loading__dot { width: var(--s-xs); height: var(--s-xs); border-radius: 50%; background: var(--text-secondary); animation: amd-loading-pulse calc(var(--dur-slow) * 3) var(--ease) infinite; }
+.amd-loading__dot:nth-child(2) { animation-delay: var(--dur-slow); }
+.amd-loading__dot:nth-child(3) { animation-delay: calc(var(--dur-slow) * 2); }
+@keyframes amd-loading-pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+.amd-toast { position: relative; z-index: var(--z-raised); }
+@media (prefers-reduced-motion: reduce) { .amd-loading__dot { animation: none; } .amd-toggle, .amd-toggle::after { transition: none; } }
+
+/* ---- Not in components.css v0.5: written here from the reference page (index.html) ---- */
+/* Badge: Core "Badge · status only, never category". Values as the reference demo sets them. */
+.amd-badge{display:inline-block;font-family:var(--voice);font-size:11px;font-variant-numeric:tabular-nums;line-height:1.4}
+.amd-badge[data-signal="hazard"]{padding:var(--s-2xs) 10px;border-radius:var(--radius-tile);background:var(--surface-hazard);color:var(--text-on-hazard);font-weight:var(--w-emphasis)}
+.amd-badge[data-signal="advisory"]{color:var(--text-advisory)}
+.amd-badge[data-signal="neutral"]{color:var(--text-secondary)}
+
+/* Rail: Domain "The rail · the constant left edge", rules R1 to R5, values from the reference surface (.refsurf .rail). */
+.amd-rail{display:flex;flex-direction:column;width:var(--nav-w);padding:26px 16px 20px;background:var(--background);color:var(--text-primary);font-family:var(--voice)}
+.amd-rail__lockup{font-family:var(--font-voice);font-weight:400;letter-spacing:-0.0275em;font-size:18px;line-height:1.06;color:var(--text-primary);padding:0 10px;margin-bottom:22px}
+.amd-rail__tag{font-family:var(--audit);font-size:.444em;vertical-align:super;margin-left:3%;background:linear-gradient(180deg,var(--gold),var(--text-gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.amd-rail__id{display:flex;gap:10px;align-items:center;padding:0 10px;margin-bottom:18px}
+.amd-rail__avatar{display:grid;place-items:center;flex:0 0 auto;width:var(--s-xl);height:var(--s-xl);border-radius:50%;background:var(--surface-inset);color:var(--text-primary);font-size:11px;font-weight:var(--w-emphasis)}
+.amd-rail__name{font-size:var(--size-small);font-weight:var(--w-emphasis);line-height:1.25;color:var(--text-primary)}
+.amd-rail__code{font-size:11px;margin-top:1px;color:var(--text-secondary)}
+.amd-rail__rule{height:var(--line-thin);background:var(--border-subtle);margin:0 10px 18px}
+.amd-rail__nav{display:grid;gap:3px}
+.amd-rail__item{display:flex;align-items:center;gap:10px;width:100%;padding:var(--air-row) var(--s-sm);border:0;border-radius:var(--radius-control);background:transparent;color:var(--text-secondary);font-family:var(--voice);font-size:13.5px;line-height:1.2;text-align:left;white-space:nowrap;cursor:pointer}
+.amd-rail__item:hover{color:var(--text-primary)}
+.amd-rail__item[aria-current="page"]{background:var(--surface-selected);color:var(--text-primary);font-weight:var(--w-emphasis)}
+.amd-rail__item:focus-visible{outline:var(--line-focus) solid var(--focus-ring);outline-offset:var(--s-2xs)}
+.amd-rail__item svg{flex:0 0 auto;width:16px;height:16px;stroke-linecap:round;stroke-linejoin:round}
+.amd-rail__dot{display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:var(--signal-forward)}
+.amd-rail__foot{margin-top:auto;padding:14px 10px 0;font-size:11px;color:var(--text-secondary)}
