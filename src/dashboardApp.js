@@ -1878,20 +1878,6 @@ function patientDataPanel(model, selectedView) {
   return `<section class="instrument-panel patient-data-panel">${patientIdentity(model)}${groups || empty('No clinical context recorded.')}</section>`;
 }
 
-// Each Patient Data section's mark in its column (Dec 1), drawn as the chart's other marks are:
-// one stroke on a 24 grid.
-const PATIENT_DATA_MARKS = {
-  snapshot: '<path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>',
-  person: PERSON_MARKS.goals,
-  symptomatology: PERSON_MARKS.preferences,
-  history: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3h3"/><path d="M12 8.5V12l2.5 1.5"/>',
-  'medications-allergies': '<path d="M8.5 3.5h7v3h-7z"/><path d="M7 6.5h10v14H7z"/><path d="M10 13.5h4M12 11.5v4"/>',
-  wearables: '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
-  labs: '<path d="M9.5 3.5h5"/><path d="M10.5 3.5v6L5 19a1.3 1.3 0 0 0 1.1 2h11.8a1.3 1.3 0 0 0 1.1-2l-5.5-9.5v-6"/><path d="M7.5 15h9"/>',
-  genetics: '<path d="M7.5 3.5c0 5 9 5 9 8.5s-9 3.5-9 8.5"/><path d="M16.5 3.5c0 5-9 5-9 8.5s9 3.5 9 8.5"/><path d="M9.5 7h5M9.5 17h5"/>',
-  screening: '<path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>'
-};
-
 // What a section's row says at its end (Dec 1): how many entries Goals & Background holds, how
 // many medicines are taken, and how many lab results are flagged, in the hazard ink. A section
 // with nothing to count says nothing.
@@ -1914,7 +1900,7 @@ function patientDataView(model, state) {
   const selectedView = views.some(([id]) => id === requestedView) ? requestedView : FIRST_PATIENT_DATA_VIEW;
   const panelView = state.activeTab !== 'screening' && state.selectedPatientDataView == null ? 'legacy-summary' : selectedView;
   const counts = patientDataCounts({ ...model, state }, state);
-  const rows = views.map(([id, label]) => railRowHTML({ attrs: `data-patient-data-view="${id}"`, title: label, on: selectedView === id, mark: markSVG(PATIENT_DATA_MARKS[id] ?? '', 'side-rail-icon'), count: counts[id] ?? '' }, esc));
+  const rows = views.map(([id, label]) => railRowHTML({ attrs: `data-patient-data-view="${id}"`, title: label, on: selectedView === id, count: counts[id] ?? '' }, esc));
   const list = railListHTML('Patient data sections', railGroupHTML({ label: 'Sections', heading: false, rows }, esc), esc);
   const select = railSelectHTML({ label: 'Patient data section', attrs: 'data-patient-data-select', groups: [{ label: 'Sections', heading: false, options: views.map(([id, label]) => ({ value: id, text: label, on: selectedView === id })) }] }, esc);
   const panel = patientDataPanel({ ...model, state }, panelView);

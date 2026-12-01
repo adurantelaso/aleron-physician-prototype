@@ -30,7 +30,7 @@ function lineHTML(parts, esc) {
 
 // One row. `attrs` says what it opens; `after` is a control that sits on the row (Kara's pin).
 // `mark` (an icon's markup) leads the title and `count` (markup, a number or a few words) ends
-// the row, as Patient Data's sections carry them (Dec 1); rows without them are as before.
+// the row, as Patient Data's sections carry their counts (Dec 1); rows without them are as before.
 export function railRowHTML({ attrs = '', title, line = [], on = false, hint = '', className = '', after = '', mark = '', count = '' }, esc = escapeHTML) {
   const under = lineHTML(line, esc);
   const named = mark || count ? `<span class="side-rail-named">${mark}<span class="side-rail-title">${esc(title)}</span>${count}</span>` : esc(title);
