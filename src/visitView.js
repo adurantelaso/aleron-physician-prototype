@@ -203,10 +203,7 @@ export function visitDockRegions(call, { esc, elapsed = 0, clinicianLabel = 'Cli
     : live ? `${formatElapsed(elapsed)}${minutes ? ` of ${minutes} min` : ''}` : '';
   // The visit is named as its encounter is everywhere ("Follow-up visit by video").
   const named = [title || call.visitType, poppedOut ? plannedTime(planned) : ''].filter(Boolean).join(' · ');
-  // Beside the chart, whose head names the patient, the panel's head names the visit alone.
-  const head = split && place === 'side'
-    ? `<strong>${esc(title || call.visitType)}</strong><small>${esc(plannedTime(planned))}</small>`
-    : `<strong>${esc(call.patientName)}</strong><small>${esc(named)}</small>`;
+  const head = `<strong>${esc(call.patientName)}</strong><small>${esc(named)}</small>`;
   const clock = clockText ? `<span class="visit-clock"${live ? ' role="timer"' : ''}>${esc(clockText)}</span>` : '';
   // The visit can be lifted into its own window, so the chart has the screen to itself.
   const windowLabel = poppedOut ? (isTest(call) ? 'Return to dashboard' : 'Return to chart')

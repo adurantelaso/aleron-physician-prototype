@@ -2805,6 +2805,19 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 .visit-dock:not(.is-stage) .visit-tab-mark{display:none}
 /* The Snapshot: each part under a small heading; a quote in the patient's words; flagged results
    with value and flag. */
+.visit-snapshot{display:grid;gap:var(--s-lg);align-content:start}
+.visit-snap-sec{display:grid;gap:var(--s-xs)}
+.visit-snap-sec h4{margin:0;color:var(--text-secondary);font-size:var(--size-small);line-height:20px;font-weight:var(--w-emphasis)}
+.visit-snap-quote{margin:0;padding-left:var(--s-sm);border-left:2px solid var(--border-default);color:var(--text-primary);font-size:var(--size-text);line-height:24px}
+.visit-snap-list{display:grid;gap:var(--s-2xs);margin:0;padding:0 0 0 var(--s-md);font-size:var(--size-text);line-height:22px}
+.visit-snap-none{margin:0;color:var(--text-secondary);font-size:var(--size-text);line-height:22px}
+.visit-snap-allergy{margin:0;color:var(--text-hazard);font-size:var(--size-text);line-height:22px;font-weight:var(--w-emphasis)}
+.visit-snap-labs{display:grid;margin:0;padding:0;list-style:none;border:1px solid var(--border-default);border-radius:var(--radius-tier2);overflow:hidden}
+.visit-snap-labs li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:var(--s-sm);align-items:baseline;padding:var(--s-xs) var(--s-sm);font-size:var(--size-small);line-height:20px}
+.visit-snap-labs li+li{border-top:1px solid var(--border-divider)}
+.visit-snap-value{font-variant-numeric:tabular-nums;font-weight:var(--w-emphasis)}
+.visit-snap-flag{color:var(--text-advisory);font-weight:var(--w-emphasis)}
+.visit-snap-chart{justify-self:start}
 /* Gone to the chart: the visit in a small player in the corner over the chart, its caption and
    its controls with Back to visit. */
 .dashboard-shell.visit-mini .visit-dock.is-stage{top:auto;left:auto;right:var(--s-lg);bottom:var(--s-lg);width:calc(var(--s-3xl) * 5.5);grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"call";border-radius:var(--radius-tier1);background:var(--surface-card);box-shadow:var(--shadow-raised);overflow:hidden}
@@ -2847,34 +2860,3 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 .visit-dock.is-split .visit-record{border-top:1px solid var(--border-divider)}
 .visit-dock.is-split .visit-part-snapshot .visit-part-body{padding:var(--s-md)}
 .visit-dock:not(.is-stage) .visit-self{border-color:color-mix(in srgb,var(--cream) 30%,transparent);background:color-mix(in srgb,var(--ink) 86%,var(--cream));color:var(--cream);font-family:var(--font-display)}
-
-/* ---- The visit's Snapshot, problem first (Nov 30) ----
-   Read beside the chart while she talks. Each problem is a row in one bordered list, its name a
-   link to the Assessment & Plan and under it the results that back it, each a link to where it
-   is read: name, value, flag, in one tabular line. The patient's words come last, two lines
-   until opened. */
-.visit-snapshot{display:grid;gap:var(--s-xl);align-content:start}
-.vs-sec{display:grid;gap:var(--s-sm);min-width:0}
-.vs-head{display:flex;align-items:center;gap:var(--s-xs);margin:0;color:var(--text-secondary);font-size:var(--size-small);line-height:20px;font-weight:var(--w-emphasis)}
-.vs-count{min-width:var(--s-lg);padding:0 var(--s-2xs);border-radius:var(--radius-control);background:var(--surface-inset);color:var(--text-secondary);font-variant-numeric:tabular-nums;text-align:center}
-.vs-problems,.vs-sec>.vs-results{display:grid;margin:0;padding:0;list-style:none;border:1px solid var(--border-default);border-radius:var(--radius-tier2);background:var(--surface-card)}
-.vs-sec>.vs-results{padding:var(--s-xs) var(--s-md)}
-.vs-problem{display:grid;gap:var(--s-2xs);min-width:0;padding:var(--s-sm) var(--s-md)}
-.vs-problem+.vs-problem{border-top:1px solid var(--border-divider)}
-.vs-problem-name,.vs-result{margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.vs-problem-name{justify-self:start;color:var(--text-primary);font-size:var(--size-text);line-height:22px;font-weight:var(--w-emphasis)}
-.vs-problem-name:hover{text-decoration:underline;text-underline-offset:3px}
-.vs-results{display:grid;margin:0;padding:0;list-style:none}
-.vs-result{display:grid;grid-template-columns:minmax(0,1fr) auto calc(var(--s-3xl) * 1.1);gap:var(--s-sm);align-items:baseline;width:calc(100% + var(--s-xs) * 2);margin-inline:calc(-1 * var(--s-xs));padding:var(--s-2xs) var(--s-xs);border-radius:var(--radius-control);color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
-.vs-result:hover{background:var(--surface-inset);color:var(--text-primary)}
-.vs-result-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vs-result-value{color:var(--text-primary);font-variant-numeric:tabular-nums;font-weight:var(--w-emphasis);text-align:right;white-space:nowrap}
-.vs-result-flag{color:var(--text-advisory);font-weight:var(--w-emphasis)}
-.vs-more>summary{width:max-content;color:var(--text-secondary);font-size:var(--size-small);line-height:20px;cursor:pointer}
-.vs-face,.vs-none{margin:0;color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
-.vs-quote>summary{list-style:none;cursor:pointer}
-.vs-quote>summary::-webkit-details-marker{display:none}
-.vs-quote-line,.vs-quote p{display:block;margin:0;padding-left:var(--s-sm);border-left:2px solid var(--border-default);color:var(--text-primary);font-size:var(--size-text);line-height:22px}
-.vs-quote:not([open]) .vs-quote-line{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.vs-quote p{margin-top:var(--s-sm)}
-.vs-result:focus-visible,.vs-problem-name:focus-visible,.vs-quote>summary:focus-visible,.vs-more>summary:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
