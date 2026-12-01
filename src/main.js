@@ -2784,8 +2784,9 @@ function attachListeners() {
   // of order in place, and a kind opens its form in the place of the open order. It is
   // documented in the note being written, when there is one.
   const chartPharmacies = () => ({ onFile: state.workspacePreview?.pharmacies?.[state.activePatientId] ?? null, choices: state.workspacePreview?.pharmacyDirectory ?? [] });
-  document.querySelectorAll('[data-record-new-menu] [data-order-new]').forEach((button) => button.addEventListener('click', () => {
-    const kind = button.dataset.orderNew;
+  document.querySelectorAll('[data-order-new-select="chart"]').forEach((select) => select.addEventListener('change', () => {
+    const kind = select.value;
+    if (!kind) return;
     state.chartOrder = { kind, problem: '', draft: kind === 'Prescription' ? prescriptionDraft('', { pharmacy: chartPharmacies().onFile }) : orderDraft(kind) };
     render();
     queueMicrotask(() => document.querySelector('.rec-new-order :is([data-search-input], select, input:not([type="hidden"]))')?.focus?.());
@@ -4297,6 +4298,11 @@ const focusVisitNewOrder = () => visitDock?.querySelector('.visit-orders .side-r
 // the form; a new medication or strength redraws it with that one's usual directions.
 function onVisitDockInput(event) {
   if (event.target?.matches?.('[data-search-input]')) return;
+  // New order (Dec 1): the kind chosen in its select opens that order's form.
+  if (event.target?.matches?.('[data-order-new-select]')) {
+    if (event.type === 'change' && event.target.value) openVisitOrder(event.target.value);
+    return;
+  }
   const orderForm = event.target?.closest?.('[data-order-form]');
   if (orderForm) {
     if (!visitOrder || !visitCall) return;
@@ -4818,8 +4824,6 @@ function onVisitDockClick(event) {
     closeVisit();
   } else if (button.matches('[data-visit-note]')) {
     void writeVisitNote();
-  } else if (button.matches('[data-order-new]')) {
-    openVisitOrder(button.dataset.orderNew);
   } else if (button.matches('[data-order-cancel]')) {
     visitOrder = null;
     planStepRow = null;

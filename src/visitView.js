@@ -22,7 +22,6 @@ import { counted, panelHead } from './panels.js?v=panels-1';
 import { formatElapsed } from './visitCall.js?v=amd-1';
 import { prescriptionFormView, supplyLine } from './prescribing.js?v=amd-1';
 import { NEW_ORDER_KINDS, kindWord, orderDue, orderFormView, orderFulfilment, orderHeading } from './ordering.js?v=amd-1';
-import { railNewMenuHTML } from './sideRail.js?v=amd-1';
 import { clockTime } from './dates.js?v=dates-1';
 import { restoreSearchFocus } from './searchField.js?v=amd-1';
 
@@ -130,10 +129,10 @@ function recordTabsHTML(tab, signed, esc, { panelOpen = true, split = false, sta
 }
 
 // New order, for any kind of order, drawn one way in the visit's panel and in the chart's
-// Orders: the side column's "+ New order" line (sideRail.js), whose kinds open in place
-// under it, each a row. Choosing one opens its form.
-export function newOrderControl(esc) {
-  return railNewMenuHTML('New order', NEW_ORDER_KINDS.map((kind) => ({ attrs: `data-order-new="${esc(kind)}"`, title: kind })), esc);
+// Orders (Dec 1): the design system's Select, a native menu in the inset field, reading
+// "New order" until a kind is chosen. Choosing one opens its form. `place` says which listens.
+export function newOrderControl(esc, place = 'visit') {
+  return `<span class="amd-select-wrap new-order-select"><select class="amd-select is-natural" data-order-new-select="${esc(place)}" aria-label="New order"><option value="" selected disabled>New order</option>${NEW_ORDER_KINDS.map((kind) => `<option value="${esc(kind)}">${esc(kind)}</option>`).join('')}</select></span>`;
 }
 
 // Each order signed in the visit: what it is, its kind and the diagnosis it is for, and

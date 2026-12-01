@@ -642,7 +642,7 @@ function testHTML(parts, { esc, changing = null, problem = '', patientName = '',
     ? `${order.reviewed_at ? '' : headButton('Mark reviewed', `data-result-reviewed="${esc(order.order_id)}"`, esc, true)}${headButton('Write result note', `data-result-note="${esc(order.order_id)}"`, esc)}`
     : open && !writing
       ? (holdable(order)
-        ? `<select class="rec-head-control" data-order-change="${esc(order.order_id)}" aria-label="Change order"><option value="" selected disabled>Change</option>${order.hold ? '<option value="release">Release hold</option>' : '<option value="hold">Put on hold</option>'}<option value="cancel">Cancel order</option></select>`
+        ? `<span class="amd-select-wrap rec-head-control order-change-select"><select class="amd-select is-natural" data-order-change="${esc(order.order_id)}" aria-label="Change order"><option value="" selected disabled>Change</option>${order.hold ? '<option value="release">Release hold</option>' : '<option value="hold">Put on hold</option>'}<option value="cancel">Cancel order</option></select></span>`
         : headButton('Cancel order', `data-order-change="${esc(order.order_id)}" value="cancel"`, esc))
       : '';
   // Holding or cancelling asks why, in the order's own page, under what it is and where it
@@ -887,7 +887,7 @@ export function ordersView(record, { esc, selected = null, writing = null, chang
   const inTime = [...items].sort((a, b) => String(a.order.ordered_at ?? '').localeCompare(String(b.order.ordered_at ?? '')));
   const listed = inTime.map(({ order }) => ({ id: order.order_id, label: `${order.what}, ${shortDay(order.ordered_at)}` }));
   // New order opens its form on a page of its own, under the trail back to the overview.
-  const newOrder = `<details class="record-new-menu" data-record-new-menu><summary class="amd-button" data-variant="primary" data-size="compact">New order</summary><ul>${NEW_ORDER_KINDS.map((kind) => `<li><button type="button" data-order-new="${esc(kind)}">${esc(kind)}</button></li>`).join('')}</ul></details>`;
+  const newOrder = newOrderControl(esc, 'chart');
   if (writing) {
     return detailHTML({ section: 'orders', title: 'Orders', noun: 'order', chosenId: '__new', items: [{ id: '__new', label: newOrderTitle(writing) }], page: newOrderHTML(record, writing, { esc, pharmacies, allergies, home }) }, esc);
   }
