@@ -1295,30 +1295,26 @@ function snapshotFacts(model, state, { flaggedMax = Infinity } = {}) {
 
 // Snapshot in the chart (Dec 1): while a visit with this patient is under way, Patient Data
 // opens on it, first in its column, so what she glances at mid-call sits in the chart and the
-// panel beside it holds the visit and its orders. Flagged results stand beside the problems,
-// medicines and allergies, then why the patient came, in their own words.
+// panel beside it holds the visit and its orders. Open sections, not boxes: each under its
+// heading, its rows on hairlines. Flagged results stand beside the problems, medicines and
+// allergies; the patient's own words at intake run under them, side by side.
 function snapshotPanel(model, state) {
   const { goal, concern, meds, allergies, problems, flagged } = snapshotFacts(model, state);
-  const box = (name, title, body, qualifier = '') => `<section class="instrument-panel patient-data-panel patient-data-panel-table snapshot-box snapshot-${name}" aria-label="${esc(title)}">${panelHead(title, { qualifier })}${name === 'results' && flagged.length ? body : `<div class="snapshot-body">${body}</div>`}</section>`;
+  const section = (name, title, body, count = 0) => `<section class="snapshot-sec snapshot-${name}" aria-labelledby="snapshot-${name}-title"><h2 class="snapshot-h" id="snapshot-${name}-title">${esc(title)}${count ? ` <span class="snapshot-count">${count}</span>` : ''}</h2>${body}</section>`;
   const none = (words) => `<p class="snapshot-none">${esc(words)}</p>`;
-  const list = (items) => `<ul class="snapshot-list">${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
   const results = flagged.length
-    ? `<table class="patient-lab-table snapshot-results-table"><colgroup><col><col class="snapshot-value-col"><col class="snapshot-flag-col"></colgroup><thead><tr><th scope="col">Result</th><th scope="col">Value</th><th scope="col">Flag</th></tr></thead><tbody>${flagged.map(({ row, flag }) => `<tr><th scope="row">${esc(row.label ?? row.key)}</th><td class="snapshot-value">${esc(`${row.value}${row.units ? ` ${row.units}` : ''}`)}</td><td class="patient-lab-flag-cell"><span class="patient-lab-flag">${esc(flag)}</span></td></tr>`).join('')}</tbody></table>`
+    ? `<ul class="snapshot-rows snapshot-results-list">${flagged.map(({ row, flag }) => `<li><span class="snapshot-name">${esc(row.label ?? row.key)}</span><span class="snapshot-value">${esc(`${row.value}${row.units ? ` ${row.units}` : ''}`)}</span><span class="snapshot-flag">${esc(flag)}</span></li>`).join('')}</ul>`
     : none('No results out of range.');
-  const allergyBody = allergies.state === 'listed'
-    ? `<p class="snapshot-allergy">${esc(allergies.items.map((item) => item.allergen).join(', '))}</p>`
-    : none(allergies.state === 'none' ? 'No known drug allergies' : 'Not on record');
+  const problemRows = problems.length
+    ? `<ul class="snapshot-rows">${problems.map((problem) => `<li>${esc(problem)}</li>`).join('')}</ul>`
+    : none('No problems on the Assessment & Plan yet.');
+  const allergyWords = allergies.state === 'listed' ? allergies.items.map((item) => item.allergen).join(', ') : allergies.state === 'none' ? 'No known drug allergies' : 'Not on record';
+  const facts = `<dl class="snapshot-facts"><div><dt>Medications</dt><dd>${meds.length ? meds.map((med) => `<span>${esc(med)}</span>`).join('') : '<span class="is-none">None</span>'}</dd></div><div class="is-allergies${allergies.state === 'listed' ? ' is-listed' : allergies.state === 'none' ? '' : ' is-unknown'}"><dt>Allergies</dt><dd><span>${esc(allergyWords)}</span></dd></div></dl>`;
   const said = [['Goal', goal], ['Concern', concern]].filter(([, words]) => words);
   const words = said.length
-    ? said.map(([label, words]) => `<figure class="snapshot-quote"><figcaption>${esc(label)}</figcaption><blockquote>“${esc(unquoted(words))}”</blockquote></figure>`).join('')
+    ? `<div class="snapshot-quotes">${said.map(([label, words]) => `<figure class="snapshot-quote"><figcaption>${esc(label)}</figcaption><blockquote>“${esc(unquoted(words))}”</blockquote></figure>`).join('')}</div>`
     : none('Nothing recorded at intake.');
-  // The problems, medicines and allergies stand as one column beside the flagged results.
-  const side = [
-    box('problems', 'Problems', problems.length ? list(problems) : none('No problems on the Assessment & Plan yet.'), problems.length ? counted(problems.length, 'problem', 'problems') : ''),
-    box('meds', 'Medications', meds.length ? list(meds) : none('None')),
-    box('allergies', 'Allergies', allergyBody)
-  ].join('');
-  return `<div class="snapshot-page">${box('results', 'Flagged results', results, flagged.length ? counted(flagged.length, 'result', 'results') : '')}<div class="snapshot-side">${side}</div>${box('words', 'In their words', words)}</div>`;
+  return `<div class="snapshot-page">${section('results', 'Flagged results', results, flagged.length)}<div class="snapshot-side">${section('problems', 'Problems', problemRows, problems.length)}${section('facts', 'Medications and allergies', facts)}</div>${section('words', 'In their words', words)}</div>`;
 }
 
 export function assessmentPlanOf(model, state, now = new Date()) {

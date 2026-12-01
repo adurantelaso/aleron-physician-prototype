@@ -2862,27 +2862,48 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
    and the visit's head with Show call; the Snapshot is the chart's (Dec 1). */
 .visit-pane .visit-part-transcript>.is-tab-named{display:flex}
 .visit-pane .visit-part-transcript{min-height:0}
-.visit-dock.is-split .visit-record{border-top:1px solid var(--border-divider)}
 .visit-dock.is-split .visit-tabs{display:none}
 .visit-dock.is-split .visit-part-orders>.is-tab-named{display:flex}
 .visit-dock:not(.is-stage) .visit-self{border-color:color-mix(in srgb,var(--cream) 30%,transparent);background:color-mix(in srgb,var(--ink) 86%,var(--cream));color:var(--cream);font-family:var(--font-display)}
-/* Snapshot in the chart (Dec 1): first in Patient Data while a visit is under way. Its boxes stand
-   two to a row where the chart has room (flagged results beside a column of the problems,
-   medications and allergies) and one to a row where it does not; the patient's own words run
-   the full width. */
-.patient-data-page>.snapshot-page{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--s-3xl)*6)),1fr));gap:var(--air-group);align-items:start}
+/* Snapshot in the chart (Dec 1): first in Patient Data while a visit is under way. Open sections,
+   not boxes: a heading with its count, then rows on hairlines. Flagged results stand beside a
+   column of the problems, medications and allergies where the chart has room, one to a row where
+   it does not; the patient's own words run the full width under them, side by side. */
+.patient-data-page>.snapshot-page{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--s-3xl)*6)),1fr));gap:var(--air-section) var(--s-2xl);align-items:start;padding-right:var(--inset-page)}
+.snapshot-side{display:grid;gap:var(--air-section);align-content:start;min-width:0}
 .snapshot-page>.snapshot-words{grid-column:1/-1}
-.snapshot-side{display:grid;gap:var(--air-group);align-content:start;min-width:0}
-.patient-data-page .snapshot-page .patient-lab-table.snapshot-results-table{min-width:0;margin:0}
-.snapshot-results-table .snapshot-value-col{width:34%}
-.snapshot-results-table .snapshot-flag-col{width:20%}
-.snapshot-results-table tbody th{font-weight:400;text-align:left}
-.snapshot-results-table .snapshot-value{font-variant-numeric:tabular-nums}
-.snapshot-body{padding:var(--s-sm)}
-.snapshot-list{display:grid;gap:var(--s-2xs);margin:0;padding:0 0 0 var(--s-md);font-size:var(--size-text);line-height:22px}
-.snapshot-none{margin:0;color:var(--text-secondary);font-size:var(--size-text);line-height:22px}
-.snapshot-allergy{margin:0;color:var(--text-hazard);font-size:var(--size-text);line-height:22px;font-weight:var(--w-emphasis)}
-.snapshot-words .snapshot-body{display:grid;gap:var(--s-md)}
-.snapshot-quote{display:grid;gap:var(--s-2xs);margin:0}
-.snapshot-quote figcaption{color:var(--text-secondary);font-size:var(--size-small);line-height:20px;font-weight:var(--w-emphasis)}
-.snapshot-quote blockquote{margin:0;max-width:72ch;padding-left:var(--s-sm);border-left:2px solid var(--border-default);color:var(--text-primary);font-size:var(--size-text);line-height:24px}
+.snapshot-sec{display:grid;gap:var(--s-xs);min-width:0;align-content:start}
+.snapshot-h{display:flex;align-items:baseline;gap:var(--s-xs);margin:0;padding-bottom:var(--s-xs);border-bottom:1px solid var(--border-strong);color:var(--text-primary);font-family:var(--font-display);font-size:var(--size-h3);line-height:24px;font-weight:var(--w-h3)}
+.snapshot-count{color:var(--text-secondary);font-family:var(--font-platform);font-size:var(--size-small);line-height:20px;font-weight:400;font-variant-numeric:tabular-nums}
+.snapshot-rows{display:grid;margin:0;padding:0;list-style:none}
+.snapshot-rows>li{min-width:0;padding:var(--air-row) 0;border-bottom:1px solid var(--border-divider);color:var(--text-primary);font-size:var(--size-text);line-height:22px}
+.snapshot-rows>li:last-child{border-bottom:0}
+.snapshot-results-list>li{display:grid;grid-template-columns:minmax(0,1fr) auto calc(var(--s-3xl) - var(--s-xs));align-items:baseline;gap:var(--s-md)}
+.snapshot-name{min-width:0}
+.snapshot-value{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.snapshot-flag{color:var(--text-hazard);font-size:var(--size-small);line-height:20px;font-weight:var(--w-emphasis);text-align:right}
+.snapshot-none{margin:0;padding:var(--air-row) 0;color:var(--text-secondary);font-size:var(--size-text);line-height:22px}
+.snapshot-facts{display:grid;margin:0}
+.snapshot-facts>div{display:grid;grid-template-columns:calc(var(--s-3xl)*2) minmax(0,1fr);gap:var(--s-md);padding:var(--air-row) 0;border-bottom:1px solid var(--border-divider)}
+.snapshot-facts>div:last-child{border-bottom:0}
+.snapshot-facts dt{color:var(--text-secondary);font-size:var(--size-small);line-height:22px}
+.snapshot-facts dd{display:grid;gap:var(--s-2xs);margin:0;color:var(--text-primary);font-size:var(--size-text);line-height:22px}
+.snapshot-facts .is-none,.snapshot-facts .is-allergies:not(.is-listed) dd{color:var(--text-secondary)}
+.snapshot-facts .is-allergies.is-listed dd{color:var(--text-hazard);font-weight:var(--w-emphasis)}
+.snapshot-facts .is-allergies.is-unknown dd{color:var(--text-advisory)}
+.snapshot-quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--s-3xl)*5)),1fr));gap:var(--s-lg) var(--s-2xl);padding-top:var(--s-xs)}
+.snapshot-quote{display:grid;gap:var(--s-xs);align-content:start;margin:0}
+.snapshot-quote figcaption{color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
+.snapshot-quote blockquote{margin:0;max-width:68ch;color:var(--text-primary);font-family:var(--font-display);font-size:var(--size-text);line-height:26px}
+/* Beside the chart, with the call in its own window (Dec 1), the panel's head is the end of the
+   chart's banner: as tall, on the same strong rule, with no hairline between them. The visit and
+   its booked time over the clock, as the banner sets a label over its value; Show call at its end. */
+.visit-dock.is-split{border-left:0}
+.visit-dock.is-split .visit-record{border-top:0;border-left:1px solid var(--border-divider)}
+.visit-dock.is-split .visit-head{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;column-gap:var(--s-md);row-gap:var(--s-2xs);height:calc(var(--chart-banner-h) + 1px);padding:0 var(--inset-page) 0 var(--s-md);border-bottom:1px solid var(--border-strong)}
+.visit-dock.is-split .visit-head-side{display:contents}
+.visit-dock.is-split .visit-title{grid-column:1;grid-row:1}
+.visit-dock.is-split .visit-title small{overflow:hidden;color:var(--text-secondary);font-size:var(--size-small);line-height:16px;white-space:nowrap;text-overflow:ellipsis}
+.visit-dock.is-split [data-visit-region="clock"]{grid-column:1;grid-row:2}
+.visit-dock.is-split .visit-clock{color:var(--text-primary);font-size:var(--size-text);line-height:20px;font-weight:var(--w-emphasis);font-variant-numeric:tabular-nums}
+.visit-dock.is-split [data-visit-region="window"]{grid-column:2;grid-row:1/span 2;align-self:center}
