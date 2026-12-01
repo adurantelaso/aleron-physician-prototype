@@ -1575,6 +1575,9 @@ aleron-metric-history{display:block;min-width:0}
    (main.js sets --side-share), the panel keeping --side-panel-min and the chart --chart-min. */
 :root[data-side-share]{--side-panel-width:clamp(var(--side-panel-min),calc(var(--side-space)*var(--side-share)),calc(var(--side-space) - var(--chart-min)))}
 :root:has(.dashboard-shell.has-kara.has-visit){--side-panel-width:var(--side-panel-min)}
+/* The visit's panel with its call in a window of its own is Orders alone (Dec 1): with no split
+   chosen it keeps --side-panel-min, and the chart, open on the Snapshot, has the rest. */
+:root:not([data-side-share]):has(.dashboard-shell.has-visit>.visit-dock.is-split){--side-panel-width:min(calc(var(--side-space)/2),var(--side-panel-min))}
 /* The divider lies on the panel's own hairline, its hit area reaching half of --s-sm to each
    side, with one short grip at mid height drawn as the rail's handle is: the ground inside a
    base border that turns strong under the pointer. Under the pointer or held, the line itself
@@ -2853,10 +2856,31 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 
 /* ---- The call in its own window (Nov 30) ----
    Joining opens the call in a narrow window of its own: a modest picture, its controls and the
-   scribe's line over the transcript. The panel beside the chart keeps Snapshot and Orders as
-   two tabs, under the visit's head with Show call. */
+   scribe's line over the transcript. The panel beside the chart keeps Orders, under its own head
+   and the visit's head with Show call; the Snapshot is the chart's (Dec 1). */
 .visit-pane .visit-part-transcript>.is-tab-named{display:flex}
 .visit-pane .visit-part-transcript{min-height:0}
 .visit-dock.is-split .visit-record{border-top:1px solid var(--border-divider)}
-.visit-dock.is-split .visit-part-snapshot .visit-part-body{padding:var(--s-md)}
+.visit-dock.is-split .visit-tabs{display:none}
+.visit-dock.is-split .visit-part-orders>.is-tab-named{display:flex}
 .visit-dock:not(.is-stage) .visit-self{border-color:color-mix(in srgb,var(--cream) 30%,transparent);background:color-mix(in srgb,var(--ink) 86%,var(--cream));color:var(--cream);font-family:var(--font-display)}
+/* Snapshot in the chart (Dec 1): first in Patient Data while a visit is under way. Its boxes stand
+   two to a row where the chart has room (flagged results beside a column of the problems,
+   medications and allergies) and one to a row where it does not; the patient's own words run
+   the full width. */
+.patient-data-page>.snapshot-page{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--s-3xl)*6)),1fr));gap:var(--air-group);align-items:start}
+.snapshot-page>.snapshot-words{grid-column:1/-1}
+.snapshot-side{display:grid;gap:var(--air-group);align-content:start;min-width:0}
+.patient-data-page .snapshot-page .patient-lab-table.snapshot-results-table{min-width:0;margin:0}
+.snapshot-results-table .snapshot-value-col{width:34%}
+.snapshot-results-table .snapshot-flag-col{width:20%}
+.snapshot-results-table tbody th{font-weight:400;text-align:left}
+.snapshot-results-table .snapshot-value{font-variant-numeric:tabular-nums}
+.snapshot-body{padding:var(--s-sm)}
+.snapshot-list{display:grid;gap:var(--s-2xs);margin:0;padding:0 0 0 var(--s-md);font-size:var(--size-text);line-height:22px}
+.snapshot-none{margin:0;color:var(--text-secondary);font-size:var(--size-text);line-height:22px}
+.snapshot-allergy{margin:0;color:var(--text-hazard);font-size:var(--size-text);line-height:22px;font-weight:var(--w-emphasis)}
+.snapshot-words .snapshot-body{display:grid;gap:var(--s-md)}
+.snapshot-quote{display:grid;gap:var(--s-2xs);margin:0}
+.snapshot-quote figcaption{color:var(--text-secondary);font-size:var(--size-small);line-height:20px;font-weight:var(--w-emphasis)}
+.snapshot-quote blockquote{margin:0;max-width:72ch;padding-left:var(--s-sm);border-left:2px solid var(--border-default);color:var(--text-primary);font-size:var(--size-text);line-height:24px}

@@ -12,9 +12,12 @@ export function sideSpace({ viewport, rail }) {
   return Math.max(0, Number(viewport) - Number(rail));
 }
 
-// The panel's width with nothing chosen: min(half, max(PANEL_MIN, space - CHART_KEEP)).
-export function defaultPanelWidth({ viewport, rail }) {
+// The panel's width with nothing chosen: min(half, max(PANEL_MIN, space - CHART_KEEP)). A
+// narrow panel (the visit's Orders alone, its call in a window of its own) is PANEL_MIN, so the
+// chart, open on the Snapshot, has the room (Dec 1).
+export function defaultPanelWidth({ viewport, rail, narrow = false }) {
   const space = sideSpace({ viewport, rail });
+  if (narrow) return Math.min(space / 2, PANEL_MIN);
   return Math.min(space / 2, Math.max(PANEL_MIN, space - CHART_KEEP));
 }
 
@@ -40,8 +43,8 @@ const validShare = (share) => typeof share === 'number' && share > 0 && share < 
 
 // The panel's width: the kept share within its limits, or the default with nothing kept.
 // Within limits the panel keeps PANEL_MIN first, as CSS clamp() does.
-export function panelWidth({ viewport, rail, share = null }) {
-  if (!validShare(share)) return defaultPanelWidth({ viewport, rail });
+export function panelWidth({ viewport, rail, share = null, narrow = false }) {
+  if (!validShare(share)) return defaultPanelWidth({ viewport, rail, narrow });
   const { min, max } = panelLimits({ viewport, rail });
   return Math.max(min, Math.min(sideSpace({ viewport, rail }) * share, max));
 }

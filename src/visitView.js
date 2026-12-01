@@ -113,18 +113,20 @@ const TAB_MARKS = {
 };
 const tabMark = (name) => `<svg class="visit-tab-mark" viewBox="0 0 24 24" aria-hidden="true">${TAB_MARKS[name]}</svg>`;
 // While the call is in its own window (Nov 30) the transcript goes with it, and the panel
-// beside the chart is Snapshot and Orders alone: no Chart, since the chart is right there, and
-// no fold.
-function recordTabsHTML(tab, signed, esc, { panelOpen = true, split = false } = {}) {
+// beside the chart is Orders alone, under its own head, with no tabs: the Snapshot is the
+// chart's first Patient Data section while the visit is under way (Dec 1). The compact panel
+// is Transcript and Orders. Snapshot, Chart and the fold are the stage's alone.
+function recordTabsHTML(tab, signed, esc, { panelOpen = true, split = false, stage = false } = {}) {
+  if (split) return '';
   const count = signed ? `<span class="nav-count" aria-label="${esc(counted(signed, 'order signed', 'orders signed'))}">${signed}</span>` : '';
-  const shown = split ? [['snapshot', 'Snapshot', ''], ['orders', 'Orders', count]] : [['snapshot', 'Snapshot', ''], ['transcript', 'Transcript', ''], ['orders', 'Orders', count]];
+  const shown = [...(stage ? [['snapshot', 'Snapshot', '']] : []), ['transcript', 'Transcript', ''], ['orders', 'Orders', count]];
   const tabs = shown.map(([id, label, after]) => {
     const on = panelOpen && tab === id;
     return `<button type="button" role="tab" id="visit-tab-${id}" data-visit-tab="${id}" aria-controls="visit-panel-${id}" aria-selected="${on}" tabindex="${on || (!panelOpen && id === 'snapshot') ? '0' : '-1'}"${on ? ' class="on"' : ''}>${tabMark(id)}<span class="visit-tab-label">${label}</span>${after}</button>`;
   }).join('');
   const chart = `<button type="button" class="visit-chart-tab" data-visit-chart>${tabMark('chart')}<span class="visit-tab-label">Chart</span></button>`;
   const fold = `<button type="button" class="visit-panel-fold" data-visit-panel-toggle aria-expanded="${panelOpen}" aria-label="${panelOpen ? 'Close the panel' : 'Open the panel'}">${tabMark('fold')}</button>`;
-  return split ? tabs : `${tabs}${chart}${fold}`;
+  return stage ? `${tabs}${chart}${fold}` : tabs;
 }
 
 // New order, for any kind of order, drawn one way in the visit's panel and in the chart's
@@ -188,7 +190,7 @@ function plannedTime(planned) {
 // `rejoin`: an ended visit can be joined again in the same encounter (its note is not signed
 // and its time has not passed). `recordTab`: the record's tab she has open, 'transcript' or
 // 'orders'.
-export function visitDockRegions(call, { esc, elapsed = 0, clinicianLabel = 'Clinician', clinicianInitials = '', poppedOut = false, windowOpening = false, windowProblem = '', title = '', planned = null, orders = [], rx = null, order = null, pharmacies = {}, allergies = null, home = null, endAsk = false, rejoin = false, recordTab = 'transcript', snapshot = '', panelOpen = true, mini = false, split = false, place = '' } = {}) {
+export function visitDockRegions(call, { esc, elapsed = 0, clinicianLabel = 'Clinician', clinicianInitials = '', poppedOut = false, windowOpening = false, windowProblem = '', title = '', planned = null, orders = [], rx = null, order = null, pharmacies = {}, allergies = null, home = null, endAsk = false, rejoin = false, recordTab = 'transcript', snapshot = '', panelOpen = true, mini = false, split = false, staged = false, place = '' } = {}) {
   const live = call.phase === 'live';
   const ended = call.phase === 'ended';
   // After the visit the scribe's draft is in the chart: the panel says so in the AI draft
@@ -269,7 +271,7 @@ export function visitDockRegions(call, { esc, elapsed = 0, clinicianLabel = 'Cli
   const scribe = `${windowNotice}${draft}${status ? `<p class="visit-scribe-line${call.noteState === 'drafting' ? ' is-working' : ''}" role="status"><i aria-hidden="true"></i>${esc(status)}</p>` : ''}${shared ? `<p class="visit-share-line" role="status">${esc(shared)}</p>` : ''}`;
 
   const transcript = transcriptHTML(call, { clinicianLabel, esc });
-  const tabs = isTest(call) ? '' : recordTabsHTML(recordTabOf(recordTab), orders.length, esc, { panelOpen, split });
+  const tabs = isTest(call) ? '' : recordTabsHTML(recordTabOf(recordTab), orders.length, esc, { panelOpen, split, stage: staged });
   const said = scribeStatus(call, elapsed);
   const statusHTML = said ? `<p class="visit-status-chip ${said.tone}" role="status"><i aria-hidden="true"></i>${esc(said.words)}</p>` : '';
   return {
@@ -286,8 +288,8 @@ export function visitDockRegions(call, { esc, elapsed = 0, clinicianLabel = 'Cli
 export const VISIT_DOCK_SKELETON = '<header class="visit-head"><div class="visit-title" data-visit-region="head"></div><div class="visit-head-side"><span data-visit-region="clock"></span><span data-visit-region="window"></span></div></header><div class="visit-call"><div class="visit-stage" data-visit-region="stage"></div><div class="visit-status" data-visit-region="status"></div><div class="visit-caption" data-visit-region="caption"></div><div class="visit-controls" data-visit-region="controls"></div><div class="visit-scribe" data-visit-region="scribe"></div></div><div class="visit-record"><nav class="model-pane-nav visit-tabs amd-tabs" role="tablist" aria-label="Visit record" data-visit-region="tabs"></nav><section class="visit-part visit-part-snapshot" id="visit-panel-snapshot" role="tabpanel" aria-labelledby="visit-tab-snapshot" data-visit-region="snapshot"></section><section class="visit-part visit-part-transcript" id="visit-panel-transcript" role="tabpanel" aria-labelledby="visit-tab-transcript">' + partHead('Transcript', { tabNamed: true }) + '<div class="visit-body" data-visit-region="transcript" tabindex="0"></div></section><section class="visit-part visit-part-orders" id="visit-panel-orders" role="tabpanel" aria-labelledby="visit-tab-orders" data-visit-region="orders"></section></div>';
 
 // The call's own window (Nov 30): the head as the panel's, over the call and the transcript,
-// which are moved into it from the panel (main.js, receiveVisitWindow). Snapshot and Orders
-// stay beside the chart.
+// which are moved into it from the panel (main.js, receiveVisitWindow). Orders stays beside
+// the chart, and the Snapshot is in the chart.
 export const VISIT_PANE_SKELETON = '<header class="visit-head"><div class="visit-title" data-visit-region="head"></div><div class="visit-head-side"><span data-visit-region="clock"></span><span data-visit-region="window"></span></div></header><div class="visit-record"></div>';
 
 // Draw the call into the panel, touching only the regions whose markup changed. Returns

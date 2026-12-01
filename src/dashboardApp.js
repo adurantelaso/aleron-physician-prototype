@@ -71,6 +71,9 @@ const PATIENT_DATA_VIEWS = [
   ['screening', 'Screening']
 ];
 export const FIRST_PATIENT_DATA_VIEW = PATIENT_DATA_VIEWS[0][0];
+// Snapshot leads the sections while a visit with this patient is under way (Dec 1).
+export const SNAPSHOT_VIEW = 'snapshot';
+const patientDataViews = (state) => (state.visitLiveForPatient ? [[SNAPSHOT_VIEW, 'Snapshot'], ...PATIENT_DATA_VIEWS] : PATIENT_DATA_VIEWS);
 
 export { esc, icon };
 
@@ -1247,6 +1250,28 @@ export function pageRecord(state) {
 // any); and results flagged out of range, each with its value and unit. Open the full chart
 // takes her to every page of it, the visit carrying on in a small player.
 export function visitSnapshotHTML(model, state) {
+  const { goal, concern, meds, allergies, problems, flagged } = snapshotFacts(model, state, { flaggedMax: 8 });
+  const section = (title, body) => `<section class="visit-snap-sec"><h4>${esc(title)}</h4>${body}</section>`;
+  const list = (items) => `<ul class="visit-snap-list">${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
+  const words = (said) => `<blockquote class="visit-snap-quote">“${esc(unquoted(said))}”</blockquote>`;
+  return [
+    goal ? section('In their words', `${words(goal)}${concern ? words(concern) : ''}`) : '',
+    problems.length ? section('Problems', list(problems)) : '',
+    section('Medications', meds.length ? list(meds) : '<p class="visit-snap-none">None</p>'),
+    section('Allergies', allergies.state === 'listed'
+      ? `<p class="visit-snap-allergy">${esc(allergies.items.map((item) => item.allergen).join(', '))}</p>`
+      : `<p class="visit-snap-none">${allergies.state === 'none' ? 'No known drug allergies' : 'Not on record'}</p>`),
+    flagged.length ? section('Flagged results', `<ul class="visit-snap-labs">${flagged.map(({ row, flag }) => `<li><span>${esc(row.label ?? row.key)}</span><span class="visit-snap-value">${esc(`${row.value}${row.units ? ` ${row.units}` : ''}`)}</span><span class="visit-snap-flag">${esc(flag)}</span></li>`).join('')}</ul>`) : '',
+    '<button type="button" class="amd-button visit-snap-chart" data-variant="secondary" data-visit-chart>Open the full chart</button>'
+  ].join('');
+}
+
+const unquoted = (said) => String(said).replace(/^["“]|["”]$/g, '');
+
+// What the Snapshot holds, read from the chart as its pages read it: the patient's goal and
+// concern from intake, medicines (on file, recorded, and prescribed in a visit), allergies, the
+// problems on the Assessment & Plan, and results flagged out of range.
+function snapshotFacts(model, state, { flaggedMax = Infinity } = {}) {
   const withState = { ...model, state };
   const person = model.patientData?.person ?? null;
   const goal = person?.answers?.goals ?? recordedHistory(withState, 'goals').items[0]?.what ?? '';
@@ -1264,20 +1289,36 @@ export function visitSnapshotHTML(model, state) {
   const flagged = labResultsOnRecord(model)
     .map((row) => ({ row, flag: labFlag(row, model.patient.sex) }))
     .filter(({ flag }) => flag)
-    .slice(0, 8);
-  const section = (title, body) => `<section class="visit-snap-sec"><h4>${esc(title)}</h4>${body}</section>`;
-  const list = (items) => `<ul class="visit-snap-list">${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
-  const words = (said) => `<blockquote class="visit-snap-quote">“${esc(String(said).replace(/^["“]|["”]$/g, ''))}”</blockquote>`;
-  return [
-    goal ? section('In their words', `${words(goal)}${concern ? words(concern) : ''}`) : '',
-    problems.length ? section('Problems', list(problems)) : '',
-    section('Medications', meds.length ? list(meds) : '<p class="visit-snap-none">None</p>'),
-    section('Allergies', allergies.state === 'listed'
-      ? `<p class="visit-snap-allergy">${esc(allergies.items.map((item) => item.allergen).join(', '))}</p>`
-      : `<p class="visit-snap-none">${allergies.state === 'none' ? 'No known drug allergies' : 'Not on record'}</p>`),
-    flagged.length ? section('Flagged results', `<ul class="visit-snap-labs">${flagged.map(({ row, flag }) => `<li><span>${esc(row.label ?? row.key)}</span><span class="visit-snap-value">${esc(`${row.value}${row.units ? ` ${row.units}` : ''}`)}</span><span class="visit-snap-flag">${esc(flag)}</span></li>`).join('')}</ul>`) : '',
-    '<button type="button" class="amd-button visit-snap-chart" data-variant="secondary" data-visit-chart>Open the full chart</button>'
+    .slice(0, flaggedMax);
+  return { goal, concern, meds, allergies, problems, flagged };
+}
+
+// Snapshot in the chart (Dec 1): while a visit with this patient is under way, Patient Data
+// opens on it, first in its column, so what she glances at mid-call sits in the chart and the
+// panel beside it holds the visit and its orders. Flagged results stand beside the problems,
+// medicines and allergies, then why the patient came, in their own words.
+function snapshotPanel(model, state) {
+  const { goal, concern, meds, allergies, problems, flagged } = snapshotFacts(model, state);
+  const box = (name, title, body, qualifier = '') => `<section class="instrument-panel patient-data-panel patient-data-panel-table snapshot-box snapshot-${name}" aria-label="${esc(title)}">${panelHead(title, { qualifier })}${name === 'results' && flagged.length ? body : `<div class="snapshot-body">${body}</div>`}</section>`;
+  const none = (words) => `<p class="snapshot-none">${esc(words)}</p>`;
+  const list = (items) => `<ul class="snapshot-list">${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
+  const results = flagged.length
+    ? `<table class="patient-lab-table snapshot-results-table"><colgroup><col><col class="snapshot-value-col"><col class="snapshot-flag-col"></colgroup><thead><tr><th scope="col">Result</th><th scope="col">Value</th><th scope="col">Flag</th></tr></thead><tbody>${flagged.map(({ row, flag }) => `<tr><th scope="row">${esc(row.label ?? row.key)}</th><td class="snapshot-value">${esc(`${row.value}${row.units ? ` ${row.units}` : ''}`)}</td><td class="patient-lab-flag-cell"><span class="patient-lab-flag">${esc(flag)}</span></td></tr>`).join('')}</tbody></table>`
+    : none('No results out of range.');
+  const allergyBody = allergies.state === 'listed'
+    ? `<p class="snapshot-allergy">${esc(allergies.items.map((item) => item.allergen).join(', '))}</p>`
+    : none(allergies.state === 'none' ? 'No known drug allergies' : 'Not on record');
+  const said = [['Goal', goal], ['Concern', concern]].filter(([, words]) => words);
+  const words = said.length
+    ? said.map(([label, words]) => `<figure class="snapshot-quote"><figcaption>${esc(label)}</figcaption><blockquote>“${esc(unquoted(words))}”</blockquote></figure>`).join('')
+    : none('Nothing recorded at intake.');
+  // The problems, medicines and allergies stand as one column beside the flagged results.
+  const side = [
+    box('problems', 'Problems', problems.length ? list(problems) : none('No problems on the Assessment & Plan yet.'), problems.length ? counted(problems.length, 'problem', 'problems') : ''),
+    box('meds', 'Medications', meds.length ? list(meds) : none('None')),
+    box('allergies', 'Allergies', allergyBody)
   ].join('');
+  return `<div class="snapshot-page">${box('results', 'Flagged results', results, flagged.length ? counted(flagged.length, 'result', 'results') : '')}<div class="snapshot-side">${side}</div>${box('words', 'In their words', words)}</div>`;
 }
 
 export function assessmentPlanOf(model, state, now = new Date()) {
@@ -1787,6 +1828,7 @@ function patientDataPanel(model, selectedView) {
     const observations = patientObservationGroups(model, { singleLine: true, showTrend: false, vitalsReview: true });
     return `<section class="instrument-panel patient-data-panel patient-data-panel-table">${observations || empty('No wearable or vital data recorded.')}</section>`;
   }
+  if (selectedView === 'snapshot') return snapshotPanel(model, model.state ?? {});
   if (selectedView === 'medications-allergies') return medicationPanel(model);
   if (selectedView === 'history') return historyPanel(model);
   if (selectedView === 'person') return personPanel(model);
@@ -1821,12 +1863,13 @@ function patientDataPanel(model, selectedView) {
 // those columns mark theirs, and on a chart too narrow for the column, a select of the same
 // sections beside the headline.
 function patientDataView(model, state) {
+  const views = patientDataViews(state);
   const requestedView = state.activeTab === 'screening' ? 'screening' : state.selectedPatientDataView;
-  const selectedView = PATIENT_DATA_VIEWS.some(([id]) => id === requestedView) ? requestedView : FIRST_PATIENT_DATA_VIEW;
+  const selectedView = views.some(([id]) => id === requestedView) ? requestedView : FIRST_PATIENT_DATA_VIEW;
   const panelView = state.activeTab !== 'screening' && state.selectedPatientDataView == null ? 'legacy-summary' : selectedView;
-  const rows = PATIENT_DATA_VIEWS.map(([id, label]) => railRowHTML({ attrs: `data-patient-data-view="${id}"`, title: label, on: selectedView === id }, esc));
+  const rows = views.map(([id, label]) => railRowHTML({ attrs: `data-patient-data-view="${id}"`, title: label, on: selectedView === id }, esc));
   const list = railListHTML('Patient data sections', railGroupHTML({ label: 'Sections', heading: false, rows }, esc), esc);
-  const select = railSelectHTML({ label: 'Patient data section', attrs: 'data-patient-data-select', groups: [{ label: 'Sections', heading: false, options: PATIENT_DATA_VIEWS.map(([id, label]) => ({ value: id, text: label, on: selectedView === id })) }] }, esc);
+  const select = railSelectHTML({ label: 'Patient data section', attrs: 'data-patient-data-select', groups: [{ label: 'Sections', heading: false, options: views.map(([id, label]) => ({ value: id, text: label, on: selectedView === id })) }] }, esc);
   const panel = patientDataPanel({ ...model, state }, panelView);
   return railLayoutHTML({
     className: 'patient-data-screen',

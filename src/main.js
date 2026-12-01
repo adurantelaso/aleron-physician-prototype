@@ -12,7 +12,7 @@ import {
   artifactBindsCurrentLineage,
   releasePreviewAliasesAreConsistent
 } from './dashboardAdapter.js?v=physician-ai-care-plan-v10';
-import { FIRST_PATIENT_DATA_VIEW, icon, visitSnapshotHTML, activeSupplementNames, allergyRecord, assessmentPlanOf, esc, fitRailFacts, geneticStepOrder, planForKara, planLists, planQuestionOrder, planStepOrder, renderDashboard, renderEmptyStaging, renderFatalError } from './dashboardApp.js?v=amd-2';
+import { FIRST_PATIENT_DATA_VIEW, SNAPSHOT_VIEW, icon, visitSnapshotHTML, activeSupplementNames, allergyRecord, assessmentPlanOf, esc, fitRailFacts, geneticStepOrder, planForKara, planLists, planQuestionOrder, planStepOrder, renderDashboard, renderEmptyStaging, renderFatalError } from './dashboardApp.js?v=amd-2';
 import { acceptByOrders, addDiagnosisToAssessment, addPlanProblem, answerPlanQuestion, approvePlanAction, choosePlanQuestion, confirmPlanBand, decidePlanAction, decidePlanItem, decidePlanRow, dismissPlanQuestion, movePlanRow, notePlanQuestion, reviewPlanSymptom } from './planRecord.js?v=amd-2';
 import { loadKaraDrafts } from './karaDrafts.js?v=amd-2';
 import { loadAssessmentPlans } from './inferredPlan.js?v=amd-2';
@@ -160,7 +160,7 @@ import {
   writeStoredSession
 } from './sessionChrome.js?v=amd-1';
 import { accountPhase, accountStore, readAccount } from './account/accountState.js?v=account-7';
-import { SPLIT_STEP, panelLimits, panelWidth, readSideShare, shareOf, sharePercent, splitShown, writeSideShare } from './sideSplit.js?v=split-2';
+import { SPLIT_STEP, panelLimits, panelWidth, readSideShare, shareOf, sharePercent, splitShown, writeSideShare } from './sideSplit.js?v=split-3';
 
 const app = document.querySelector('#app');
 // A workspace row may open a chart on a specific tab; anything else falls back to Patient Data.
@@ -3788,11 +3788,12 @@ function visitDockOptions(call) {
     home: visitHome(),
     endAsk: visitEndAsk && call.phase === 'live',
     rejoin: call.phase === 'ended' && visitRejoinable(),
-    recordTab: visitSplit() && visitRecordTab === 'transcript' ? 'snapshot' : visitRecordTab,
+    recordTab: visitSplit() ? 'orders' : !visitStaged(call) && visitRecordTab === 'snapshot' ? 'transcript' : visitRecordTab,
     snapshot: visitSnapshot,
     panelOpen: !visitStaged(call) || visitPanelOpen,
     mini: visitStaged(call) && visitChartOpen,
     split: visitSplit(),
+    staged: visitStaged(call),
     place: visitSplit() ? 'side' : ''
   };
 }
@@ -3842,14 +3843,16 @@ function chooseVisitTab(tab, { focus = false } = {}) {
 function onVisitDockKey(event) {
   const tab = event.target?.closest?.('[data-visit-tab]');
   if (!tab || !visitCall) return;
-  const at = VISIT_RECORD_TABS.indexOf(tab.dataset.visitTab);
-  const next = event.key === 'ArrowRight' ? (at + 1) % VISIT_RECORD_TABS.length
-    : event.key === 'ArrowLeft' ? (at - 1 + VISIT_RECORD_TABS.length) % VISIT_RECORD_TABS.length
+  // The tabs shown: Snapshot is the stage's alone (VISIT_RECORD_TABS lists every one).
+  const shown = [...(tab.parentElement?.querySelectorAll?.('[data-visit-tab]') ?? [])].map((button) => button.dataset.visitTab).filter((id) => VISIT_RECORD_TABS.includes(id));
+  const at = shown.indexOf(tab.dataset.visitTab);
+  const next = event.key === 'ArrowRight' ? (at + 1) % shown.length
+    : event.key === 'ArrowLeft' ? (at - 1 + shown.length) % shown.length
       : event.key === 'Home' ? 0
-        : event.key === 'End' ? VISIT_RECORD_TABS.length - 1 : null;
+        : event.key === 'End' ? shown.length - 1 : null;
   if (next == null) return;
   event.preventDefault();
-  chooseVisitTab(VISIT_RECORD_TABS[next], { focus: true });
+  chooseVisitTab(shown[next], { focus: true });
 }
 
 // An ended visit can be joined again, in the same encounter, while its note is not signed
@@ -4099,6 +4102,11 @@ function closeVisit() {
   document.querySelector?.('.dashboard-shell')?.classList.remove('visit-staged', 'visit-mini');
   mountSideDivider();
   restoreRailAfterVisit();
+  // The Snapshot leaves Patient Data with the visit: the chart open on it goes to the first section.
+  if (state.selectedPatientDataView === SNAPSHOT_VIEW) {
+    state.selectedPatientDataView = FIRST_PATIENT_DATA_VIEW;
+    if (document.querySelector?.('[data-patient-data-panel="snapshot"]')) render();
+  }
 }
 
 // What a visit leaves in the chart, kept on this device one record per patient: the
@@ -5055,7 +5063,8 @@ function besidePanel() {
 
 function sideMeasure() {
   const rail = document.querySelector('.dashboard-shell > .sidebar')?.getBoundingClientRect?.().width ?? 0;
-  return { viewport: window.innerWidth, rail };
+  // The visit's panel is Orders alone while its call is in its own window: narrow by default.
+  return { viewport: window.innerWidth, rail, narrow: visitSplit() && besidePanel() === visitDock };
 }
 
 function applySideShare() {
@@ -5675,7 +5684,11 @@ async function joinVisit(visitId, { check = false } = {}) {
   });
   visitClock = window.setInterval(drawVisitDock, 1000);
   collapseRailForVisit();
-  mountVisitDock();
+  // The chart opens on the Snapshot, first in Patient Data while the visit is under way (Dec 1).
+  // Drawing the chart mounts the panel beside it.
+  state.activeTab = 'patient-data';
+  state.selectedPatientDataView = SNAPSHOT_VIEW;
+  render();
   // The call opens in its own window by itself (Nov 30), still within the press that joined.
   // A browser that blocks it keeps the call here and says how to allow it.
   popOutVisit();
