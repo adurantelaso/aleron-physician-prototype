@@ -870,6 +870,8 @@ aleron-metric-history{display:block;min-width:0}
 .workspace-rail .rail-account-menu{font-size:var(--size-text);line-height:20px}
 .workspace-rail .patient-directory-link{min-height:var(--s-xl);font-size:var(--size-small);line-height:20px}
 .ws-screen,.ws-screen-wide{max-width:var(--content-max)}
+/* The Calendar spans the whole work area (Dec 1): its week has the window's width to itself. */
+.main-pane>.ws-screen[data-workspace-view="calendar"]{max-width:none}
 /* Inbox, Calendar and Panel are one width, so their headlines and right edges agree from
    page to page. Kara's page is a centred column. */
 
