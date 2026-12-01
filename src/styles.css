@@ -2299,8 +2299,6 @@ tr.is-target>:first-child{box-shadow:inset var(--line-signal) 0 0 var(--signal-f
 /* An addendum is signed or set aside under what is written in it. */
 .note-addendum-actions{display:flex;justify-content:flex-end;gap:var(--s-xs)}
 /* Goals and background: what was recorded takes the width, and who recorded it the rest. */
-.patient-person-table col:nth-child(1){width:72%}.patient-person-table col:nth-child(2){width:28%}
-.patient-person-table td{white-space:normal}
 .history-form[data-history-form="person"] .history-fields{grid-template-columns:calc(var(--s-3xl)*2) minmax(0,1fr)}
 /* A test that is ordered and not back, said on the page that will show its result. */
 .pending-tests{display:grid;gap:var(--s-2xs)}.clinical-groups>.empty-state{padding:var(--s-md) var(--s-sm)}.pending-tests p{margin:0}
@@ -2873,8 +2871,8 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 .snapshot-side{display:grid;gap:var(--air-section);align-content:start;min-width:0}
 .snapshot-page>.snapshot-words{grid-column:1/-1}
 .snapshot-sec{display:grid;gap:var(--s-xs);min-width:0;align-content:start}
-.snapshot-h{display:flex;align-items:baseline;gap:var(--s-xs);margin:0;padding-bottom:var(--s-xs);border-bottom:1px solid var(--border-strong);color:var(--text-primary);font-family:var(--font-display);font-size:var(--size-h3);line-height:24px;font-weight:var(--w-h3)}
-.snapshot-count{color:var(--text-secondary);font-family:var(--font-platform);font-size:var(--size-small);line-height:20px;font-weight:400;font-variant-numeric:tabular-nums}
+.snapshot-h{display:flex;align-items:baseline;gap:var(--s-xs);margin:0;padding-bottom:var(--s-xs);border-bottom:1px solid var(--border-strong);color:var(--text-primary);font-size:var(--size-h3);line-height:24px;font-weight:var(--w-h3)}
+.snapshot-count{color:var(--text-secondary);font-size:var(--size-small);line-height:20px;font-weight:400;font-variant-numeric:tabular-nums}
 .snapshot-rows{display:grid;margin:0;padding:0;list-style:none}
 .snapshot-rows>li{min-width:0;padding:var(--air-row) 0;border-bottom:1px solid var(--border-divider);color:var(--text-primary);font-size:var(--size-text);line-height:22px}
 .snapshot-rows>li:last-child{border-bottom:0}
@@ -2894,7 +2892,7 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 .snapshot-quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--s-3xl)*5)),1fr));gap:var(--s-lg) var(--s-2xl);padding-top:var(--s-xs)}
 .snapshot-quote{display:grid;gap:var(--s-xs);align-content:start;margin:0}
 .snapshot-quote figcaption{color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
-.snapshot-quote blockquote{margin:0;max-width:68ch;color:var(--text-primary);font-family:var(--font-display);font-size:var(--size-text);line-height:26px}
+.snapshot-quote blockquote{margin:0;max-width:68ch;color:var(--text-primary);font-size:var(--size-text);line-height:26px}
 /* Beside the chart, with the call in its own window (Dec 1), the panel's head is the end of the
    chart's banner: as tall, on the same strong rule, with no hairline between them. The visit and
    its booked time over the clock, as the banner sets a label over its value; Show call at its end. */
@@ -2907,3 +2905,28 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 .visit-dock.is-split [data-visit-region="clock"]{grid-column:1;grid-row:2}
 .visit-dock.is-split .visit-clock{color:var(--text-primary);font-size:var(--size-text);line-height:20px;font-weight:var(--w-emphasis);font-variant-numeric:tabular-nums}
 .visit-dock.is-split [data-visit-region="window"]{grid-column:2;grid-row:1/span 2;align-self:center}
+/* Patient Data's column (Dec 1): each section under its mark, with what it holds counted at its
+   end (lab results flagged in the hazard ink), and the open one marked by the gold bar at its
+   leading edge, as a row a link opens is, rather than a filled row. */
+.side-rail-named{display:flex;align-items:center;gap:var(--s-xs);min-width:0}
+.side-rail-title{flex:1 1 auto;min-width:0}
+.side-rail-icon{flex:0 0 auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--text-tertiary)}
+.side-rail-item.on .side-rail-icon,.side-rail-item:hover .side-rail-icon{color:var(--text-primary)}
+.side-rail-count{flex:0 0 auto;color:var(--text-secondary);font-size:var(--size-small);line-height:20px;font-weight:400;font-variant-numeric:tabular-nums}
+.side-rail-count.is-flagged{color:var(--text-hazard)}
+.patient-data-screen .side-rail-item.on .side-rail-row{background:transparent;box-shadow:inset var(--line-signal) 0 0 var(--signal-forward)}
+.patient-data-screen .side-rail-item:not(.on) .side-rail-row:hover{background:var(--surface-inset)}
+/* Goals and background (Dec 1): each group under its mark and name, each entry in the patient's
+   words on a rule, where it came from under it. */
+.person-groups{display:grid;gap:var(--air-group);padding:var(--s-md) var(--s-md) var(--s-lg)}
+.person-group{display:grid;gap:var(--s-xs);min-width:0}
+.person-group-h{display:flex;align-items:center;gap:var(--s-xs);margin:0;color:var(--text-secondary);font-size:var(--size-small);line-height:20px;font-weight:var(--w-emphasis)}
+.person-mark{flex:0 0 auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.person-entries{display:grid;gap:var(--s-md);margin:0;padding:0;list-style:none}
+.person-entry{display:grid;gap:var(--s-2xs);min-width:0;padding-left:var(--s-sm);border-left:2px solid var(--border-strong)}
+.person-said{margin:0;max-width:80ch;color:var(--text-primary);font-size:var(--size-text);line-height:24px}
+.person-entry.is-unanswered{border-left-color:var(--border-default)}
+.person-entry.is-unanswered .person-said{color:var(--text-secondary)}
+.person-source{margin:0;color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
+/* With its marks and counts the column is a step wider, so every section's name keeps one line. */
+.side-rail-layout.patient-data-screen{--side-rail-width:calc(var(--s-3xl)*4)}

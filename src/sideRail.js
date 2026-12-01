@@ -29,9 +29,12 @@ function lineHTML(parts, esc) {
 }
 
 // One row. `attrs` says what it opens; `after` is a control that sits on the row (Kara's pin).
-export function railRowHTML({ attrs = '', title, line = [], on = false, hint = '', className = '', after = '' }, esc = escapeHTML) {
+// `mark` (an icon's markup) leads the title and `count` (markup, a number or a few words) ends
+// the row, as Patient Data's sections carry them (Dec 1); rows without them are as before.
+export function railRowHTML({ attrs = '', title, line = [], on = false, hint = '', className = '', after = '', mark = '', count = '' }, esc = escapeHTML) {
   const under = lineHTML(line, esc);
-  return `<li class="side-rail-item${on ? ' on' : ''}"><button type="button" class="side-rail-row${className ? ` ${className}` : ''}"${attrs ? ` ${attrs}` : ''}${on ? ' aria-current="page"' : ''}${hint ? ` title="${esc(hint)}"` : ''}>${esc(title)}${under ? `<small>${under}</small>` : ''}</button>${after}</li>`;
+  const named = mark || count ? `<span class="side-rail-named">${mark}<span class="side-rail-title">${esc(title)}</span>${count}</span>` : esc(title);
+  return `<li class="side-rail-item${on ? ' on' : ''}"><button type="button" class="side-rail-row${className ? ` ${className}` : ''}"${attrs ? ` ${attrs}` : ''}${on ? ' aria-current="page"' : ''}${hint ? ` title="${esc(hint)}"` : ''}>${named}${under ? `<small>${under}</small>` : ''}</button>${after}</li>`;
 }
 
 // A group of rows, named over its rows when the section names its groups.

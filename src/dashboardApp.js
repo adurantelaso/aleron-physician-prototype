@@ -1276,10 +1276,7 @@ function snapshotFacts(model, state, { flaggedMax = Infinity } = {}) {
   const person = model.patientData?.person ?? null;
   const goal = person?.answers?.goals ?? recordedHistory(withState, 'goals').items[0]?.what ?? '';
   const concern = person?.answers?.concerns ?? '';
-  const rxNames = prescribedMedications(state.visitRecord).map((m) => String(m.name ?? '').replace(/\s+(tablet|capsule|solution|patch)s?$/i, '').trim());
-  const recMeds = recordedHistory(withState, 'medicines').items.map((m) => m.what);
-  const fileMeds = (model.patientData?.medications ?? []).filter((m) => m?.active !== false).map((m) => (typeof m === 'string' ? m : recordField(m, ['name', 'medication_name', 'generic_name', 'label'], ''))).filter(Boolean);
-  const meds = [...new Set([...rxNames, ...recMeds, ...fileMeds].filter(Boolean))];
+  const meds = medicineNames(model, state);
   const allergies = allergyRecord(model, state.visitRecord);
   let problems = [];
   try {
@@ -1291,6 +1288,15 @@ function snapshotFacts(model, state, { flaggedMax = Infinity } = {}) {
     .filter(({ flag }) => flag)
     .slice(0, flaggedMax);
   return { goal, concern, meds, allergies, problems, flagged };
+}
+
+// The medicines the patient takes: on file, recorded in the chart, and prescribed in a visit.
+function medicineNames(model, state) {
+  const withState = { ...model, state };
+  const rxNames = prescribedMedications(state.visitRecord).map((m) => String(m.name ?? '').replace(/\s+(tablet|capsule|solution|patch)s?$/i, '').trim());
+  const recMeds = recordedHistory(withState, 'medicines').items.map((m) => m.what);
+  const fileMeds = (model.patientData?.medications ?? []).filter((m) => m?.active !== false).map((m) => (typeof m === 'string' ? m : recordField(m, ['name', 'medication_name', 'generic_name', 'label'], ''))).filter(Boolean);
+  return [...new Set([...rxNames, ...recMeds, ...fileMeds].filter(Boolean))];
 }
 
 // Snapshot in the chart (Dec 1): while a visit with this patient is under way, Patient Data
@@ -1738,20 +1744,38 @@ function familyHistoryPanel(model) {
 // member said when they joined, word for word and in quotation marks, as a chief complaint is
 // written (intakeHistory.js, intakePerson); what the physician learns by talking follows it.
 const PERSON_GROUPS = [['goals', 'Goals'], ['concerns', 'Concerns'], ['preferences', 'Preferences'], ['background', 'Background']];
-function personPanel(model) {
-  const person = model.patientData.person ?? null;
-  const groups = PERSON_GROUPS.map(([kind, label]) => {
+// Each group's mark: a target for goals, a warning ring for concerns, a speech bubble for how the
+// patient wants to be spoken to, a person for who they are.
+const PERSON_MARKS = {
+  goals: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  concerns: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5"/><path d="M12 16.2v.3"/>',
+  preferences: '<path d="M5 6.5h14a2 2 0 0 1 2 2v6.2a2 2 0 0 1-2 2H10.5L6 20v-3.3H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2Z"/>',
+  background: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.8 3.5-6 7-6s6.2 2.2 7 6"/>'
+};
+const markSVG = (paths, className) => `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+
+// What the patient said at intake, and what has been recorded since, by group.
+function personGroups(model) {
+  const person = model.patientData?.person ?? null;
+  return PERSON_GROUPS.map(([kind, label]) => {
     const said = person?.answers?.[kind] ?? null;
     const asked = person ? [{ what: said ? `\u201c${said}\u201d` : 'No answer at intake', source: person.source, answered: Boolean(said) }] : [];
     const recorded = recordedHistory(model, kind).items.map((entry) => ({ what: entry.what, source: `${recordedBy(entry)}, ${shortDay(entry.recorded_at, { withYear: true })}`, answered: true }));
-    return { label, entries: [...asked, ...recorded] };
+    return { kind, label, entries: [...asked, ...recorded] };
   }).filter((group) => group.entries.length);
-  const count = groups.reduce((total, group) => total + group.entries.filter((entry) => entry.answered).length, 0);
-  const rows = (entries) => entries.map((entry) => `<tr><td>${esc(entry.what)}</td><td class="patient-lab-source">${esc(entry.source)}</td></tr>`).join('');
+}
+const personCount = (groups) => groups.reduce((total, group) => total + group.entries.filter((entry) => entry.answered).length, 0);
+
+// Goals and background (Dec 1): each group under its mark and name, each entry in the patient's
+// words on a rule, with where it came from under it, rather than a table of two columns.
+function personPanel(model) {
+  const groups = personGroups(model);
+  const count = personCount(groups);
+  const entry = (item) => `<li class="person-entry${item.answered ? '' : ' is-unanswered'}"><p class="person-said">${esc(item.what)}</p><p class="person-source">${esc(item.source)}</p></li>`;
   const body = groups.length
-    ? `<div class="patient-lab-table-scroll"><table class="patient-lab-table patient-person-table"><colgroup><col><col></colgroup><thead><tr><th scope="col">Entry</th><th scope="col">Source</th></tr></thead>${groups.map((group) => `<tbody><tr class="patient-lab-section"><th colspan="2" scope="rowgroup">${esc(group.label)}</th></tr>${rows(group.entries)}</tbody>`).join('')}</table></div>`
+    ? `<div class="person-groups">${groups.map((group) => `<section class="person-group" aria-labelledby="person-${group.kind}"><h3 class="person-group-h" id="person-${group.kind}">${markSVG(PERSON_MARKS[group.kind] ?? '', 'person-mark')}${esc(group.label)}</h3><ul class="person-entries">${group.entries.map(entry).join('')}</ul></section>`).join('')}</div>`
     : empty('No goals, concerns, preferences or background recorded.');
-  return `<section class="instrument-panel patient-data-panel patient-data-panel-table" aria-label="Goals and background">${panelHead('Goals and background', { qualifier: count ? counted(count, 'entry', 'entries') : '', control: historyControl(model, 'person') })}${body}${historyForm(model, 'person')}</section>`;
+  return `<section class="instrument-panel patient-data-panel patient-data-panel-table person-panel" aria-label="Goals and background">${panelHead('Goals and background', { qualifier: count ? counted(count, 'entry', 'entries') : '', control: historyControl(model, 'person') })}${body}${historyForm(model, 'person')}</section>`;
 }
 
 // The two source tables share a result-row layout and column widths.
@@ -1854,6 +1878,32 @@ function patientDataPanel(model, selectedView) {
   return `<section class="instrument-panel patient-data-panel">${patientIdentity(model)}${groups || empty('No clinical context recorded.')}</section>`;
 }
 
+// Each Patient Data section's mark in its column (Dec 1), drawn as the chart's other marks are:
+// one stroke on a 24 grid.
+const PATIENT_DATA_MARKS = {
+  snapshot: '<path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>',
+  person: PERSON_MARKS.goals,
+  symptomatology: PERSON_MARKS.preferences,
+  history: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3h3"/><path d="M12 8.5V12l2.5 1.5"/>',
+  'medications-allergies': '<path d="M8.5 3.5h7v3h-7z"/><path d="M7 6.5h10v14H7z"/><path d="M10 13.5h4M12 11.5v4"/>',
+  wearables: '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+  labs: '<path d="M9.5 3.5h5"/><path d="M10.5 3.5v6L5 19a1.3 1.3 0 0 0 1.1 2h11.8a1.3 1.3 0 0 0 1.1-2l-5.5-9.5v-6"/><path d="M7.5 15h9"/>',
+  genetics: '<path d="M7.5 3.5c0 5 9 5 9 8.5s-9 3.5-9 8.5"/><path d="M16.5 3.5c0 5-9 5-9 8.5s9 3.5 9 8.5"/><path d="M9.5 7h5M9.5 17h5"/>',
+  screening: '<path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>'
+};
+
+// What a section's row says at its end (Dec 1): how many entries Goals & Background holds, how
+// many medicines are taken, and how many lab results are flagged, in the hazard ink. A section
+// with nothing to count says nothing.
+function patientDataCounts(model, state) {
+  const counts = {};
+  const tally = (n, words = '') => `<span class="side-rail-count${words ? ' is-flagged' : ''}">${n}${words ? ` ${words}` : ''}</span>`;
+  try { const n = personCount(personGroups(model)); if (n) counts.person = tally(n); } catch {}
+  try { const n = medicineNames(model, state).length; if (n) counts['medications-allergies'] = tally(n); } catch {}
+  try { const n = hasLabResults(model) ? labFlagCount(model) : 0; if (n) counts.labs = tally(n, 'flagged'); } catch {}
+  return counts;
+}
+
 // Patient Data's sections are a column beside the open one, as Notes, Orders and Kara
 // AI list what they hold (sideRail.js): one unnamed group of titles, the open one marked as
 // those columns mark theirs, and on a chart too narrow for the column, a select of the same
@@ -1863,7 +1913,8 @@ function patientDataView(model, state) {
   const requestedView = state.activeTab === 'screening' ? 'screening' : state.selectedPatientDataView;
   const selectedView = views.some(([id]) => id === requestedView) ? requestedView : FIRST_PATIENT_DATA_VIEW;
   const panelView = state.activeTab !== 'screening' && state.selectedPatientDataView == null ? 'legacy-summary' : selectedView;
-  const rows = views.map(([id, label]) => railRowHTML({ attrs: `data-patient-data-view="${id}"`, title: label, on: selectedView === id }, esc));
+  const counts = patientDataCounts({ ...model, state }, state);
+  const rows = views.map(([id, label]) => railRowHTML({ attrs: `data-patient-data-view="${id}"`, title: label, on: selectedView === id, mark: markSVG(PATIENT_DATA_MARKS[id] ?? '', 'side-rail-icon'), count: counts[id] ?? '' }, esc));
   const list = railListHTML('Patient data sections', railGroupHTML({ label: 'Sections', heading: false, rows }, esc), esc);
   const select = railSelectHTML({ label: 'Patient data section', attrs: 'data-patient-data-select', groups: [{ label: 'Sections', heading: false, options: views.map(([id, label]) => ({ value: id, text: label, on: selectedView === id })) }] }, esc);
   const panel = patientDataPanel({ ...model, state }, panelView);
