@@ -1241,42 +1241,52 @@ export function pageRecord(state) {
   const onFile = planOnFile(state.assessmentPlans, state.activePatientId);
   return withKaraDrafts(state.visitRecord ?? null, onFile ? [] : draftsFor(state.karaDrafts, state.activePatientId));
 }
-// The visit's Snapshot (Nov 30): what she may want at a glance while she talks, read from the chart
-// as its pages read it, and nothing she has to act on: why the patient came, in their own words;
-// the problems on the Assessment & Plan; medicines; allergies (in the hazard ink when there are
-// any); and results flagged out of range, each with its value and unit. Open the full chart
-// takes her to every page of it, the visit carrying on in a small player.
+// The visit's Snapshot (Nov 30), read beside the chart while she talks, problem first: each
+// problem on the Assessment & Plan with the results that back it (the page's own accounting,
+// so the two never differ), its value, unit and flag; then the flagged results no problem
+// accounts for; then why the patient came, in their own words, folded to two lines. Medicines
+// and allergies are in the chart's head beside it. Every problem and result is a link into the
+// chart: a problem opens the Assessment & Plan at its row, a result opens the page it is read
+// on with its row marked (main.js, onVisitDockClick).
+const SNAP_EVIDENCE = 4;
 export function visitSnapshotHTML(model, state) {
   const withState = { ...model, state };
   const person = model.patientData?.person ?? null;
   const goal = person?.answers?.goals ?? recordedHistory(withState, 'goals').items[0]?.what ?? '';
   const concern = person?.answers?.concerns ?? '';
-  const rxNames = prescribedMedications(state.visitRecord).map((m) => String(m.name ?? '').replace(/\s+(tablet|capsule|solution|patch)s?$/i, '').trim());
-  const recMeds = recordedHistory(withState, 'medicines').items.map((m) => m.what);
-  const fileMeds = (model.patientData?.medications ?? []).filter((m) => m?.active !== false).map((m) => (typeof m === 'string' ? m : recordField(m, ['name', 'medication_name', 'generic_name', 'label'], ''))).filter(Boolean);
-  const meds = [...new Set([...rxNames, ...recMeds, ...fileMeds].filter(Boolean))];
-  const allergies = allergyRecord(model, state.visitRecord);
   let problems = [];
+  let flagged = [];
   try {
     const { ctx, page } = assessmentPlanOf(model, state);
-    if (ctx.hasResults) problems = (page?.assessment?.groups ?? []).flatMap((group) => group.problems).map((problem) => problem.name?.text).filter(Boolean);
+    if (ctx.hasResults) {
+      problems = (page?.assessment?.groups ?? []).flatMap((group) => group.problems).filter((problem) => problem.name?.text);
+      flagged = page?.assessment?.accounting?.items ?? [];
+    }
   } catch {}
-  const flagged = labResultsOnRecord(model)
-    .map((row) => ({ row, flag: labFlag(row, model.patient.sex) }))
-    .filter(({ flag }) => flag)
-    .slice(0, 8);
-  const section = (title, body) => `<section class="visit-snap-sec"><h4>${esc(title)}</h4>${body}</section>`;
-  const list = (items) => `<ul class="visit-snap-list">${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
-  const words = (said) => `<blockquote class="visit-snap-quote">“${esc(String(said).replace(/^["“]|["”]$/g, ''))}”</blockquote>`;
+  // A result reported twice, in two units (HbA1c as % and as mmol/mol), is shown once.
+  const keys = new Set(flagged.map((item) => item.key));
+  flagged = flagged.filter((item) => !(String(item.key).endsWith('_mmol_mol') && keys.has(String(item.key).replace(/_mmol_mol$/, ''))));
+  const backing = (rowId) => flagged.filter((item) => item.accountedBy?.kind === 'problem' && item.accountedBy.rowId === rowId);
+  const unclaimed = flagged.filter((item) => !problems.some((problem) => item.accountedBy?.rowId === problem.rowId));
+  const result = (item) => `<li><button type="button" class="vs-result" data-snap-result="${esc(item.key)}" data-snap-kind="${esc(item.kind === 'lab' ? 'lab' : 'reading')}"><span class="vs-result-name">${esc(item.label)}</span><span class="vs-result-value">${esc(item.result ?? '')}</span><span class="vs-result-flag">${esc(item.flag ?? '')}</span></button></li>`;
+  const results = (items) => {
+    const shown = items.slice(0, SNAP_EVIDENCE);
+    const more = items.slice(SNAP_EVIDENCE);
+    return `<ul class="vs-results">${shown.map(result).join('')}</ul>${more.length ? `<details class="vs-more"><summary>${esc(`${more.length} more`)}</summary><ul class="vs-results">${more.map(result).join('')}</ul></details>` : ''}`;
+  };
+  const problemHTML = (problem) => {
+    const items = backing(problem.rowId);
+    const face = !items.length && problem.face?.text ? `<p class="vs-face">${esc(problem.face.text)}</p>` : '';
+    return `<li class="vs-problem"><button type="button" class="vs-problem-name" data-snap-problem="${esc(problem.rowId)}">${esc(problem.name.text)}</button>${items.length ? results(items) : face}</li>`;
+  };
+  const head = (title, count = null) => `<h4 class="vs-head">${esc(title)}${count != null ? `<span class="vs-count">${count}</span>` : ''}</h4>`;
+  const quote = (said) => `“${esc(String(said).replace(/^["“]|["”]$/g, ''))}”`;
   return [
-    goal ? section('In their words', `${words(goal)}${concern ? words(concern) : ''}`) : '',
-    problems.length ? section('Problems', list(problems)) : '',
-    section('Medications', meds.length ? list(meds) : '<p class="visit-snap-none">None</p>'),
-    section('Allergies', allergies.state === 'listed'
-      ? `<p class="visit-snap-allergy">${esc(allergies.items.map((item) => item.allergen).join(', '))}</p>`
-      : `<p class="visit-snap-none">${allergies.state === 'none' ? 'No known drug allergies' : 'Not on record'}</p>`),
-    flagged.length ? section('Flagged results', `<ul class="visit-snap-labs">${flagged.map(({ row, flag }) => `<li><span>${esc(row.label ?? row.key)}</span><span class="visit-snap-value">${esc(`${row.value}${row.units ? ` ${row.units}` : ''}`)}</span><span class="visit-snap-flag">${esc(flag)}</span></li>`).join('')}</ul>`) : '',
-    '<button type="button" class="amd-button visit-snap-chart" data-variant="secondary" data-visit-chart>Open the full chart</button>'
+    problems.length
+      ? `<section class="vs-sec">${head('Problems', problems.length)}<ol class="vs-problems">${problems.map(problemHTML).join('')}</ol></section>`
+      : '<section class="vs-sec"><p class="vs-none">No problems on the Assessment & Plan yet.</p></section>',
+    unclaimed.length ? `<section class="vs-sec">${head('Other flagged results', unclaimed.length)}${results(unclaimed)}</section>` : '',
+    goal ? `<section class="vs-sec vs-words">${head('Reason for visit, in their words')}<details class="vs-quote"><summary><span class="vs-quote-line">${quote(goal)}</span></summary>${concern ? `<p>${quote(concern)}</p>` : ''}</details></section>` : ''
   ].join('');
 }
 

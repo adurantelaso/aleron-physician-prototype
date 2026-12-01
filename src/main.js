@@ -4766,6 +4766,10 @@ function onVisitDockClick(event) {
     visitPanelOpen = !visitPanelOpen;
     drawVisitDock();
     visitDock.querySelector('[data-visit-panel-toggle]')?.focus?.();
+  } else if (button.matches('[data-snap-result]')) {
+    void openFromSnapshot({ result: button.dataset.snapResult, kind: button.dataset.snapKind });
+  } else if (button.matches('[data-snap-problem]')) {
+    void openFromSnapshot({ problem: button.dataset.snapProblem });
   } else if (button.matches('[data-visit-chart]')) {
     // To the chart: the visit carries on in a small player over it.
     visitChartOpen = true;
@@ -5608,6 +5612,39 @@ async function mockScriptFor(patientId) {
   return (await voiceServiceAnswers()) ? null : script;
 }
 
+
+// From the visit's Snapshot into the chart beside it (Nov 30): a problem opens the Assessment
+// & Plan at its row, opened; a result opens the page it is read on (Labs, Wearables & Vitals)
+// with its row marked and in view. The chart is the visit's patient's, whatever she had open.
+async function openFromSnapshot({ result = '', kind = 'lab', problem = '' }) {
+  const patientId = visitEncounter?.patientId;
+  if (!patientId) return;
+  if (state.activePatientId !== patientId || state.patientDirectoryOpen) {
+    await openPatient(patientId);
+    if (state.activePatientId !== patientId) return;
+  }
+  if (problem) {
+    // Beside the visit the Problems band may be folded to its names: it opens, so the row is there.
+    // The page folds it again the first time it finds itself narrow (fitAssessmentPlan), so it is
+    // opened once more after that has settled.
+    state.apAssessmentOpen = true;
+    toPlanRow(problem, null);
+    window.setTimeout(() => {
+      if (state.activeTab !== 'plan' || !document.querySelector('[data-ap-band="assessment"].is-folded')) return;
+      state.apAssessmentOpen = true;
+      toPlanRow(problem, null);
+    }, 0);
+    return;
+  }
+  const { view, row } = findingPlace(`${kind === 'lab' ? 'lab' : 'reading'}:${result}`);
+  state.apReturn = null;
+  state.apForm = null;
+  state.selectedPatientDataView = view;
+  state.apTarget = { kind: 'row', key: row };
+  state.activeTab = 'patient-data';
+  render();
+  document.querySelector('.main-pane .is-target')?.scrollIntoView?.({ block: 'center' });
+}
 
 // The panel beside the chart and the call's own window answer the same hands.
 function listenToVisitPanel(panel) {
