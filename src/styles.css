@@ -2801,7 +2801,7 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 .visit-dock:not([data-unscribed])[data-record-tab="snapshot"] :is(.visit-part-transcript,.visit-part-orders),.visit-dock:not([data-record-tab="snapshot"]) .visit-part-snapshot{display:none}
 .visit-dock:not([data-unscribed])[data-record-tab="snapshot"][data-panel-open] .visit-part-snapshot{display:flex}
 /* Beside the chart, and in the visit's own window, Snapshot and Chart are the stage's alone. */
-.visit-dock:not(.is-stage) :is(.visit-part-snapshot,.visit-chart-tab,.visit-panel-fold,.visit-tabs [data-visit-tab="snapshot"],.visit-status,.visit-caption){display:none}
+.visit-dock:not(.is-stage) :is(.visit-chart-tab,.visit-panel-fold,.visit-status,.visit-caption){display:none}
 .visit-dock:not(.is-stage) .visit-tab-mark{display:none}
 /* The Snapshot: each part under a small heading; a quote in the patient's words; flagged results
    with value and flag. */
@@ -2850,3 +2850,13 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 .note-attest-hint[hidden]{display:none}
 .note-attest [data-note-sign]:disabled{cursor:not-allowed;opacity:.45}
 .note-attested{margin:0;color:var(--text-primary);font-size:var(--size-text);line-height:22px}
+
+/* ---- The call in its own window (Nov 30) ----
+   Joining opens the call in a narrow window of its own: a modest picture, its controls and the
+   scribe's line over the transcript. The panel beside the chart keeps Snapshot and Orders as
+   two tabs, under the visit's head with Show call. */
+.visit-pane .visit-part-transcript>.is-tab-named{display:flex}
+.visit-pane .visit-part-transcript{min-height:0}
+.visit-dock.is-split .visit-record{border-top:1px solid var(--border-divider)}
+.visit-dock.is-split .visit-part-snapshot .visit-part-body{padding:var(--s-md)}
+.visit-dock:not(.is-stage) .visit-self{border-color:color-mix(in srgb,var(--cream) 30%,transparent);background:color-mix(in srgb,var(--ink) 86%,var(--cream));color:var(--cream);font-family:var(--font-display)}

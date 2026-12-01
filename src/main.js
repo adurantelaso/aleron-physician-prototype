@@ -138,7 +138,7 @@ import {
 import { DIAGNOSES, prescriptionDraft, readDiagnosis, readPrescriptionForm } from './prescribing.js?v=amd-1';
 import { defaultAvailability, physicianTimeZone, readStoredAvailability, readStoredTimeOff } from './availability.js?v=availability-2';
 import { mountAvailabilityEditor } from './availabilityEditor.js?v=amd-1';
-import { SCRIBE_DRAFT_LABEL, VISIT_DOCK_SKELETON, VISIT_RECORD_TABS, applyVisitDock, recordTabOf, visitDockRegions, visitPanelWide } from './visitView.js?v=amd-1';
+import { SCRIBE_DRAFT_LABEL, VISIT_DOCK_SKELETON, VISIT_PANE_SKELETON, VISIT_RECORD_TABS, applyVisitDock, recordTabOf, visitDockRegions, visitPanelWide } from './visitView.js?v=amd-1';
 import { orderDraft, readOrderForm, withoutOrderItem } from './ordering.js?v=amd-1';
 import { isNotePartLine, newOrderFormHTML, noteLinesHTML } from './recordViews.js?v=amd-2';
 import { patchSearchField, readSearch, restoreSearchFocus, searchFieldEvent, searchFieldLeft, searchFocus } from './searchField.js?v=amd-1';
@@ -3688,7 +3688,7 @@ let visitWidth = null;
 
 function markVisitWide() {
   if (!visitDock?.classList) return;
-  if (visitDock.classList.contains?.('is-stage')) {
+  if (visitDock.classList.contains?.('is-stage') || visitPane) {
     visitDock.classList.remove('visit-wide');
     return;
   }
@@ -3708,10 +3708,18 @@ let openingVisitWindow = null;
 let visitWindowTimer = null;
 let visitWindowProblem = '';
 let visitAway = null;
-// The visit's own window is a full view of the visit, so it opens as large as the screen
-// allows; the chart stays a click away in the window behind it.
+// Split (Nov 30): the call and its transcript, in the visit's own window, while Snapshot and
+// Orders stay in the panel beside the chart. Joining a visit opens the window by itself.
+let visitPane = null;
+const visitSplit = () => Boolean(visitWindow && visitPane);
+// What the call's controls look for may be in either window.
+const visitFind = (selector) => visitPane?.querySelector?.(selector) ?? visitDock?.querySelector?.(selector) ?? null;
+// The call's window holds a modest picture over the transcript, so it opens narrow and full
+// height at the screen's left, clear of the panel at the chart's right.
+const VISIT_WINDOW_WIDTH = 520;
 function visitWindowFeatures(screen = window.screen) {
-  return `popup,left=${screen?.availLeft ?? 0},top=${screen?.availTop ?? 0},width=${screen?.availWidth || 1440},height=${screen?.availHeight || 900}`;
+  const height = screen?.availHeight || 900;
+  return `popup,left=${screen?.availLeft ?? 0},top=${screen?.availTop ?? 0},width=${Math.min(VISIT_WINDOW_WIDTH, screen?.availWidth || VISIT_WINDOW_WIDTH)},height=${height}`;
 }
 // `?voice=grok` opens visits with the earlier Grok voice instead of GPT Live.
 const VISIT_VOICE = /[?&]voice=grok(&|$)/.test(typeof window === 'undefined' ? '' : window.location?.search ?? '') ? 'grok' : 'live';
@@ -3778,10 +3786,12 @@ function visitDockOptions(call) {
     home: visitHome(),
     endAsk: visitEndAsk && call.phase === 'live',
     rejoin: call.phase === 'ended' && visitRejoinable(),
-    recordTab: visitRecordTab,
+    recordTab: visitSplit() && visitRecordTab === 'transcript' ? 'snapshot' : visitRecordTab,
     snapshot: visitSnapshot,
-    panelOpen: visitPanelOpen,
-    mini: visitStaged(call) && visitChartOpen
+    panelOpen: !visitStaged(call) || visitPanelOpen,
+    mini: visitStaged(call) && visitChartOpen,
+    split: visitSplit(),
+    place: visitSplit() ? 'side' : ''
   };
 }
 
@@ -3789,12 +3799,17 @@ function visitDockOptions(call) {
 // patient's picture fills the work area beside the rail, with the panel at its right. Gone to the
 // chart, it is a small player over the chart. In its own window, or once it has ended, the panel
 // is laid out as before.
+// Since the call opens in its own window (Nov 30), the stage is off: a call in this window
+// (its window closed, or a browser that blocks it) is the compact panel beside the chart,
+// with Snapshot, Transcript and Orders. VISIT_STAGE brings the stage back.
+const VISIT_STAGE = false;
 function visitStaged(call) {
-  return Boolean(visitDock) && !visitWindow && call?.phase !== 'ended';
+  return VISIT_STAGE && Boolean(visitDock) && !visitWindow && call?.phase !== 'ended';
 }
 function applyVisitStage(call) {
   const staged = visitStaged(call);
   visitDock?.classList?.toggle('is-stage', staged);
+  visitDock?.classList?.toggle('is-split', visitSplit());
   visitDock?.classList?.toggle('is-mini', staged && visitChartOpen);
   const shell = document.querySelector?.('.dashboard-shell');
   shell?.classList?.toggle('visit-staged', staged);
@@ -3814,7 +3829,7 @@ function chooseVisitTab(tab, { focus = false } = {}) {
   visitPanelOpen = true;
   drawVisitDock();
   if (visitRecordTab === 'transcript') {
-    const transcript = visitDock?.querySelector('[data-visit-region="transcript"]');
+    const transcript = visitFind('[data-visit-region="transcript"]');
     if (transcript) transcript.scrollTop = transcript.scrollHeight;
   }
   if (focus) visitDock?.querySelector(`[data-visit-tab="${visitRecordTab}"]`)?.focus?.();
@@ -3861,17 +3876,19 @@ function drawVisitDock() {
   const options = visitDockOptions(call);
   const elapsed = options.elapsed;
   applyVisitDock(visitDock, call, options);
+  if (visitPane) applyVisitDock(visitPane, call, { ...options, recordTab: 'transcript', panelOpen: true, place: 'window' });
   if (visitAway) {
     const label = visitAwayLabel(call, elapsed);
     const show = visitAway.querySelector('[data-show-visit]');
     if (show.textContent !== label) show.textContent = label;
   }
-  const self = visitDock.querySelector('[data-visit-self]');
+  const self = visitFind('[data-visit-self]');
   if (self && self.srcObject !== (call.camera ?? null)) {
     self.srcObject = call.camera ?? null;
     self.play?.()?.catch?.(() => {});
   }
   visitDock.toggleAttribute('data-camera', Boolean(call.camera));
+  visitPane?.toggleAttribute('data-camera', Boolean(call.camera));
   // While she checks, the bar under her picture moves with her voice.
   const listening = call.phase === 'checking' ? call.microphone ?? null : null;
   if (visitMeter?.stream !== listening) {
@@ -3881,8 +3898,8 @@ function drawVisitDock() {
 }
 
 function showVisitLevel(level) {
-  visitDock?.style?.setProperty('--visit-level', level.toFixed(2));
-  const meter = visitDock?.querySelector?.('[data-visit-level]');
+  for (const panel of [visitDock, visitPane]) panel?.style?.setProperty('--visit-level', level.toFixed(2));
+  const meter = visitFind('[data-visit-level]');
   const now = String(Math.round(level * 10) * 10);
   if (meter && meter.getAttribute('aria-valuenow') !== now) meter.setAttribute('aria-valuenow', now);
 }
@@ -3891,8 +3908,8 @@ function showVisitLevel(level) {
 // Each redraw of the chart puts the panel back in the page, and a moved element loses its
 // scroll, so where it stood is kept as she scrolls and put back once the panel is in place.
 let visitTranscriptAt = { following: true, top: 0 };
-function watchVisitTranscript(dock) {
-  visitTranscriptAt = { following: true, top: 0 };
+function watchVisitTranscript(dock, { keep = false } = {}) {
+  if (!keep) visitTranscriptAt = { following: true, top: 0 };
   dock.addEventListener('scroll', (event) => {
     const said = event.target;
     if (!said?.matches?.('[data-visit-region="transcript"]') || !said.isConnected || !said.clientHeight) return;
@@ -3900,28 +3917,21 @@ function watchVisitTranscript(dock) {
   }, true);
 }
 function restoreVisitTranscript() {
-  const said = visitDock?.querySelector?.('[data-visit-region="transcript"]');
+  const said = visitFind('[data-visit-region="transcript"]');
   if (said) said.scrollTop = visitTranscriptAt.following ? said.scrollHeight : visitTranscriptAt.top;
 }
 
 function mountVisitDock() {
   const shell = document.querySelector?.('.dashboard-shell');
   if (!visitCall || !visitDock || !shell) return;
-  // While the visit is in its own window the chart keeps its full width.
-  if (visitWindow) {
-    shell.classList.remove('has-visit');
-    markVisitWide();
-    drawVisitDock();
-    mountSideDivider();
-    return;
-  }
+  // While the call is in its own window, Snapshot and Orders stay beside the chart.
   shell.classList.add('has-visit');
   shell.append(visitDock);
   readVisitSnapshot();
   markVisitWide();
   drawVisitDock();
   restoreVisitTranscript();
-  visitDock.querySelector('[data-visit-self]')?.play?.()?.catch?.(() => {});
+  visitFind('[data-visit-self]')?.play?.()?.catch?.(() => {});
   mountSideDivider();
 }
 
@@ -3975,26 +3985,57 @@ function receiveVisitWindow(event) {
   for (const sheet of document.querySelectorAll('link[rel="stylesheet"]')) {
     if (![...page.styleSheets].some((loaded) => loaded.href === sheet.href)) page.head.append(sheet.cloneNode(true));
   }
-  waiting.replaceWith(visitDock);
+  // The call (the picture, its controls, the scribe's line) and the transcript move into the
+  // window under a head of their own; Snapshot and Orders stay in the panel beside the chart.
+  // A visit without a record (the test visit with Aleron's team) moves whole, as before.
   clearOpeningVisitWindow(false);
   visitWindow = opened;
+  if (visitTest) {
+    waiting.replaceWith(visitDock);
+  } else {
+    visitPane = page.createElement('aside');
+    visitPane.className = 'visit-dock visit-pane';
+    visitPane.innerHTML = VISIT_PANE_SKELETON;
+    listenToVisitPanel(visitPane);
+    watchVisitTranscript(visitPane, { keep: true });
+    visitPane.insertBefore(visitDock.querySelector('.visit-call'), visitPane.querySelector('.visit-record'));
+    visitPane.querySelector('.visit-record').append(visitDock.querySelector('.visit-part-transcript'));
+    waiting.replaceWith(visitPane);
+  }
   markVisitWide();
   restoreVisitTranscript();
   opened.addEventListener('pagehide', () => {
     if (visitWindow === opened) dockVisit();
   }, { once: true });
-  visitAway = document.createElement('div');
-  visitAway.className = 'visit-away';
-  visitAway.innerHTML = '<button type="button" class="ai-place-control amd-button" data-variant="tertiary" data-size="compact" data-show-visit></button><button type="button" class="ai-place-control amd-button" data-variant="tertiary" data-size="compact" data-return-visit></button>';
-  visitAway.querySelector('[data-show-visit]').addEventListener('click', () => visitWindow?.focus());
-  const bringBack = visitAway.querySelector('[data-return-visit]');
-  bringBack.textContent = visitTest ? 'Return to dashboard' : 'Return to chart';
-  bringBack.addEventListener('click', dockVisit);
-  document.body.append(visitAway);
-  document.querySelector('.dashboard-shell')?.classList.remove('has-visit');
+  if (visitTest) {
+    visitAway = document.createElement('div');
+    visitAway.className = 'visit-away';
+    visitAway.innerHTML = '<button type="button" class="ai-place-control amd-button" data-variant="tertiary" data-size="compact" data-show-visit></button><button type="button" class="ai-place-control amd-button" data-variant="tertiary" data-size="compact" data-return-visit></button>';
+    visitAway.querySelector('[data-show-visit]').addEventListener('click', () => visitWindow?.focus());
+    const bringBack = visitAway.querySelector('[data-return-visit]');
+    bringBack.textContent = 'Return to dashboard';
+    bringBack.addEventListener('click', dockVisit);
+    document.body.append(visitAway);
+    document.querySelector('.dashboard-shell')?.classList.remove('has-visit');
+  } else {
+    mountVisitDock();
+  }
   drawVisitDock();
-  visitDock.querySelector('[data-visit-self]')?.play?.()?.catch?.(() => {});
+  visitFind('[data-visit-self]')?.play?.()?.catch?.(() => {});
   mountSideDivider();
+}
+
+// The call's parts, put back in the panel where they came from: the call after the head,
+// the transcript between Snapshot and Orders.
+function takeBackVisitPane() {
+  const pane = visitPane;
+  visitPane = null;
+  if (!pane || !visitDock) return;
+  const call = pane.querySelector('.visit-call');
+  if (call) visitDock.querySelector('.visit-head')?.after(call);
+  const transcript = pane.querySelector('.visit-part-transcript');
+  if (transcript) visitDock.querySelector('.visit-part-orders')?.before(transcript);
+  pane.remove();
 }
 
 function dockVisit() {
@@ -4003,6 +4044,7 @@ function dockVisit() {
   visitWindow = null;
   visitAway?.remove();
   visitAway = null;
+  takeBackVisitPane();
   mountVisitDock();
   try { opened.close(); } catch {}
 }
@@ -4035,8 +4077,12 @@ function closeVisit() {
   visitWindow = null;
   visitAway?.remove();
   visitAway = null;
+  visitPane?.remove();
+  visitPane = null;
   visitDock?.remove();
   try { opened?.close(); } catch {}
+  // Ended from the call's window, the chart's window comes forward with the wrap-up.
+  if (opened) try { window.focus(); } catch {}
   document.querySelector?.('.dashboard-shell')?.classList.remove('has-visit');
   visitCall = null;
   visitDock = null;
@@ -4710,6 +4756,8 @@ function onVisitDockClick(event) {
   if (button.matches('[data-visit-popout]')) {
     if (visitWindow) dockVisit();
     else popOutVisit();
+  } else if (button.matches('[data-visit-show-window]')) {
+    visitWindow?.focus();
   } else if (button.matches('[data-visit-tab]')) {
     chooseVisitTab(button.dataset.visitTab);
   } else if (button.matches('[data-visit-panel-toggle]')) {
@@ -4722,11 +4770,11 @@ function onVisitDockClick(event) {
     drawVisitDock();
     mountSideDivider();
     document.querySelector('.main-pane')?.focus?.({ preventScroll: true });
-    visitDock.querySelector('[data-visit-back]')?.focus?.();
+    visitFind('[data-visit-back]')?.focus?.();
   } else if (button.matches('[data-visit-back]')) {
     visitChartOpen = false;
     drawVisitDock();
-    visitDock.querySelector('[data-visit-end], [data-visit-join]')?.focus?.();
+    visitFind('[data-visit-end], [data-visit-join]')?.focus?.();
   } else if (button.matches('[data-visit-mute]')) {
     visitCall.toggleMute();
   } else if (button.matches('[data-visit-share]')) {
@@ -4739,7 +4787,7 @@ function onVisitDockClick(event) {
     // The first press asks; the way back takes the place the hand is on.
     visitEndAsk = true;
     drawVisitDock();
-    visitDock.querySelector('[data-visit-keep-going]')?.focus?.();
+    visitFind('[data-visit-keep-going]')?.focus?.();
   } else if (button.matches('[data-visit-end-confirm]')) {
     visitEndAsk = false;
     const visit = visitEncounter;
@@ -4751,7 +4799,7 @@ function onVisitDockClick(event) {
   } else if (button.matches('[data-visit-keep-going]')) {
     visitEndAsk = false;
     drawVisitDock();
-    visitDock.querySelector('[data-visit-end]')?.focus?.();
+    visitFind('[data-visit-end]')?.focus?.();
   } else if (button.matches('[data-visit-rejoin]')) {
     rejoinVisit();
   } else if (button.matches('[data-visit-retry], [data-visit-join]')) {
@@ -4997,7 +5045,7 @@ let sideShare = readSideShare(railStorage());
 function besidePanel() {
   const shell = document.querySelector?.('.dashboard-shell');
   if (!shell) return null;
-  const visit = shell.classList.contains('has-visit') && Boolean(visitDock) && !visitWindow && !visitDock.classList?.contains?.('is-stage');
+  const visit = shell.classList.contains('has-visit') && Boolean(visitDock) && visitDock.ownerDocument === document && !visitDock.classList?.contains?.('is-stage');
   const kara = shell.classList.contains('has-kara') && Boolean(karaDock);
   if (visit === kara) return null;
   return visit ? visitDock : karaDock;
@@ -5559,6 +5607,17 @@ async function mockScriptFor(patientId) {
 }
 
 
+// The panel beside the chart and the call's own window answer the same hands.
+function listenToVisitPanel(panel) {
+  panel.addEventListener('click', onVisitDockClick);
+  panel.addEventListener('input', onVisitDockInput);
+  panel.addEventListener('change', onVisitDockInput);
+  panel.addEventListener('submit', onVisitDockSubmit);
+  panel.addEventListener('keydown', onVisitDockKey);
+  for (const type of ['input', 'keydown', 'mousedown', 'click']) panel.addEventListener(type, onVisitDockSearch);
+  panel.addEventListener('focusout', (event) => searchFieldLeft(event, (action) => visitSearched(action, event.target?.closest?.('form'))));
+}
+
 // Joining is one step. `check` opens the same panel on her own camera and microphone first,
 // with the way to join in it.
 async function joinVisit(visitId, { check = false } = {}) {
@@ -5576,13 +5635,7 @@ async function joinVisit(visitId, { check = false } = {}) {
   visitDock.innerHTML = VISIT_DOCK_SKELETON;
   watchVisitWidth();
   watchVisitTranscript(visitDock);
-  visitDock.addEventListener('click', onVisitDockClick);
-  visitDock.addEventListener('input', onVisitDockInput);
-  visitDock.addEventListener('change', onVisitDockInput);
-  visitDock.addEventListener('submit', onVisitDockSubmit);
-  visitDock.addEventListener('keydown', onVisitDockKey);
-  for (const type of ['input', 'keydown', 'mousedown', 'click']) visitDock.addEventListener(type, onVisitDockSearch);
-  visitDock.addEventListener('focusout', (event) => searchFieldLeft(event, (action) => visitSearched(action, event.target?.closest?.('form'))));
+  listenToVisitPanel(visitDock);
   // A visit opens on its transcript; rejoined, it keeps the tab she had open.
   if (visitRecordFor !== visit.visit_id) {
     visitRecordTab = 'transcript';
@@ -5621,6 +5674,9 @@ async function joinVisit(visitId, { check = false } = {}) {
   visitClock = window.setInterval(drawVisitDock, 1000);
   collapseRailForVisit();
   mountVisitDock();
+  // The call opens in its own window by itself (Nov 30), still within the press that joined.
+  // A browser that blocks it keeps the call here and says how to allow it.
+  popOutVisit();
   if (check) void visitCall.check();
   else void visitCall.start();
 }
