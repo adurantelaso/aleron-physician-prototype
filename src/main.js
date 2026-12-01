@@ -3714,12 +3714,14 @@ let visitPane = null;
 const visitSplit = () => Boolean(visitWindow && visitPane);
 // What the call's controls look for may be in either window.
 const visitFind = (selector) => visitPane?.querySelector?.(selector) ?? visitDock?.querySelector?.(selector) ?? null;
-// The call's window holds a modest picture over the transcript, so it opens narrow and full
-// height at the screen's left, clear of the panel at the chart's right.
-const VISIT_WINDOW_WIDTH = 520;
+// The call's window opens at 70% of the screen's width and height, centred on it (Nov 30);
+// the chart's window stays behind it.
+const VISIT_WINDOW_SHARE = 0.7;
 function visitWindowFeatures(screen = window.screen) {
-  const height = screen?.availHeight || 900;
-  return `popup,left=${screen?.availLeft ?? 0},top=${screen?.availTop ?? 0},width=${Math.min(VISIT_WINDOW_WIDTH, screen?.availWidth || VISIT_WINDOW_WIDTH)},height=${height}`;
+  const room = { left: screen?.availLeft ?? 0, top: screen?.availTop ?? 0, width: screen?.availWidth || 1440, height: screen?.availHeight || 900 };
+  const width = Math.round(room.width * VISIT_WINDOW_SHARE);
+  const height = Math.round(room.height * VISIT_WINDOW_SHARE);
+  return `popup,left=${room.left + Math.round((room.width - width) / 2)},top=${room.top + Math.round((room.height - height) / 2)},width=${width},height=${height}`;
 }
 // `?voice=grok` opens visits with the earlier Grok voice instead of GPT Live.
 const VISIT_VOICE = /[?&]voice=grok(&|$)/.test(typeof window === 'undefined' ? '' : window.location?.search ?? '') ? 'grok' : 'live';
