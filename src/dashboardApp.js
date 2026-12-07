@@ -33,7 +33,7 @@ import { counted, panelHead } from './panels.js?v=panels-1';
 import { railGroupHTML, railHeadHTML, railLayoutHTML, railListHTML, railRowHTML, railSelectHTML } from './sideRail.js?v=amd-1';
 import { questReference } from './questReferenceRanges.js?v=ranges-1';
 import { clockTime, isToday, longDay, shortDay } from './dates.js?v=dates-1';
-import { handoffOf, handoffSuggestions, handoffTasks } from './handoff.js?v=handoff-1';
+import { handoffOf, handoffSuggestions, openSuggestions, suggestionStates } from './handoff.js?v=handoff-1';
 import { unsignedNotes, encounterTitle, followUpOf, historyOf, latestHeldVisit, noteTitle, stoppedSupplements, visitSummaries } from './encounterRecord.js?v=amd-1';
 import { nextEncounter, upcomingVisits, visitStart, visitWhen } from './nextVisit.js?v=amd-1';
 import { provenanceText } from './provenance.js?v=provenance-1';
@@ -1351,14 +1351,13 @@ export function visitLoopOf(model, state, now = new Date()) {
   return { encounterId: visit.encounter_id, followUp: followUpOf(state.visitRecord, visit), plan: ctx.hasResults && !page.waiting ? planToFinish(page) : null, form, handoff: visitHandoff(model, state, visit) };
 }
 
-// The visit's hand-off to the care team (handoff.js): sent, or the tasks drafted from the visit
-// with what she has unticked and added, and the task she is adding.
+// The visit's hand-off to the care team (handoff.js): every suggestion where it stands, those
+// still open, the tasks sent, and the task she is writing.
 function visitHandoff(model, state, visit) {
-  const sent = handoffOf(visit);
-  if (sent) return { sent, tasks: sent.tasks, suggested: [], draft: null };
-  const suggested = handoffSuggestions(state.visitRecord, visit, model.patient.name ?? '');
+  const kept = handoffOf(visit);
+  const all = handoffSuggestions(state.visitRecord, visit, model.patient.name ?? '');
   const draft = state.handoffDraft?.encounterId === visit.encounter_id ? state.handoffDraft : null;
-  return { sent: null, suggested, draft, tasks: handoffTasks(suggested, draft) };
+  return { items: suggestionStates(all, kept), suggested: openSuggestions(all, kept), sent: kept.tasks, draft };
 }
 
 // The order a step on the Plan opens, filled in from the step, for main.js to open in the
@@ -2488,7 +2487,7 @@ function activeViewOf(model, state, loop = null) {
   // through to patient data rather than rendering an unreachable surface.
   if (state.activeTab === 'journal') return journalView(model, state);
   if (RECORD_TABS.includes(state.activeTab) && state.workspacePreview) {
-    const recordOptions = { esc, selected: state.recordSelection?.[state.activeTab] ?? null, encounterPane: state.encounterPane, clinicianLabel: state.clinicianLabel, patientName: model.patient.name, labs: labResultsOnRecord(model).map((row) => ({ ...row, flag: labFlag(row, model.patient.sex) })), genetics: patientGeneticResult(model, state), problem: state.visitRecordProblem, kind: state.noteKind ?? 'all', loop, transcriptOpen: state.transcriptOpen === true, upcoming: state.workspacePreview ? upcomingVisits(state.workspacePreview, model.patient.id, new Date(), new Set((state.visitRecord?.encounters ?? []).map((encounter) => encounter.encounter_id))).map((visit) => ({ ...visit, start: visitStart(visit) })) : [], addendum: state.addendum ?? null, signer: physicianDisplayName(state.workspacePreview?.physician) || '', attested: state.noteAttested ?? null, writing: state.chartOrder ?? null, changing: state.orderChange ?? null, allergies: state.chartOrder?.kind === 'Prescription' ? allergyRecord(model, state.visitRecord) : null, home: state.workspacePreview?.patientContacts?.[state.activePatientId] ?? null, pharmacies: { onFile: state.workspacePreview?.pharmacies?.[state.activePatientId] ?? null, choices: state.workspacePreview?.pharmacyDirectory ?? [] } };
+    const recordOptions = { esc, selected: state.recordSelection?.[state.activeTab] ?? null, encounterPane: state.encounterPane, clinicianLabel: state.clinicianLabel, patientName: model.patient.name, labs: labResultsOnRecord(model).map((row) => ({ ...row, flag: labFlag(row, model.patient.sex) })), genetics: patientGeneticResult(model, state), problem: state.visitRecordProblem, kind: state.noteKind ?? 'all', loop, visitView: state.visitView ?? null, karaBeside: state.karaPlace === 'beside', portrait: state.workspacePreview?.portraits?.[state.activePatientId] ?? null, upcoming: state.workspacePreview ? upcomingVisits(state.workspacePreview, model.patient.id, new Date(), new Set((state.visitRecord?.encounters ?? []).map((encounter) => encounter.encounter_id))).map((visit) => ({ ...visit, start: visitStart(visit) })) : [], addendum: state.addendum ?? null, signer: physicianDisplayName(state.workspacePreview?.physician) || '', attested: state.noteAttested ?? null, writing: state.chartOrder ?? null, changing: state.orderChange ?? null, allergies: state.chartOrder?.kind === 'Prescription' ? allergyRecord(model, state.visitRecord) : null, home: state.workspacePreview?.patientContacts?.[state.activePatientId] ?? null, pharmacies: { onFile: state.workspacePreview?.pharmacies?.[state.activePatientId] ?? null, choices: state.workspacePreview?.pharmacyDirectory ?? [] } };
     const page = recordView(state.activeTab, state.visitRecord, recordOptions);
     // A wrap-up row's action opens in a drawer over the encounter (recordViews.js, wrapDrawerHTML).
     const drawer = state.activeTab === 'encounters' && state.wrapDrawer

@@ -158,9 +158,19 @@ function ordersHTML(call, { esc, orders = [], rx = null, order = null, pharmacie
 
 // A transcript's lines, drawn one way in the visit's panel and in the chart's Encounters:
 // who spoke, by first name, and when in the visit. A line still being heard is quieter.
-export function transcriptLinesHTML(lines, { esc, clinicianLabel = 'Clinician', patientName = '' }) {
+// `ask` (the visit's own transcript page, Dec 7) gives each finished line an Ask Kara that
+// quotes it, who said it and when, on Kara's line. `faces` ({ clinician, patient }, markup)
+// sets each speaker's picture or initials before their lines.
+export function transcriptLinesHTML(lines, { esc, clinicianLabel = 'Clinician', patientName = '', ask = false, faces = null }) {
   const patient = firstName(patientName);
-  return `<ol class="visit-lines">${lines.map((line) => `<li class="visit-line is-${line.speaker}${line.final === false ? ' is-partial' : ''}"><span class="visit-who">${esc(line.speaker === 'clinician' ? clinicianLabel : patient)} <time>${formatElapsed(line.at)}</time></span><p>${esc(line.text)}</p></li>`).join('')}</ol>`;
+  return `<ol class="visit-lines">${lines.map((line) => {
+    const who = line.speaker === 'clinician' ? clinicianLabel : patient;
+    const at = formatElapsed(line.at);
+    const quote = ask && line.final !== false ? `<button type="button" class="visit-line-ask amd-button" data-variant="tertiary" data-size="compact" data-kara-quote="${esc(`${who} at ${at}: "${line.text}"`)}" aria-label="${esc(`Ask Kara AI about what ${who} said at ${at}`)}">Ask Kara</button>` : '';
+    const said = `<span class="visit-who">${esc(who)} <time>${at}</time>${quote}</span><p>${esc(line.text)}</p>`;
+    const face = faces ? faces[line.speaker === 'clinician' ? 'clinician' : 'patient'] ?? '' : '';
+    return `<li class="visit-line is-${line.speaker}${line.final === false ? ' is-partial' : ''}${faces ? ' has-face' : ''}">${faces ? `<span class="visit-face" aria-hidden="true">${face}</span><div class="visit-line-body">${said}</div>` : said}</li>`;
+  }).join('')}</ol>`;
 }
 
 function transcriptHTML(call, { clinicianLabel, esc }) {

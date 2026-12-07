@@ -212,8 +212,9 @@ function emptyThread(thread) {
   const key = String(thread?.threadId ?? thread?.thread_id ?? 'aleron');
   const openingIndex = [...key].reduce((total, character) => total + character.charCodeAt(0), 0) % openings.length;
   return `<section class="ai-empty" aria-label="Start a conversation">
+    <span class="nav-icon kara-mark ai-empty-mark" aria-hidden="true"></span>
     <p class="ai-empty-opening">${esc(openings[openingIndex])}</p>
-    <div class="ai-starter-chips">${starters.map(([id, label, question]) => `<button type="button" data-ai-starter="${id}" data-ai-question="${esc(question)}" aria-label="${esc(question)}" title="${esc(question)}">${esc(label)}</button>`).join('')}</div>
+    <div class="ai-starter-chips">${starters.map(([id, label, question]) => `<button type="button" data-ai-starter="${id}" data-ai-question="${esc(question)}" aria-label="${esc(question)}" title="${esc(question)}"><strong>${esc(label)}</strong><span>${esc(question)}</span></button>`).join('')}</div>
   </section>`;
 }
 
@@ -306,13 +307,25 @@ export function aiColleagueView(workspace, { place = 'tab' } = {}) {
 // chart the head says Kara AI, since the rail beside it names the patient; in its own window
 // nothing else does, so the head names them.
 const CLOSE_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-export function karaPanelView(workspace, { ownWindow = false, patientName = '' } = {}) {
+// Beside the chart the panel also folds to a strip at the window's edge (Dec 7: beside a visit's
+// transcript, Kara takes the place of "From this visit", and folds away when the page needs the
+// room). Folded, only the strip shows: her mark and name, and the way back. What is on her line
+// stays where it was, hidden with the conversation, until she opens the panel again.
+const COLLAPSE_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 6.5l5.5 5.5-5.5 5.5M6.5 6.5L12 12l-5.5 5.5"/></svg>';
+const EXPAND_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6.5L5.5 12l5.5 5.5M17.5 6.5L12 12l5.5 5.5"/></svg>';
+// Drawn with some warmth (Dec 7): her small portrait (the rail's mark) before her name and
+// beside each of her answers, a line under the head saying what she has in view beside the
+// chart, and the conversation on the page's warm ground so the line to write on stands out.
+const CONTEXT_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.75"/></svg>';
+export function karaPanelView(workspace, { ownWindow = false, patientName = '', context = '' } = {}) {
   if (!workspace) return '';
   const title = ownWindow && patientName ? `Kara AI · ${esc(patientName)}` : 'Kara AI';
-  const close = ownWindow ? '' : `<button type="button" class="kara-dock-close amd-button" data-variant="tertiary" data-size="compact" data-shape="icon" data-kara-close aria-label="Close Kara AI" title="Close">${CLOSE_GLYPH}</button>`;
+  const close = ownWindow ? '' : `<button type="button" class="kara-dock-close amd-button" data-variant="tertiary" data-size="compact" data-shape="icon" data-kara-collapse aria-label="Collapse Kara AI" title="Collapse">${COLLAPSE_GLYPH}</button><button type="button" class="kara-dock-close amd-button" data-variant="tertiary" data-size="compact" data-shape="icon" data-kara-close aria-label="Close Kara AI" title="Close">${CLOSE_GLYPH}</button>`;
+  const strip = ownWindow ? '' : `<button type="button" class="kara-strip" data-kara-expand aria-label="Expand Kara AI" title="Expand Kara AI"><span class="kara-strip-go">${EXPAND_GLYPH}</span><span class="nav-icon kara-mark" aria-hidden="true"></span><span class="kara-strip-name">Kara AI</span></button>`;
+  const seeing = !ownWindow && context ? `<p class="kara-dock-context">${CONTEXT_GLYPH}<span>In view</span><strong>${esc(context)}</strong></p>` : '';
   return `<header class="kara-dock-head">
-      <div class="kara-dock-title"><h2>${title}</h2>${topicSelect(workspace)}</div>
+      <div class="kara-dock-title"><span class="nav-icon kara-mark kara-dock-mark" aria-hidden="true"></span><h2>${title}</h2>${topicSelect(workspace)}</div>
       <div class="kara-dock-controls">${ownWindow ? '' : karaSettingsButtonHTML()}<button type="button" class="ai-place-control amd-button" data-variant="tertiary" data-size="compact" data-kara-popout>${ownWindow ? 'Return to chart' : 'Open in a new window'}</button></div>${close}
     </header>
-    ${shownRegion(workspace)}`;
+    ${seeing}${shownRegion(workspace)}${strip}`;
 }

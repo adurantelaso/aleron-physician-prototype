@@ -12,7 +12,7 @@ import {
   artifactBindsCurrentLineage,
   releasePreviewAliasesAreConsistent
 } from './dashboardAdapter.js?v=physician-ai-care-plan-v10';
-import { handoffOf, handoffSuggestions, handoffTask, handoffTasks, sendHandoff } from './handoff.js?v=handoff-1';
+import { dismissSuggestion, handoffOf, handoffSuggestions, handoffTask, openSuggestions, sendHandoff } from './handoff.js?v=handoff-1';
 import { FIRST_PATIENT_DATA_VIEW, SNAPSHOT_VIEW, icon, visitSnapshotHTML, activeSupplementNames, allergyRecord, assessmentPlanOf, esc, fitRailFacts, geneticStepOrder, planForKara, planLists, planQuestionOrder, planStepOrder, renderDashboard, renderEmptyStaging, renderFatalError } from './dashboardApp.js?v=amd-2';
 import { acceptByOrders, addDiagnosisToAssessment, addPlanProblem, answerPlanQuestion, approvePlanAction, choosePlanQuestion, confirmPlanBand, decidePlanAction, decidePlanItem, decidePlanRow, dismissPlanQuestion, movePlanRow, notePlanQuestion, reviewPlanSymptom } from './planRecord.js?v=amd-2';
 import { loadKaraDrafts } from './karaDrafts.js?v=amd-2';
@@ -239,8 +239,13 @@ const state = {
   // The item open in each of Encounters, Notes and Orders, and what went wrong there, if anything.
   recordSelection: {},
   encounterPane: null,
-  // Whether the transcript beside an ended visit is open; as she last left it, in this browser.
-  transcriptOpen: (() => { try { return globalThis.localStorage?.getItem('aleron.physician.transcript-open.v2') === '1'; } catch { return false; } })(),
+  // Which view of an ended visit is open (Dec 7): { encounterId, view: 'wrap' | 'transcript' }.
+  // Another visit opens on its Wrap-up.
+  visitView: null,
+  // Kara opened by a visit's Transcript tab closes again on its Wrap-up (Dec 7). Folded beside
+  // the chart, her panel is a strip at the window's edge; as she last left it, in this browser.
+  karaByTranscript: false,
+  karaCollapsed: (() => { try { return globalThis.localStorage?.getItem('aleron.physician.kara-collapsed.v1') === '1'; } catch { return false; } })(),
   noteKind: 'all',
   addendum: null,
   // The history form open in Patient Data, if any: which panel it adds to, and what went wrong.
@@ -731,6 +736,9 @@ function chartOpenBesideKara() {
   const view = state.activeTab === 'patient-data'
     ? document.querySelector('.side-rail-item.on [data-patient-data-view]')?.textContent?.trim()
     : '';
+  // A visit's transcript page names the visit, so that Kara reads the transcript she means.
+  const transcript = state.activeTab === 'encounters' ? document.querySelector('[data-visit-transcript]')?.dataset.visitTranscript : '';
+  if (transcript) return `the ${tab} tab, the transcript of the ${transcript},`;
   return view ? `the ${tab} tab, ${view},` : `the ${tab} tab`;
 }
 
@@ -1660,7 +1668,7 @@ const WRAP_DRAWER_STEPS = { plan: 'plan', note: 'note', summary: 'summary' };
 function focusChecklist() {
   const list = document.querySelector('.wrap-checklist');
   if (!list) return;
-  const current = list.querySelector('[data-state="current"]');
+  const current = list.querySelector('[data-state="open"]');
   const target = current?.querySelector('.amd-button[data-variant="primary"]') ?? current?.querySelector('button') ?? list.querySelector('button');
   current?.scrollIntoView?.({ block: 'nearest' });
   target?.focus?.({ preventScroll: true });
@@ -1679,7 +1687,9 @@ function settleWrapUp() {
   }
   const drawer = state.wrapDrawer;
   const step = drawer && !drawer.done ? WRAP_DRAWER_STEPS[drawer.kind] : null;
-  if (!step || document.querySelector(`[data-checklist-step="${step}"]`)?.dataset.state !== 'done') return;
+  // The Assessment & Plan is a suggestion, not a row: it is done once its Review has gone.
+  const finished = step === 'plan' ? !document.querySelector('.wrap-suggest [data-wrap-band]') : document.querySelector(`[data-checklist-step="${step}"]`)?.dataset.state === 'done';
+  if (!step || !finished) return;
   queueMicrotask(() => {
     if (state.wrapDrawer === drawer) closeWrapDrawer({ next: true });
   });
@@ -2321,13 +2331,24 @@ function attachListeners() {
   document.querySelectorAll('[data-wrap-note]').forEach((button) => button.addEventListener('click', () => openWrapDrawer({ kind: 'note', id: button.dataset.wrapNote })));
   document.querySelectorAll('[data-wrap-order]').forEach((button) => button.addEventListener('click', () => openWrapDrawer({ kind: 'view-order', id: button.dataset.wrapOrder })));
   document.querySelectorAll('[data-wrap-summary]').forEach((button) => button.addEventListener('click', () => openSummaryDrawer(button.dataset.wrapSummary, button.dataset.startSummary)));
-  // The transcript beside an ended visit folds away and opens again; it stays as she left it.
-  document.querySelector('[data-transcript-toggle]')?.addEventListener('click', () => {
-    state.transcriptOpen = !state.transcriptOpen;
-    try { globalThis.localStorage?.setItem('aleron.physician.transcript-open.v2', state.transcriptOpen ? '1' : '0'); } catch {}
+  // An ended visit's two views, Wrap-up and Transcript (Dec 7). The tab keeps the focus.
+  // On Transcript, Kara takes the place of "From this visit" (Dec 7): she opens beside it, as
+  // she was last left, open or folded; back on Wrap-up, a Kara the tab opened closes again.
+  document.querySelectorAll('[data-visit-view]').forEach((button) => button.addEventListener('click', () => {
+    state.visitView = { encounterId: button.dataset.visitEncounter, view: button.dataset.visitView };
+    if (button.dataset.visitView === 'transcript' && !karaOut() && state.aiWorkspace) {
+      state.karaByTranscript = true;
+      openKaraBeside({ focus: false });
+    } else if (button.dataset.visitView === 'wrap' && state.karaByTranscript && state.karaPlace === 'beside') {
+      retireKaraDock();
+    }
     render();
-    document.querySelector('[data-transcript-toggle]')?.focus?.({ preventScroll: true });
-  });
+    document.querySelector(`[data-visit-view="${button.dataset.visitView}"]`)?.focus?.({ preventScroll: true });
+  }));
+  // From the transcript to Kara: Ask Kara AI opens her beside it; Ask Kara on a line opens her
+  // if she is closed and puts the line on hers, quoted, with the caret after it for the question.
+  document.querySelector('[data-kara-open-transcript]')?.addEventListener('click', () => { if (!karaOut()) openKaraBeside(); });
+  document.querySelectorAll('[data-kara-quote]').forEach((button) => button.addEventListener('click', () => quoteToKara(button.dataset.karaQuote)));
   // Open in Orders, from a drawer: the order in full, in the chart's Orders, in a window of its own
   // (the chart linked by `patient_id`, `open_section` and `open_item`), the visit left as it is
   // here. A window refused (a blocker) opens it here instead.
@@ -2420,19 +2441,40 @@ function attachListeners() {
     render();
     if (state.wrapForm) document.querySelector('[data-follow-up-form] input')?.focus?.(); else focusChecklist();
   });
-  // Hand off to your team (handoff.js): untick a drafted task, add one, send them all.
-  const handoffDraftFor = (encounterId) => (state.handoffDraft?.encounterId === encounterId ? state.handoffDraft : { encounterId, off: [], added: [], text: '', role: 'MA', problem: '' });
-  document.querySelectorAll('[data-handoff-toggle]').forEach((box) => box.addEventListener('change', () => {
-    const encounterId = box.closest('.wrap-checklist')?.querySelector('[data-handoff-add]')?.dataset.handoffAdd;
-    if (!encounterId) return;
-    const draft = handoffDraftFor(encounterId);
-    const key = box.dataset.handoffToggle;
-    const off = new Set(draft.off);
-    if (box.checked) off.delete(key); else off.add(key);
-    state.handoffDraft = { ...draft, off: [...off] };
+  // Suggested after a visit (handoff.js): send a task to the team, or all of them, opt out of one,
+  // or write one; each is kept with the visit at once, and its row says what she did.
+  const handoffDraftFor = (encounterId) => (state.handoffDraft?.encounterId === encounterId ? state.handoffDraft : { encounterId, text: '', role: 'MA', problem: '', writing: false });
+  const openHandoff = (encounterId) => {
+    const record = visitRecordOf(state.activePatientId);
+    const encounter = record.encounters?.find((item) => item.encounter_id === encounterId);
+    if (!encounter) return null;
+    return { record, suggested: openSuggestions(handoffSuggestions(record, encounter, adaptPhysicianCase(state.activeCase)?.patient?.name ?? ''), handoffOf(encounter)) };
+  };
+  const focusSuggestions = () => {
+    const group = document.querySelector('.wrap-suggest');
+    (group?.querySelector('[data-handoff-send]') ?? group?.querySelector('button, summary'))?.focus?.();
+  };
+  const sendTasks = (encounterId, pick) => {
+    const open = openHandoff(encounterId);
+    const tasks = open?.suggested.filter(pick) ?? [];
+    if (!tasks.length) return;
+    keepVisitRecord(sendHandoff(open.record, encounterId, tasks, Date.now(), noteSigner()));
     render();
-    document.querySelector(`[data-handoff-toggle="${planQuoted(key)}"]`)?.focus?.();
+    focusSuggestions();
+  };
+  document.querySelectorAll('[data-handoff-send]').forEach((button) => button.addEventListener('click', () => sendTasks(button.dataset.handoffVisit, (task) => task.key === button.dataset.handoffSend)));
+  document.querySelector('[data-handoff-send-all]')?.addEventListener('click', (event) => sendTasks(event.currentTarget.dataset.handoffSendAll, () => true));
+  document.querySelectorAll('[data-handoff-dismiss]').forEach((button) => button.addEventListener('click', () => {
+    keepVisitRecord(dismissSuggestion(visitRecordOf(state.activePatientId), button.dataset.handoffVisit, button.dataset.handoffDismiss));
+    render();
+    focusSuggestions();
   }));
+  for (const [attr, key] of [['data-handoff-write', 'writing']]) {
+    document.querySelector(`[${attr}]`)?.addEventListener('toggle', (event) => {
+      const encounterId = document.querySelector('[data-handoff-add]')?.dataset.handoffAdd;
+      if (encounterId) state.handoffDraft = { ...handoffDraftFor(encounterId), [key]: event.currentTarget.open };
+    });
+  }
   const handoffForm = document.querySelector('[data-handoff-add]');
   handoffForm?.addEventListener('input', () => {
     const data = new FormData(handoffForm);
@@ -2440,28 +2482,22 @@ function attachListeners() {
   });
   handoffForm?.addEventListener('submit', (event) => {
     event.preventDefault();
+    const encounterId = handoffForm.dataset.handoffAdd;
     const data = new FormData(handoffForm);
-    const draft = handoffDraftFor(handoffForm.dataset.handoffAdd);
+    const draft = handoffDraftFor(encounterId);
     const role = String(data.get('role') ?? 'MA');
     try {
       const task = handoffTask(String(data.get('task') ?? ''), role);
-      state.handoffDraft = { ...draft, added: [...draft.added, task], text: '', role, problem: '' };
+      keepVisitRecord(sendHandoff(visitRecordOf(state.activePatientId), encounterId, [task], Date.now(), noteSigner()));
+      state.handoffDraft = { ...draft, text: '', role, problem: '', writing: false };
+      render();
+      document.querySelector('.wrap-suggest .suggest-row.is-sent:last-child')?.scrollIntoView?.({ block: 'nearest' });
+      document.querySelector('[data-handoff-write] summary')?.focus?.();
     } catch (error) {
-      state.handoffDraft = { ...draft, text: String(data.get('task') ?? ''), role, problem: error.message };
+      state.handoffDraft = { ...draft, text: String(data.get('task') ?? ''), role, problem: error.message, writing: true };
+      render();
+      document.querySelector('[data-handoff-add] input')?.focus?.();
     }
-    render();
-    document.querySelector('[data-handoff-add] input')?.focus?.();
-  });
-  document.querySelector('[data-handoff-send]')?.addEventListener('click', (event) => {
-    const encounterId = event.currentTarget.dataset.handoffSend;
-    const record = visitRecordOf(state.activePatientId);
-    const encounter = record.encounters?.find((item) => item.encounter_id === encounterId);
-    if (!encounter || handoffOf(encounter)) return;
-    const suggested = handoffSuggestions(record, encounter, adaptPhysicianCase(state.activeCase)?.patient?.name ?? '');
-    keepVisitRecord(sendHandoff(record, encounterId, handoffTasks(suggested, state.handoffDraft?.encounterId === encounterId ? state.handoffDraft : null), Date.now(), noteSigner()));
-    state.handoffDraft = null;
-    render();
-    focusChecklist();
   });
   document.querySelector('[data-summary-include-all]')?.addEventListener('click', (event) => {
     const noteId = event.currentTarget.closest('[data-note-summary-of]')?.dataset.noteSummaryOf;
@@ -4676,6 +4712,7 @@ function retireKaraDock() {
   karaDock = null;
   karaDockDrawn = '';
   state.karaPlace = 'tab';
+  state.karaByTranscript = false;
   try { opened?.close(); } catch {}
 }
 
@@ -4687,6 +4724,10 @@ function onKaraDockClick(event) {
     else popOutKara();
   } else if (button.matches('[data-kara-close]')) {
     closeKara();
+  } else if (button.matches('[data-kara-collapse]')) {
+    foldKara(true);
+  } else if (button.matches('[data-kara-expand]')) {
+    foldKara(false);
   }
 }
 
@@ -4701,16 +4742,47 @@ function karaDockElement() {
   return karaDock;
 }
 
+// A line of a visit's transcript, quoted on Kara's line, with a line left under it for the
+// question. What was already on her line stays, under the quote.
+function quoteToKara(quote) {
+  if (!quote || !state.aiWorkspace) return;
+  if (!karaOut()) openKaraBeside();
+  if (state.karaCollapsed && state.karaPlace === 'beside') foldKara(false);
+  queueMicrotask(() => {
+    const prompt = karaRoot().querySelector('#ai-prompt');
+    if (!prompt || prompt.disabled) return;
+    const begun = prompt.value.trim();
+    prompt.value = `${quote}\n${begun ? `${begun}` : ''}`;
+    fitAIPrompt(prompt);
+    prompt.focus();
+    const end = prompt.value.length;
+    prompt.setSelectionRange?.(end, end);
+    prompt.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
 // Opens her beside the page that is open, on the conversation she last had with this chart,
 // with the caret on her line.
-function openKaraBeside() {
+function openKaraBeside({ focus = true } = {}) {
   if (!state.aiWorkspace) return;
   document.body.append(karaDockElement());
   state.karaPlace = 'beside';
   if (state.activeTab === 'aleron-ai') state.activeTab = chartFirstTab();
   render();
   revealAILatestTurn();
-  focusAI('#ai-prompt');
+  if (focus && !state.karaCollapsed) focusAI('#ai-prompt');
+}
+
+// Folds her panel to its strip, or opens it again with the caret on her line.
+function foldKara(collapsed) {
+  state.karaCollapsed = collapsed;
+  try { globalThis.localStorage?.setItem('aleron.physician.kara-collapsed.v1', collapsed ? '1' : '0'); } catch {}
+  render();
+  if (collapsed) karaDock?.querySelector('[data-kara-expand]')?.focus?.({ preventScroll: true });
+  else {
+    revealAILatestTurn();
+    focusAI('#ai-prompt');
+  }
 }
 
 // Lifts the panel into a window of its own. A browser that refuses the window leaves the
@@ -4775,12 +4847,15 @@ function mountKaraDock() {
   const shell = document.querySelector('.dashboard-shell');
   const shown = open && (inWindow || (Boolean(shell) && !state.patientDirectoryOpen));
   shell?.classList.toggle('has-kara', shown && !inWindow);
+  const folded = shown && !inWindow && state.karaCollapsed === true;
+  shell?.classList.toggle('kara-collapsed', folded);
+  karaDock.classList.toggle('is-collapsed', folded);
   karaDock.hidden = !shown && !inWindow;
   const patientName = state.activeCase?.patient_packet?.display_name ?? '';
   if (inWindow && karaWindow) {
     karaWindow.document.title = shown && patientName ? `Kara AI · ${patientName}` : 'Kara AI';
   }
-  const html = shown ? karaPanelView(aiWorkspaceForView(), { ownWindow: inWindow, patientName }) : '';
+  const html = shown ? karaPanelView(aiWorkspaceForView(), { ownWindow: inWindow, patientName, context: karaInView(patientName) }) : '';
   if (html === karaDockDrawn) return;
   const before = karaDock.querySelector('#ai-prompt');
   const begun = before ? {
@@ -5095,6 +5170,15 @@ function attachRailOnce() {
 // shell and outside both panels, so a redraw of either leaves it, and a drag in progress,
 // alone. It shows where one panel is beside the chart on a window wider than the split's
 // threshold; with both beside, each keeps its narrow width and there is nothing to drag.
+// What Kara has in view beside the chart, as her panel says it under its head: a visit's
+// transcript when its page is open, else the patient's chart.
+function karaInView(patientName) {
+  if (typeof document === 'undefined') return '';
+  const transcript = state.activeTab === 'encounters' ? document.querySelector('[data-visit-transcript-label]')?.dataset.visitTranscriptLabel : '';
+  if (transcript) return transcript;
+  return patientName ? `${patientName}'s chart` : '';
+}
+
 // Her split is kept as a share of the room beside the rail, one for both panels.
 let sideDivider = null;
 let sideDrag = null;
@@ -5104,7 +5188,8 @@ function besidePanel() {
   const shell = document.querySelector?.('.dashboard-shell');
   if (!shell) return null;
   const visit = shell.classList.contains('has-visit') && Boolean(visitDock) && visitDock.ownerDocument === document && !visitDock.classList?.contains?.('is-stage');
-  const kara = shell.classList.contains('has-kara') && Boolean(karaDock);
+  // Folded to its strip, Kara's panel has no split to drag.
+  const kara = shell.classList.contains('has-kara') && !shell.classList.contains('kara-collapsed') && Boolean(karaDock);
   if (visit === kara) return null;
   return visit ? visitDock : karaDock;
 }

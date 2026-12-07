@@ -5,9 +5,11 @@
 // coordinate what follows, and the RN reconciles medications when they changed. What gets
 // dropped today: details of orders not passed on, records requested without a signed release.
 //
-// So the wrap-up drafts the hand-off from what the visit left: each task says what to do and
-// for whom, and goes to one role. She unticks what is not needed, adds what the visit's orders
-// do not show, and sends them; the sent tasks are kept with the encounter, each with its role.
+// So the visit's page suggests the hand-off from what the visit left (Dec 7, second pass:
+// required first, then suggestions): each task says what to do and for whom, and goes to one
+// role. She sends each, or all at once, opts out of what is not needed, and writes one the orders
+// do not show; the sent tasks are kept with the encounter, each with its role. Nothing she has
+// acted on leaves the list: each says it was sent, and to whom and when, or that she opted out.
 // Nothing here reaches the team's own queue: in production the sent tasks are written to it.
 
 export const HANDOFF_ROLES = Object.freeze(['MA', 'RN', 'Receptionist']);
@@ -73,27 +75,40 @@ function whenWords(when) {
   return `${match[1]} ${unit}${match[1] === '1' ? '' : 's'}`;
 }
 
-// The hand-off sent for a visit, or null: { sent_at, sent_by, tasks: [{ task_id, text, role }] }.
+// What the visit has handed off: { tasks: [{ task_id, text, role, from, sent_at, sent_by }],
+// dismissed: [keys] }. Each task is sent on its own, or several at once; a suggestion she
+// dismisses is not suggested again.
 export function handoffOf(encounter) {
-  const kept = encounter?.handoff;
-  return kept?.sent_at ? { ...kept, tasks: array(kept.tasks) } : null;
+  const kept = encounter?.handoff ?? {};
+  return { tasks: array(kept.tasks), dismissed: array(kept.dismissed) };
 }
 
-// The tasks she is about to send: the suggestions she kept and the ones she added.
-export function handoffTasks(suggested, draft) {
-  const off = new Set(array(draft?.off));
-  return [...suggested, ...array(draft?.added)].filter((task) => !off.has(task.key));
+// The suggestions still open: not sent, not dismissed.
+export function openSuggestions(suggested, handoff) {
+  const gone = new Set([...array(handoff?.tasks).map((task) => task.from), ...array(handoff?.dismissed)]);
+  return suggested.filter((task) => !gone.has(task.key));
 }
 
-// How a sent hand-off reads in a line: "4 tasks sent: MA 2, RN 1, Receptionist 1".
+// Every suggestion where it stands, in the order the visit suggests them, none taken away: open,
+// sent (with the task as sent) or opted out; then the tasks she wrote herself, sent.
+export function suggestionStates(suggested, handoff) {
+  const sent = new Map(array(handoff?.tasks).filter((task) => task.from).map((task) => [task.from, task]));
+  const dismissed = new Set(array(handoff?.dismissed));
+  const keys = new Set(suggested.map((task) => task.key));
+  const rows = suggested.map((task) => (sent.has(task.key)
+    ? { ...task, state: 'sent', sent: sent.get(task.key) }
+    : dismissed.has(task.key) ? { ...task, state: 'opted-out' } : { ...task, state: 'open' }));
+  const written = array(handoff?.tasks).filter((task) => !keys.has(task.from)).map((task) => ({ key: task.from ?? task.task_id, text: task.text, role: task.role, state: 'sent', sent: task }));
+  return [...rows, ...written];
+}
+
+// How the sent tasks read in a line: "3 tasks sent to your team".
 export function handoffLine(handoff) {
-  const tasks = array(handoff?.tasks);
-  if (!tasks.length) return 'Nothing to hand off';
-  const counts = HANDOFF_ROLES.map((role) => [role, tasks.filter((task) => task.role === role).length]).filter(([, count]) => count);
-  return `${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'} sent: ${counts.map(([role, count]) => `${role} ${count}`).join(', ')}`;
+  const count = array(handoff?.tasks).length;
+  return `${count} ${count === 1 ? 'task' : 'tasks'} sent to your team`;
 }
 
-// A task she adds: what to do, in a line, and whose it is.
+// A task she writes herself: what to do, in a line, and whose it is.
 export function handoffTask(words, role, now = Date.now()) {
   const said = text(words);
   if (!said) throw new Error('Say what needs doing, in a line.');
@@ -101,17 +116,29 @@ export function handoffTask(words, role, now = Date.now()) {
   return { key: `added:${Number(now).toString(36)}`, text: said, role };
 }
 
-// She sends the hand-off: kept with the encounter, once. An empty list says nothing was needed.
-export function sendHandoff(input, encounterId, tasks, now = Date.now(), signer = null) {
+function handoffRecord(input, encounterId) {
   const record = JSON.parse(JSON.stringify(input));
   const encounter = array(record.encounters).find((item) => item.encounter_id === encounterId);
   if (!encounter) throw new Error('That visit is not on record.');
-  if (encounter.handoff?.sent_at) throw new Error('This hand-off was already sent.');
+  encounter.handoff = handoffOf(encounter);
+  return { record, encounter };
+}
+
+// She sends tasks to the team: each kept with the encounter, once.
+export function sendHandoff(input, encounterId, tasks, now = Date.now(), signer = null) {
+  const { record, encounter } = handoffRecord(input, encounterId);
+  const sent = new Set(encounter.handoff.tasks.map((task) => task.from));
   const at = new Date(now).toISOString();
-  encounter.handoff = {
-    sent_at: at,
-    sent_by: text(signer) || null,
-    tasks: array(tasks).map((task, index) => ({ task_id: `${encounterId}-task-${index + 1}`, text: text(task.text), role: task.role, from: task.key ?? null }))
-  };
+  for (const task of array(tasks)) {
+    if (task.key && sent.has(task.key)) continue;
+    encounter.handoff.tasks.push({ task_id: `${encounterId}-task-${encounter.handoff.tasks.length + 1}`, text: text(task.text), role: task.role, from: task.key ?? null, sent_at: at, sent_by: text(signer) || null });
+  }
+  return record;
+}
+
+// She opts out of a suggestion: it stays on the list, marked so, and is not offered again.
+export function dismissSuggestion(input, encounterId, key) {
+  const { record, encounter } = handoffRecord(input, encounterId);
+  if (!encounter.handoff.dismissed.includes(key)) encounter.handoff.dismissed.push(key);
   return record;
 }

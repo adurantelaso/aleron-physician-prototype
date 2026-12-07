@@ -272,8 +272,14 @@ html,body{font-size:var(--size-text);line-height:20px}
    the registry draws its checked radio. Proposed: on a box heading's band both take the compact
    32px height, as compact buttons do. Where a measure's switch slides its selection
    (metricHistory.js), the sliding field is that fill. */
-.amd-tabs{flex:0 1 auto;min-width:0;max-width:100%;overflow-x:auto}
-.amd-tabs [role="tab"]{flex:0 0 auto;white-space:nowrap}
+/* Every row of Tabs is drawn as Segmented (Dec 7, from a reference the user shared): a track
+   in a hairline, the views sharing it in equal parts (a long name keeps its width), the open one
+   raised in card white with a hairline ring. A row on a page spans it; a row in a panel's head
+   holds to its tabs. A count is an outlined pill. They stay Tabs to assistive tech. */
+.amd-tabs{display:flex;flex:0 1 auto;gap:var(--s-2xs);min-width:0;max-width:100%;padding:var(--s-2xs);border:1px solid var(--border-subtle);border-radius:var(--radius-tier2);background:var(--control-track);overflow-x:auto}
+.amd-tabs [role="tab"]{display:inline-flex;flex:1 1 0;align-items:center;justify-content:center;gap:var(--s-xs);min-width:max-content;min-height:calc(var(--control-min-h) - var(--s-xs));padding:0 var(--s-sm);border-radius:var(--radius-control);color:var(--text-secondary);font-weight:var(--w-emphasis);white-space:nowrap}
+.amd-tabs [role="tab"][aria-selected="true"]{background:var(--surface-card);color:var(--text-primary);box-shadow:0 0 0 1px var(--border-subtle)}
+.amd-tabs :is(.companion-count,.nav-count){margin:0;border:1px solid var(--border-default);background:var(--surface-card);color:var(--text-primary);font-weight:400}
 .amd-segmented{position:relative;isolation:isolate;display:inline-flex;flex:0 0 auto;margin:0}
 .amd-segmented button{position:relative;z-index:var(--layer-raised);flex:1 0 auto;min-height:calc(var(--control-min-h) - var(--s-xs));padding:0 var(--s-sm);border:0;border-radius:calc(var(--radius-control) - var(--s-2xs));background:transparent;color:var(--text-secondary);font:inherit;white-space:nowrap;cursor:pointer}
 .amd-segmented button:hover{color:var(--text-primary)}
@@ -282,7 +288,7 @@ html,body{font-size:var(--size-text);line-height:20px}
 .amd-segmented:has(>.metric-selection) button[aria-pressed="true"]{background:transparent}
 .metric-selection{position:absolute;left:0;top:0;pointer-events:none;border-radius:calc(var(--radius-control) - var(--s-2xs));background:var(--surface-card)}
 .panel-head :is(.amd-tabs,.amd-segmented){margin:0 auto 0 0}
-.panel-head .amd-tabs [role="tab"]{min-height:var(--height-control-compact);padding-block:0}
+.panel-head .amd-tabs [role="tab"]{min-height:calc(var(--height-control-compact) - var(--s-xs));padding-block:0}
 .panel-head .amd-segmented button{min-height:calc(var(--height-control-compact) - var(--s-xs))}
 /* Baseline model controls share the chart's segmented selection pattern. */
 .rs-baseline-header .rs-model-heading,.rs-baseline-header .rs-model-identity{align-items:center}
@@ -1110,7 +1116,6 @@ aleron-metric-history{display:block;min-width:0}
 .visit-part{display:flex;flex:1 1 0;flex-direction:column;min-height:0}
 .visit-part-transcript{min-height:calc(var(--s-3xl)*2)}
 .visit-tabs{flex:0 0 auto;margin:0}
-.visit-tabs .nav-count{margin-left:var(--s-xs)}
 .visit-dock:not([data-unscribed])[data-record-tab="orders"] .visit-part-transcript,.visit-dock:not([data-unscribed]):not([data-record-tab="orders"]) .visit-part-orders,.visit-dock:not([data-unscribed]) .is-tab-named{display:none}
 .visit-dock[data-unscribed] .visit-tabs,.visit-dock[data-unscribed] .visit-part-transcript{display:none}
 .visit-dock[data-test-visit] .visit-record{display:none}
@@ -1563,6 +1568,43 @@ aleron-metric-history{display:block;min-width:0}
 .kara-dock .ai-composer{position:static;width:auto;margin:0 var(--s-md) var(--s-sm)}
 .kara-window{margin:0;background:var(--surface-card)}
 .kara-window .kara-dock{position:static;width:auto;border-left:0;box-shadow:none}
+/* Kara's panel, drawn with some warmth (Dec 7): the head on card white with her portrait (the
+   rail's mark) before her name; under it, on the inset shade (a step darker than the page's
+   paper, so the panel reads as a sidebar beside it), a pill saying what she has
+   in view; her answers each beside her portrait, the physician's turns on card white, and the
+   line to write on raised in white as it was. Empty, her portrait leads the opening, and the
+   ways to start are small cards that say what each asks. */
+.kara-dock{background:var(--surface-inset)}
+.kara-dock-head{background:var(--surface-card)}
+.kara-dock-title{align-items:center}
+.kara-mark.kara-dock-mark{flex:0 0 auto;width:var(--s-lg);height:var(--s-lg);margin:0;border-color:var(--border-subtle)}
+.kara-dock-context{display:flex;flex:0 0 auto;align-items:center;align-self:flex-start;gap:var(--s-2xs);max-width:calc(100% - 2*var(--s-md));margin:var(--s-sm) var(--s-md) 0;padding:var(--s-2xs) var(--s-sm) var(--s-2xs) var(--s-xs);border:1px solid var(--border-subtle);border-radius:var(--radius-control);background:var(--surface-card);color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
+.kara-dock-context svg{flex:0 0 auto;width:var(--s-md);height:var(--s-md);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.kara-dock-context strong{min-width:0;overflow:hidden;color:var(--text-primary);font-weight:var(--w-emphasis);text-overflow:ellipsis;white-space:nowrap}
+:is(.kara-dock,.kara-window) .ai-message.assistant{grid-template-columns:var(--s-lg) minmax(0,1fr);column-gap:var(--s-sm)}
+:is(.kara-dock,.kara-window) .ai-message.assistant>*{grid-column:2}
+:is(.kara-dock,.kara-window) .ai-message.assistant::before{content:"";grid-column:1;grid-row:1 / span 6;align-self:start;box-sizing:border-box;width:var(--s-lg);height:var(--s-lg);border:1px solid var(--border-subtle);border-radius:50%;background:var(--surface-inset) url(../assets/images/kara-persona.jpg) center 32%/cover no-repeat}
+:is(.kara-dock,.kara-window) .ai-message.physician>p{border:1px solid var(--border-subtle);background:var(--surface-card)}
+.kara-mark.ai-empty-mark{width:var(--s-2xl);height:var(--s-2xl);margin:0;border:1px solid var(--border-subtle)}
+.ai-empty .ai-starter-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-xs)}
+.ai-empty .ai-starter-chips [data-ai-starter]{display:grid;align-content:start;gap:var(--s-2xs);min-width:0;padding:var(--s-sm);border:1px solid var(--border-subtle);border-radius:var(--radius-tier2);background:var(--surface-card);color:var(--text-primary);font-size:var(--size-small);line-height:18px;text-align:left;white-space:normal}
+.ai-empty .ai-starter-chips [data-ai-starter]:hover{border-color:var(--border-default);background:var(--surface-card);box-shadow:0 0 0 1px var(--border-default)}
+.ai-empty .ai-starter-chips [data-ai-starter] strong{font-size:var(--size-text);line-height:20px;font-weight:var(--w-emphasis)}
+.ai-empty .ai-starter-chips [data-ai-starter] span{color:var(--text-secondary)}
+@container kara-dock (width < 400px){.ai-empty .ai-starter-chips{grid-template-columns:minmax(0,1fr)}}
+/* Kara folded (Dec 7): her panel becomes a strip at the window's edge, its mark and name set
+   upright, the whole strip the way back; the chart takes the room it gives up. */
+:root{--kara-strip-w:var(--s-2xl)}
+.kara-strip{display:none}
+.kara-dock.is-collapsed{--kara-dock-width:var(--kara-strip-w)}
+.kara-dock.is-collapsed>:not(.kara-strip){display:none}
+.kara-dock.is-collapsed .kara-strip{display:flex;flex-direction:column;align-items:center;gap:var(--s-sm);width:100%;height:100%;margin:0;padding:var(--s-md) 0;border:0;border-radius:0;background:none;color:var(--text-secondary);font:inherit;cursor:pointer}
+.kara-strip:hover{background:var(--surface-card);color:var(--text-primary)}
+.kara-strip:focus-visible{outline:var(--line-focus) solid var(--focus-ring);outline-offset:calc(-1 * var(--line-focus))}
+.kara-strip-go{display:inline-grid;place-items:center;width:var(--s-xl);height:var(--s-xl)}
+.kara-strip-go svg{width:var(--s-md);height:var(--s-md);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.kara-strip-name{writing-mode:vertical-rl;font-size:var(--size-small);line-height:20px;font-weight:var(--w-emphasis)}
+.dashboard-shell.has-kara.kara-collapsed{padding-right:var(--kara-strip-w)}
 .kara-window .kara-dock .ai-scroll{padding:0 var(--air-group)}
 .kara-window .kara-dock .ai-message-list,.kara-window .kara-dock .ai-empty{width:min(calc(var(--s-3xl)*12),100%);margin-inline:auto}
 .kara-window .kara-dock .ai-composer{width:min(calc(var(--s-3xl)*12),calc(100% - 2*var(--air-group)));margin:0 auto var(--s-sm)}
@@ -2551,6 +2593,9 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 .enc-detail{display:grid;gap:var(--s-lg);align-content:start;min-width:0;max-width:none}
 .enc-page{container:record/inline-size;min-width:0;max-width:var(--content-max)}
 .enc-trail{max-width:var(--content-max)}
+/* Under the trail (Dec 7): the trail already sets the page off from the chart head, so the
+   record's own head does not add its page inset above the title. */
+.enc-page>.rec-page>.rec-id{padding-top:0}
 .enc-page>.rec-page,.enc-page .rec-cols>.rec-body{max-width:none}
 .enc-trail{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-xs) var(--s-md)}
 .enc-trail ol{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-xs);margin:0;padding:0;list-style:none;color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
@@ -2712,18 +2757,45 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 .companion-orders>li.is-cancelled .companion-order-name{color:var(--text-secondary);font-weight:400}
 /* The transcript's box: the row that opens it (an object's row, its arrow turned to a fold), and
    under it, open, the conversation on a divider. */
-.companion-box{border:1px solid var(--border-default);border-radius:var(--radius-tier2);background:var(--surface-card);overflow:hidden}
-.companion-toggle{border:0;border-radius:0;background:none;font:inherit;text-align:left}
-.companion-toggle:focus-visible{outline:var(--focus-ring, 2px solid currentColor);outline-offset:-2px}
-.companion-chevron{transition:transform var(--dur-fast, .15s) var(--ease, ease)}
-.companion-transcript.is-open .companion-chevron{transform:rotate(90deg)}
-.companion-transcript-body{display:grid;gap:var(--s-sm);align-content:start;padding:var(--s-sm) var(--s-md) var(--s-md);border-top:1px solid var(--border-divider)}
-.companion-transcript-body[hidden]{display:none}
-@media(prefers-reduced-motion:reduce){.companion-chevron{transition:none}}
+/* An ended visit's two views (Dec 7): Wrap-up and Transcript, as tabs under the head. The
+   transcript is a page of its own, read at the measure, so that Kara can sit beside it; while
+   Kara is open beside the chart, the column "From this visit" steps aside for her. */
+.encounter-wrap-page .visit-view-tabs{margin:0}
+/* The transcript sits close under its tab (Dec 7: the page's group air read as too much). */
+.encounter-wrap-page .visit-view-tabs+.visit-transcript{margin-top:calc(var(--s-md) - var(--air-section))}
+.visit-transcript{display:grid;gap:var(--s-md);align-content:start;min-width:0;max-width:var(--measure-prose)}
+.visit-transcript-kara{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-xs) var(--s-md);margin:0;padding:var(--s-sm) var(--s-md);border:1px solid var(--border-divider);border-radius:var(--radius-tier2);background:var(--surface-card);color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
+.visit-transcript-kara p{margin:0}
+/* The transcript's card (Dec 7): a head naming who took part, then the lines, each under its
+   speaker's face; the physician's turns on the inset tint, the patient's on the card, so the
+   conversation reads as turns. The name leads in the text's ink; the time follows it, quiet. */
+.transcript-card{display:grid;min-width:0;border:1px solid var(--border-subtle);border-radius:var(--radius-tier2);background:var(--surface-card);overflow:hidden}
+.transcript-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-sm) var(--s-md);padding:var(--s-md) var(--s-lg);border-bottom:1px solid var(--border-divider)}
+.transcript-people{display:flex;flex-wrap:wrap;gap:var(--s-sm) var(--s-lg);min-width:0}
+.transcript-person{display:flex;align-items:center;gap:var(--s-xs);min-width:0}
+.transcript-person-text{display:grid;min-width:0}
+.transcript-person-text strong{font-weight:var(--w-emphasis);line-height:20px}
+.transcript-person-text small{color:var(--text-secondary);font-size:var(--size-small);line-height:18px}
+.transcript-length{display:inline-flex;align-items:center;min-height:var(--s-lg);padding:0 var(--s-xs);border:1px solid var(--border-default);border-radius:var(--radius-control);color:var(--text-secondary);font-size:var(--size-small);font-variant-numeric:tabular-nums}
+.visit-face{display:inline-grid;flex:0 0 auto;place-items:center;width:var(--s-xl);height:var(--s-xl);border-radius:50%;overflow:hidden;background:var(--surface-inset);color:var(--text-primary);font-size:var(--size-small);line-height:1;font-weight:var(--w-emphasis)}
+.visit-face img{width:100%;height:100%;object-fit:cover}
+.is-clinician>.visit-face{background:var(--button-primary);color:var(--button-primary-text)}
+.visit-transcript .visit-lines{gap:var(--s-2xs);padding:var(--s-xs)}
+.visit-transcript .visit-line.has-face{display:grid;grid-template-columns:var(--s-xl) minmax(0,1fr);gap:var(--s-sm);padding:var(--s-sm) var(--s-md);border-radius:var(--radius-control)}
+.visit-transcript .visit-line.is-clinician{background:var(--surface-inset)}
+.visit-transcript .visit-line-body{min-width:0}
+.visit-transcript .visit-who{display:flex;align-items:center;gap:var(--s-xs);min-height:var(--s-xl);color:var(--text-primary);font-weight:var(--w-emphasis)}
+.visit-transcript .visit-who time{margin-left:0;color:var(--text-secondary);font-weight:400}
+.visit-transcript .visit-line p{margin:0;color:var(--text-primary)}
+.visit-line-ask{margin-left:auto;opacity:0}
+.visit-line:hover .visit-line-ask,.visit-line:focus-within .visit-line-ask{opacity:1}
+@media(hover:none){.visit-line-ask{opacity:1}}
+.dashboard-shell.has-kara .visit-companion{display:none}
 @media (min-width:1100px){
   .dashboard-shell{--companion-w:min(calc(var(--s-3xl) * 7),30vw)}
   .visit-companion{position:fixed;top:calc(var(--alert-top) + var(--chart-head-h));right:0;bottom:0;z-index:calc(var(--z-overlay) - 1);width:var(--companion-w);margin:0;border:0;border-left:1px solid var(--border-divider);border-radius:0;overflow-y:auto;overscroll-behavior:contain}
   .enc-detail:has(.visit-companion){padding-right:var(--companion-w)}
+  .dashboard-shell.has-kara .enc-detail:has(.visit-companion){padding-right:0}
   /* A drawer comes out from the window's right edge, over the column, which stays where it is. */
 }
 
@@ -2777,13 +2849,13 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 /* The panel at the right: folded to its tabs, a narrow strip; open, the chosen part beside them. */
 .visit-dock.is-stage .visit-record{grid-area:record;display:grid;grid-template-columns:var(--visit-tabs-w) 0;grid-template-rows:minmax(0,1fr);width:auto;min-height:0;border-top:0;border-left:1px solid var(--border-divider);background:var(--surface-card)}
 .visit-dock.is-stage[data-panel-open] .visit-record{grid-template-columns:var(--visit-tabs-w) var(--visit-panel-w)}
-.visit-dock.is-stage .visit-tabs{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:stretch;gap:var(--s-2xs);margin:0;padding:var(--s-sm) var(--s-2xs);border:0;border-right:1px solid var(--border-divider);background:var(--surface-card);overflow-y:auto}
-.visit-dock.is-stage .visit-tabs>button{display:grid;justify-items:center;gap:2px;width:100%;min-height:0;padding:var(--s-xs) 0;border:0;border-radius:var(--radius-control);background:none;color:var(--text-secondary);font:inherit;font-size:var(--size-caption);line-height:14px;font-weight:var(--w-emphasis);cursor:pointer}
+.visit-dock.is-stage .visit-tabs{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:stretch;gap:var(--s-2xs);margin:0;padding:var(--s-sm) var(--s-2xs);border:0;border-right:1px solid var(--border-divider);border-radius:0;background:var(--surface-card);overflow-y:auto}
+.visit-dock.is-stage .visit-tabs>button{display:grid;flex:0 0 auto;justify-items:center;gap:2px;width:100%;min-width:0;min-height:0;box-shadow:none;padding:var(--s-xs) 0;border:0;border-radius:var(--radius-control);background:none;color:var(--text-secondary);font:inherit;font-size:var(--size-caption);line-height:14px;font-weight:var(--w-emphasis);cursor:pointer}
 .visit-dock.is-stage .visit-tabs>button:hover{background:var(--surface-inset);color:var(--text-primary)}
 .visit-dock.is-stage .visit-tabs>button.on{background:var(--surface-selected);color:var(--text-primary)}
 .visit-dock.is-stage .visit-tabs>button:focus-visible{outline:var(--line-focus) solid var(--focus-ring);outline-offset:calc(-1 * var(--line-focus))}
 .visit-tab-mark{width:var(--icon-size);height:var(--icon-size);fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.visit-dock.is-stage .visit-tabs .nav-count{position:absolute;margin:0;transform:translate(10px,-6px)}
+.visit-dock.is-stage .visit-tabs .nav-count{position:absolute;margin:0;background:none;color:var(--text-advisory);font-weight:var(--w-emphasis);transform:translate(10px,-6px)}
 .visit-dock.is-stage .visit-tabs>button{position:relative}
 .visit-dock.is-stage .visit-chart-tab{margin-top:var(--s-xs);border-top:1px solid var(--border-divider)!important;border-radius:0 0 var(--radius-control) var(--radius-control)!important;padding-top:var(--s-sm)!important}
 .visit-dock.is-stage .visit-panel-fold{margin-top:auto}
@@ -2924,13 +2996,59 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 .visit-orders>.new-order-select{justify-self:start}
 .record-actions>.new-order-select,.rec-id-actions>.order-change-select{flex:0 0 auto;margin-block:0}
 
-/* Hand off to your team (Dec 7; handoff.js): each task drafted from the visit ticked to go, its
-   words beside its box and the role it goes to at the end of its line; under them, a task she
-   adds and whose it is. Sent, the list stays as words and roles, without boxes. */
-.handoff-list>li{align-items:flex-start}
-.handoff-task{display:flex;align-items:flex-start;gap:var(--s-xs);min-width:0;cursor:pointer}
-.handoff-task>input{margin-top:2px}
-.handoff-role{flex:0 0 auto;color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
-.handoff-add{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-xs);padding-top:var(--s-xs)}
+/* After a visit (Dec 7, reworked as tiles): what must be done before the next patient, side by
+   side, then suggestions, every one shown and kept once acted on. A tile to do stands on the card with its action at its foot; a tile
+   done is flat, its name ticked. Two across in a narrow record, four from 640px. What a tile
+   opens (the orders planned, the follow-up's reason) runs full width under the tiles. A
+   suggestion is a line: what, then Send to whom and a quiet opt-out, or, once she has acted, its
+   status: sent (ticked, to whom and when) or opted out (its words set back). A task she writes
+   folds away under its summary until she opens it. */
+.visit-wrap{gap:var(--air-group)}
+.wrap-group{display:grid;gap:var(--s-xs)}
+.wrap-group-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s-2xs) var(--s-md)}
+.wrap-group-head h3{display:flex;align-items:center;gap:var(--s-xs);margin:0;color:var(--text-primary);font-size:var(--size-h3);line-height:24px;font-weight:var(--w-emphasis)}
+.wrap-group-head p{margin:0;color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
+.wrap-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-xs);margin:0;padding:0;list-style:none}
+.wrap-tile{display:flex;flex-direction:column;gap:var(--s-2xs);min-width:0;min-height:120px;padding:var(--s-sm);border:1px solid var(--border-default);border-radius:var(--radius-tier2);background:var(--surface-card)}
+.wrap-tile-name{display:flex;align-items:center;gap:var(--s-2xs);color:var(--text-primary);font-size:var(--size-text);line-height:20px;font-weight:var(--w-emphasis)}
+.wrap-tile-name svg{flex:0 0 auto;width:18px;height:18px;padding:2px;border-radius:50%;background:var(--button-primary);fill:none;stroke:var(--button-primary-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap-tile .wrap-fact{flex:1 1 auto}
+.wrap-tile .wrap-actions{flex-wrap:wrap;justify-content:flex-start;gap:var(--s-2xs)}
+.wrap-tile .wrap-actions>.rec-head-control{margin:0}
+.wrap-extras{display:grid;gap:var(--s-xs)}
+.wrap-extras>.wrap-sub{padding-top:var(--s-xs)}
+@container record (width >= 640px){
+  .wrap-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.suggest-list{display:grid;margin:0;padding:0;list-style:none}
+.suggest-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s-2xs) var(--s-sm);padding:var(--s-xs) 0;border-top:1px solid var(--border-divider)}
+.suggest-row:last-child{border-bottom:1px solid var(--border-divider)}
+.suggest-row.is-opted-out .suggest-text{color:var(--text-secondary)}
+.suggest-status{grid-column:1 / -1;display:inline-flex;align-items:center;gap:var(--s-2xs);min-height:32px;font-size:var(--size-small);line-height:20px;white-space:nowrap}
+.suggest-status svg{flex:0 0 auto;width:16px;height:16px;padding:2px;border-radius:50%;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.suggest-status.is-sent{color:var(--text-primary);font-weight:var(--w-emphasis)}
+.suggest-status.is-sent svg{background:var(--button-primary);stroke:var(--button-primary-text)}
+.suggest-status.is-opted-out{color:var(--text-secondary)}
+.suggest-status.is-opted-out svg{border:1px solid var(--border-strong);stroke:var(--text-secondary)}
+.suggest-text{min-width:0;color:var(--text-primary);font-size:var(--size-text);line-height:20px;text-wrap:pretty}
+.suggest-who{color:var(--text-secondary);font-size:var(--size-small);line-height:20px;white-space:nowrap}
+.suggest-who:empty{display:none}
+.suggest-actions{grid-column:1 / -1;display:flex;align-items:center;gap:var(--s-2xs)}
+.suggest-actions>.rec-head-control{margin:0}
+.suggest-dismiss{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--radius-full);background:transparent;color:var(--text-secondary);cursor:pointer}
+.suggest-dismiss:hover{background:var(--button-tertiary-hover);color:var(--button-tertiary-text-hover)}
+.suggest-dismiss:focus-visible{outline:var(--line-focus) solid var(--focus-ring);outline-offset:2px}
+.suggest-dismiss svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}
+.suggest-all{display:flex;justify-content:flex-end}
+.suggest-all>.rec-head-control{margin:0}
+.suggest-none{margin:0;color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
+.suggest-fold>summary{width:fit-content;color:var(--text-secondary);font-size:var(--size-small);line-height:20px;font-weight:var(--w-emphasis);cursor:pointer}
+.suggest-fold>summary:hover{color:var(--text-primary)}
+.suggest-fold[open]>summary{margin-bottom:var(--s-xs)}
+.handoff-add{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-xs)}
 .handoff-add>.amd-input{flex:1 1 240px}
 .handoff-add>.error-line{flex-basis:100%;margin:0}
+@container record (width >= 560px){
+  .suggest-row{grid-template-columns:minmax(0,1fr) auto}
+  .suggest-actions,.suggest-status{grid-column:auto}
+}

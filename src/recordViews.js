@@ -24,7 +24,7 @@ import { clockTime, longDay, shortDay as shortDayOf, toDate } from './dates.js?v
 import { resultText, unitText } from './clinicalValueFormat.js?v=physician-ai-care-plan-v1';
 import { SCRIBE_DRAFT_LABEL, newOrderControl, transcriptLinesHTML } from './visitView.js?v=amd-1';
 import { sectionIcon } from './sectionIcons.js?v=icons-1';
-import { HANDOFF_ROLES, handoffLine } from './handoff.js?v=handoff-1';
+import { HANDOFF_ROLES } from './handoff.js?v=handoff-1';
 import { emptyPageHTML, factsHTML, identityHTML, labelledFieldHTML, objectsHTML, recordPageHTML, statusHTML, sectionHTML, textHTML } from './recordPage.js?v=page-7';
 import { railGroupHTML, railHeadHTML, railLayoutHTML, railListHTML, railNewHTML, railRowHTML, railSelectHTML } from './sideRail.js?v=amd-1';
 
@@ -236,169 +236,177 @@ function encounterSummaryHTML(note, orders, logs, patientName, esc, encounter = 
     ${summaryLogsHTML(logs, esc)}${orderList}<div class="note-addendum-actions"><button type="button" class="amd-button" data-variant="primary" data-summary-release${words.trim() ? '' : ' disabled'}>${esc(`Send to ${first}`)}</button></div></section>`;
 }
 
-// ---- What the chart leaves to finish a visit (stage K1) ----
+// ---- What a visit leaves to finish (stage K1; reworked Dec 7) ----
 //
-// The wrap-up of the newest visit held here names what is left to finish it and nothing else
-// (Jason, Nov 23: "Does each line really need to exist, or is it space filler?"). A row is what
-// it is, where it stands in plain words, and the one thing to do about it:
-//   Assessment & Plan  only while a problem is proposed or the Plan is pending; opens the page
-//                      at that section. Reviewed, the row goes. Signing the note confirms nothing.
-//   Orders             only the steps planned at this visit that have no order yet, each with
-//                      the button that opens its form. Advice carries no order and never counts.
-//   Follow-up          none booked: Book follow-up opens its form, or Not needed with her
-//                      reason. Decided, the row keeps what she decided.
-//   Visit note, After-visit summary   the visit's two documents, always: each says once where
-//                      it stands and who drafted it, and its button says what is left. The
-//                      words stay short enough to hold one line beside the buttons.
-// `loop` is { encounterId, followUp, plan: { bands, steps } or null before any result, form }
-// (dashboardApp.js builds it from the record and the Assessment & Plan).
+// After a visit, what must be done comes first, and the rest is offered (Dec 7, from a
+// physician of the practice's answers on what must be done before the next patient, and what they hand off; laid
+// out as tiles, the user's choice of three looks). Two parts, in plain words:
+//   Required before seeing your next patient: a tile for each thing that applies, side by side, done in any
+//                      order: Orders (the steps planned at this visit with no order yet, listed
+//                      under the tiles, each with the button that opens its form; signing an
+//                      order asks for its diagnosis), Follow-up (booked, or not needed with her
+//                      reason), After-visit summary (sent), Visit note (signed). A tile says what
+//                      it is, where it stands and its one action; the first still to do with a
+//                      button carries the primary one. The head stays the same once all is done.
+//   Suggested          one line each, from the visit: the Assessment & Plan drafted from it to
+//                      review, and the tasks for the team (handoff.js), each sent on its own or
+//                      all at once, or dismissed. She can write a task the orders do not show.
+// `loop` is { encounterId, followUp, plan: { bands, steps } or null before any result, form,
+// handoff } (dashboardApp.js builds it from the record and the Assessment & Plan).
 const loopFor = (loop, encounter) => (loop && encounter && loop.encounterId === encounter.encounter_id ? loop : null);
 const followUpOpen = (loop) => Boolean(loop?.followUp && !loop.followUp.booked && !loop.followUp.notNeeded);
 
-// How many of these a visit's wrap-up holds pending.
+// How many of the things before the next patient a visit holds pending, beyond its documents.
 export function loopPending(loop, encounter) {
   const own = loopFor(loop, encounter);
   if (!own) return 0;
-  return Number(Boolean(own.plan?.bands.length)) + Number(followUpOpen(own)) + Number(Boolean(own.plan?.steps.length)) + Number(Boolean(own.handoff && !own.handoff.sent));
+  return Number(followUpOpen(own)) + Number(Boolean(own.plan?.steps.length));
 }
 
-// The wrap-up is a checklist, worked in order (Nov 25): approve the Assessment & Plan, settle the
-// follow-up, sign the visit note, send the after-visit summary. One step is open at a time, with
-// its one action; a step done says what was done and can be looked at again; a step after the
-// open one waits for it, and says what it waits on. A visit with no plan to confirm or no
-// follow-up to book (one not held here, or before any result) starts at the note.
-// Each step is { key, title, fact, done, action, more, unlock } and `unlock` is what finishing it
-// means, for the steps after it ("Once the note is signed").
-function wrapStepsOf(encounter, note, patientName, esc, own) {
+// What finishing the visit asks, as rows: { key, group ('now' or 'later'), title, fact, done,
+// action, more }. `orders` are the visit's orders, for the count the Orders row gives.
+function wrapStepsOf(encounter, note, patientName, esc, own, orders = []) {
   const steps = [];
   const { summaryPending } = encounterWrapUp(encounter, note);
-  if (own?.plan) {
-    const bands = own.plan.bands ?? [];
-    const done = !bands.length;
-    const planned = own.plan.steps ?? [];
-    // The Plan's steps marked Now with no order yet: placed from here, never in the way.
+  if (own) {
+    const planned = own.plan?.steps ?? [];
+    const placed = orders.filter((order) => !order.cancelled).length;
     const more = planned.length
       ? `<div class="wrap-sub"><p class="wrap-sub-head">Planned at this visit, not yet ordered</p><ul class="wrap-step-list">${planned.map((step) => `<li><span class="wrap-step">${esc(step.text)}</span>${headButton(step.verb, `data-wrap-step="${esc(step.key)}" data-wrap-visit="${esc(own.encounterId)}" aria-label="${esc(`${step.verb}: ${step.text}`)}"`, esc)}</li>`).join('')}</ul></div>`
       : '';
     steps.push({
-      key: 'plan', title: 'Review and approve the Assessment & Plan', unlock: 'the Assessment & Plan is approved', done, more,
-      fact: done ? 'Approved' : bands.includes('assessment') ? 'Not yet reviewed' : 'Plan not yet confirmed',
-      hint: 'Check the problems and the plan drafted from the visit, then approve them.',
-      action: done ? headButton('View', 'data-wrap-band="assessment"', esc) : headButton('Review', `data-wrap-band="${esc(bands[0])}"`, esc, true)
+      key: 'orders', title: 'Orders', done: !planned.length, more,
+      fact: planned.length ? `${planned.length} planned, not yet ordered` : placed ? `${placed} placed` : 'Nothing left to order',
+      action: ''
     });
   }
   const follow = own?.followUp;
   if (follow) {
-    const step = { key: 'follow-up', title: 'Book the follow-up', unlock: 'the follow-up is booked', hint: 'Book the next visit, or say why none is needed.' };
+    const step = { key: 'follow-up', title: 'Follow-up' };
     if (follow.booked) {
       const due = orderDue(follow.order);
-      Object.assign(step, { done: true, fact: [orderFulfilment(follow.order).label, due ? due.replace(/^Due/, 'due') : ''].filter(Boolean).join(', '), action: headButton('View order', `data-wrap-order="${esc(follow.order.order_id)}"`, esc) });
+      Object.assign(step, { done: true, fact: [orderFulfilment(follow.order).label, due ? due.replace(/^Due/, 'due') : ''].filter(Boolean).join(', '), action: headButton('View', `data-wrap-order="${esc(follow.order.order_id)}"`, esc) });
     } else if (follow.notNeeded) {
       Object.assign(step, { done: true, fact: `Not needed: ${follow.notNeeded.reason}`, action: '' });
     } else if (own.form?.kind === 'follow-up') {
       const problem = own.form.problem ? `<p class="error-line" role="alert">${esc(own.form.problem)}</p>` : '';
       Object.assign(step, { done: false, fact: 'None booked', action: '', more: `<form class="rx-form history-form wrap-form" data-follow-up-form="${esc(own.encounterId)}"><label class="rx-field"><span>Why it is not needed</span><input class="amd-input" name="reason" type="text" maxlength="160" autocomplete="off" value="${esc(own.form.reason ?? '')}"></label>${problem}<div class="rx-actions"><button type="button" class="amd-button" data-variant="tertiary" data-follow-up-cancel>Cancel</button><button type="submit" class="amd-button" data-variant="primary">Save</button></div></form>` });
     } else {
-      // Booking is the step's action; Not needed is the quiet way out, with her reason.
-      Object.assign(step, { done: false, fact: 'None booked', action: `<button type="button" class="rec-head-control amd-button" data-variant="tertiary" data-size="compact" data-wrap-not-needed="${esc(own.encounterId)}">Not needed</button>${headButton('Book follow-up', `data-wrap-follow-up="${esc(own.encounterId)}"`, esc, true)}` });
+      Object.assign(step, { done: false, fact: 'None booked', action: `${headButton('Book', `data-wrap-follow-up="${esc(own.encounterId)}"`, esc)}<button type="button" class="rec-head-control amd-button" data-variant="tertiary" data-size="compact" data-wrap-not-needed="${esc(own.encounterId)}">Not needed</button>` });
     }
     steps.push(step);
   }
-  if (own?.handoff) steps.push(handoffStep(own, patientName, esc));
-  // What the scribe drafted says so in words until she signs or sends it (Jason, Nov 21).
-  const signed = Boolean(note) && note.status !== 'draft';
-  const fromVisit = scribeDraft(note);
-  steps.push({
-    key: 'note', title: 'Sign the visit note', unlock: 'the note is signed', done: signed,
-    fact: !note ? 'Not drafted' : signed ? 'Signed' : fromVisit ? SCRIBE_DRAFT_LABEL : 'Draft',
-    hint: fromVisit ? 'Read the note drafted from the visit, change what needs it, and sign.' : 'Write the note for this visit and sign it.',
-    action: !note ? headButton('Draft note', `data-note-write="${esc(encounter.encounter_id)}"`, esc, true)
-      : headButton(signed ? 'View note' : fromVisit ? 'Review and sign' : 'Continue note', `data-wrap-note="${esc(note.note_id)}"`, esc, !signed)
-  });
   const sent = Boolean(note?.summary?.released_at);
   const hasWords = Boolean(note?.summary?.text?.trim());
   if (sent || hasWords || summaryPending) {
     steps.push({
-      key: 'summary', title: 'Send the after-visit summary', unlock: 'the summary is sent', done: sent,
+      key: 'summary', title: 'After-visit summary', done: sent,
       fact: sent ? `Sent to ${firstNameOf(patientName)}` : scribeSummary(note, encounter) ? SCRIBE_DRAFT_LABEL : hasWords ? 'Draft' : 'Not written',
-      hint: `Check what ${firstNameOf(patientName)} will read, then send it.`,
-      action: headButton(sent ? 'View summary' : hasWords ? 'Review and send' : 'Write summary',
-        `data-wrap-summary="${esc(encounter.encounter_id)}"${note ? '' : ` data-start-summary="${esc(encounter.encounter_id)}"`}`, esc, !sent)
+      action: headButton(sent ? 'View' : hasWords ? 'Review and send' : 'Write', `data-wrap-summary="${esc(encounter.encounter_id)}"${note ? '' : ` data-start-summary="${esc(encounter.encounter_id)}"`}`, esc)
     });
   }
+  // What the scribe drafted says so in words until she signs or sends it (Jason, Nov 21).
+  const signed = Boolean(note) && note.status !== 'draft';
+  const fromVisit = scribeDraft(note);
+  steps.push({
+    key: 'note', title: 'Visit note', done: signed,
+    // The scribe writes it from the transcript into the SOAP parts as the visit goes (visitCall.js);
+    // the tile says so, so she knows what she is signing came from what was said.
+    fact: !note ? 'Not drafted' : signed ? 'Signed' : fromVisit ? 'SOAP drafted from the transcript' : 'Draft',
+    action: !note ? headButton('Draft note', `data-note-write="${esc(encounter.encounter_id)}"`, esc)
+      : headButton(signed ? 'View' : fromVisit ? 'Review and sign' : 'Continue', `data-wrap-note="${esc(note.note_id)}"`, esc)
+  });
   return steps;
 }
 
-// Hand off to the team (Dec 7, from a physician's answers; handoff.js): the tasks drafted from
-// the visit's orders, each with the role it goes to, ticked to go; she unticks what is not
-// needed, adds what the orders do not show, and sends them at once. Sent, the step keeps the list.
-function handoffStep(own, patientName, esc) {
-  const { sent, suggested, draft, tasks } = own.handoff;
-  const step = { key: 'handoff', title: 'Hand off to your team', unlock: 'the hand-off is sent' };
-  const role = (task) => `<span class="handoff-role">${esc(task.role)}</span>`;
-  if (sent) {
-    const list = sent.tasks.length ? `<div class="wrap-sub"><ul class="wrap-step-list handoff-list">${sent.tasks.map((task) => `<li><span class="wrap-step">${esc(task.text)}</span>${role(task)}</li>`).join('')}</ul></div>` : '';
-    return { ...step, done: true, fact: handoffLine(sent), action: '', more: list };
-  }
-  const off = new Set(draft?.off ?? []);
-  const rows = [...suggested, ...(draft?.added ?? [])].map((task) => `<li><label class="handoff-task"><input type="checkbox" class="amd-checkbox" data-handoff-toggle="${esc(task.key)}"${off.has(task.key) ? '' : ' checked'}><span class="wrap-step">${esc(task.text)}</span></label>${role(task)}</li>`).join('');
-  const problem = draft?.problem ? `<p class="error-line" role="alert">${esc(draft.problem)}</p>` : '';
-  const roles = HANDOFF_ROLES.map((name) => `<option value="${esc(name)}"${(draft?.role ?? 'MA') === name ? ' selected' : ''}>${esc(name)}</option>`).join('');
-  const add = `<form class="handoff-add" data-handoff-add="${esc(own.encounterId)}">${problem}<input class="amd-input" name="task" aria-label="Another task" placeholder="Another task, such as collect records from the last cardiologist" value="${esc(draft?.text ?? '')}"><span class="amd-select-wrap"><select class="amd-select is-natural" name="role" aria-label="Who does it">${roles}</select></span><button type="submit" class="amd-button" data-variant="secondary" data-size="compact">Add</button></form>`;
-  const head = rows ? `<p class="wrap-sub-head">Drafted from the visit</p><ul class="wrap-step-list handoff-list">${rows}</ul>` : `<p class="wrap-sub-head">Nothing in the visit's orders needs the team</p>`;
-  const count = tasks.length;
-  return {
-    ...step, done: false,
-    fact: count ? `${count} ${count === 1 ? 'task' : 'tasks'} to send` : 'No tasks',
-    hint: `Check what your team picks up for ${firstNameOf(patientName)}, then send it.`,
-    action: count ? headButton(`Send ${count} ${count === 1 ? 'task' : 'tasks'}`, `data-handoff-send="${esc(own.encounterId)}"`, esc, true)
-      : headButton('Nothing to hand off', `data-handoff-send="${esc(own.encounterId)}"`, esc),
-    more: `<div class="wrap-sub handoff">${head}${add}</div>`
-  };
+// Where the visit stands, in a line, for its page's head and its row in Encounters.
+function wrapStanding(steps) {
+  const left = steps.filter((step) => !step.done);
+  return { left, done: steps.length - left.length, ready: !left.length };
 }
 
 const CHECK_MARK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+const DISMISS_MARK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>';
 
-function wrapUpHTML(encounter, note, patientName, esc, loop) {
-  const steps = wrapStepsOf(encounter, note, patientName, esc, loopFor(loop, encounter));
-  const open = steps.findIndex((step) => !step.done);
-  const doneCount = steps.filter((step) => step.done).length;
-  const items = steps.map((step, index) => {
-    const state = step.done ? 'done' : index === open ? 'current' : 'locked';
-    // A step waiting says what it waits on: the nearest step before it not yet done.
-    const fact = state === 'locked' ? `Once ${steps.slice(0, index).findLast((before) => !before.done).unlock}` : step.fact;
-    const mark = state === 'done' ? CHECK_MARK : String(index + 1);
-    const words = state === 'done' ? 'Done' : state === 'current' ? 'To do now' : 'Waiting';
-    return `<li class="wrap-item is-${state}" data-checklist-step="${esc(step.key)}" data-state="${state}"${state === 'current' ? ' aria-current="step"' : ''}>
-      <span class="wrap-mark">${mark}<span class="pw-visually-hidden">${esc(`${words}:`)}</span></span>
-      <div class="wrap-item-text"><strong>${esc(step.title)}</strong><span class="wrap-fact">${esc(fact)}</span>${state === 'current' && step.hint ? `<p class="wrap-hint">${esc(step.hint)}</p>` : ''}</div>
-      ${state === 'locked' || !step.action ? '' : `<span class="wrap-actions">${step.action}</span>`}
-      ${state !== 'locked' && step.more ? step.more : ''}
+// A tile: its name (with a tick once done), where it stands, and its action at the foot. The
+// first tile still to do with a button carries the primary one, so one thing always leads.
+function wrapTileHTML(step, esc, lead = false) {
+  const state = step.done ? 'done' : 'open';
+  const action = lead ? step.action.replace('data-variant="secondary"', 'data-variant="primary"') : step.action;
+  return `<li class="wrap-tile is-${state}" data-checklist-step="${esc(step.key)}" data-state="${state}">
+      <strong class="wrap-tile-name">${step.done ? CHECK_MARK : ''}<span class="pw-visually-hidden">${esc(step.done ? 'Done:' : 'To do:')}</span>${esc(step.title)}</strong>
+      <span class="wrap-fact">${esc(step.fact)}</span>
+      ${action ? `<span class="wrap-actions">${action}</span>` : ''}
     </li>`;
-  }).join('');
-  const complete = open < 0;
-  const count = `${doneCount} of ${steps.length} done`;
-  const bar = steps.map((step, index) => `<span class="${step.done ? 'is-done' : index === open ? 'is-current' : ''}"></span>`).join('');
-  return `<section class="rec-sec visit-wrap wrap-checklist${complete ? ' is-complete' : ''}" aria-label="Finish the visit">
-    <div class="wrap-progress"><h3>${complete ? 'Visit complete' : 'Finish the visit'}</h3><p class="wrap-progress-count" role="status">${esc(count)}</p><div class="wrap-progress-bar" aria-hidden="true">${bar}</div></div>
-    <ol class="wrap-items">${items}</ol></section>`;
+}
+
+// The suggestions, all of them, each a line that keeps its place once she acts on it: the
+// Assessment & Plan drafted from the visit (Review, then Approved), then the team's tasks. A task
+// still open has its Send ("Send to MA" says whom it is for) and a quiet opt-out; a task sent says
+// so, to whom and when; one she opted out of says that, its words set back. Send all takes the
+// tasks still open. Under them, a task she writes, which joins the list as sent.
+const OPTED_OUT_MARK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 8h7"/></svg>';
+function suggestionStatusHTML(item, esc) {
+  if (item.state === 'sent') {
+    const when = item.sent?.sent_at ? `, ${clockTime(item.sent.sent_at)}` : '';
+    return `<span class="suggest-status is-sent">${CHECK_MARK}${esc(`Sent to ${item.role}${when}`)}</span>`;
+  }
+  if (item.state === 'approved') return `<span class="suggest-status is-sent">${CHECK_MARK}${esc('Approved')}</span>`;
+  return `<span class="suggest-status is-opted-out">${OPTED_OUT_MARK}${esc('Opted out')}</span>`;
+}
+function suggestionRowHTML(item, actions, esc) {
+  const tail = item.state === 'open' ? `<span class="suggest-actions">${actions}</span>` : suggestionStatusHTML(item, esc);
+  return `<li class="suggest-row is-${esc(item.state)}" data-suggestion="${esc(item.key)}" data-suggestion-state="${esc(item.state)}"><span class="suggest-text">${esc(item.text)}</span>${tail}</li>`;
+}
+function suggestionsHTML(own, esc) {
+  if (!own) return '';
+  const rows = [];
+  // The Assessment & Plan: to review while Kara's draft stands, approved once she has; not
+  // listed before there is a plan to review.
+  if (own.plan) {
+    const pending = own.plan.bands.length > 0;
+    const item = { key: 'assessment-plan', text: 'Review the Assessment & Plan drafted from the visit', state: pending ? 'open' : 'approved' };
+    rows.push(suggestionRowHTML(item, pending ? headButton('Review', `data-wrap-band="${esc(own.plan.bands[0])}"`, esc) : '', esc));
+  }
+  const handoff = own.handoff ?? { items: [], suggested: [], sent: [], draft: null };
+  for (const item of handoff.items ?? []) {
+    rows.push(suggestionRowHTML(item, `${headButton(`Send to ${item.role}`, `data-handoff-send="${esc(item.key)}" data-handoff-visit="${esc(own.encounterId)}"`, esc)}<button type="button" class="suggest-dismiss" data-handoff-dismiss="${esc(item.key)}" data-handoff-visit="${esc(own.encounterId)}" aria-label="${esc(`Opt out: ${item.text}`)}" title="Opt out">${DISMISS_MARK}</button>`, esc));
+  }
+  const all = handoff.suggested.length > 1
+    ? `<div class="suggest-all">${headButton(`Send all ${handoff.suggested.length} to your team`, `data-handoff-send-all="${esc(own.encounterId)}"`, esc)}</div>` : '';
+  const draft = handoff.draft;
+  const roles = HANDOFF_ROLES.map((name) => `<option value="${esc(name)}"${(draft?.role ?? 'MA') === name ? ' selected' : ''}>${esc(name)}</option>`).join('');
+  const problem = draft?.problem ? `<p class="error-line" role="alert">${esc(draft.problem)}</p>` : '';
+  const write = `<details class="suggest-fold" data-handoff-write${draft?.writing ? ' open' : ''}><summary>Write a task for your team</summary><form class="handoff-add" data-handoff-add="${esc(own.encounterId)}">${problem}<input class="amd-input" name="task" aria-label="Task" placeholder="Collect records from the last cardiologist" value="${esc(draft?.text ?? '')}" autocomplete="off"><span class="amd-select-wrap"><select class="amd-select is-natural" name="role" aria-label="Who does it">${roles}</select></span><button type="submit" class="amd-button" data-variant="secondary" data-size="compact">Send</button></form></details>`;
+  const list = rows.length ? `<ul class="suggest-list">${rows.join('')}</ul>${all}` : '<p class="suggest-none">Nothing more to suggest from this visit.</p>';
+  return `<section class="wrap-group wrap-suggest" aria-labelledby="wrap-suggest-title"><div class="wrap-group-head"><h3 id="wrap-suggest-title">Suggested</h3><p>From this visit. Send each, or opt out.</p></div>${list}${write}</section>`;
+}
+
+function wrapUpHTML(encounter, note, patientName, esc, loop, orders = []) {
+  const own = loopFor(loop, encounter);
+  const steps = wrapStepsOf(encounter, note, patientName, esc, own, orders);
+  const { left, done, ready } = wrapStanding(steps);
+  const lead = steps.find((step) => !step.done && step.action);
+  // The head never changes once all is done (Dec 7): the tiles show each is finished.
+  const head = `<div class="wrap-group-head"><h3>Required before seeing your next patient</h3><p role="status">${esc(`${done} of ${steps.length} done`)}</p></div>`;
+  const extras = steps.map((step) => step.more ?? '').join('');
+  return `<section class="rec-sec visit-wrap wrap-checklist${ready ? ' is-complete' : ''}" aria-label="Finish the visit">
+    <section class="wrap-group">${head}<ul class="wrap-tiles">${steps.map((step) => wrapTileHTML(step, esc, step === lead)).join('')}</ul>${extras ? `<div class="wrap-extras">${extras}</div>` : ''}</section>
+    ${suggestionsHTML(own, esc)}</section>`;
 }
 
 // Beside an ended visit, always (Nov 25; laid out Nov 30): a column named for what it holds, under
-// a head with a divider (the design system's PanelHeader), then the visit's orders, the results
-// it read, and its transcript, each under a heading of the same kind. An order says what it is,
-// where it went and when it is due, and where it stands, and opens over the visit in the drawer;
-// a cancelled one is set back. The transcript is a box like a result's: its line says how much
-// was said, and opening it shows the whole conversation in the box. It stays as she left it.
-// The same arrow as a result's row, pointing right; it turns down as the transcript opens.
-const CHEVRON = '<svg class="rec-obj-go companion-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>';
-const TRANSCRIPT_ICON = '<svg class="rec-obj-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14a2 2 0 0 1 2 2v6.2a2 2 0 0 1-2 2H10.5L6 20v-3.3H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2Z"/><path d="M7.5 10.2h9M7.5 13.2h6.2"/></svg>';
+// a head with a divider (the design system's PanelHeader), then the visit's orders and the
+// results it read, each under a heading of the same kind. An order says what it is, where it
+// went and when it is due, and where it stands, and opens over the visit in the drawer; a
+// cancelled one is set back. The transcript has its own page in the visit (Dec 7), beside Kara;
+// with Kara open beside the chart, this column steps aside for her (styles.css).
 const companionHead = (id, title, count = 0) => `<div class="companion-sec-head"><h3 id="${id}">${title}</h3>${count ? `<span class="companion-count">${count}</span>` : ''}</div>`;
 const visitMinutes = (encounter) => {
   const from = Date.parse(encounter?.started_at ?? ''), to = Date.parse(encounter?.ended_at ?? '');
   return Number.isFinite(from) && Number.isFinite(to) && to >= from ? Math.max(1, Math.round((to - from) / 60000)) : null;
 };
-function visitCompanionHTML({ orders, results, transcriptBody, plan, lines = 0, minutes = null, transcriptOpen = false }, esc) {
+function visitCompanionHTML({ orders, results }, esc) {
   const listed = orders.map((order) => {
     const line = [kindWord(order) || 'Order', order.sent_to ? `${placeWord(order.kind)} ${order.sent_to}` : '', orderDue(order)].filter(Boolean).join(' · ');
     return `<li${order.cancelled ? ' class="is-cancelled"' : ''}><button type="button" class="companion-order" data-wrap-order="${esc(order.order_id)}"><span class="companion-order-tile">${sectionIcon('orders', 'companion-order-icon')}</span><span class="companion-order-name">${esc(order.what)}</span><span class="companion-order-line">${esc(line)}</span>${statusHTML({ tone: recordTone('order', order), label: orderFulfilment(order).label }, esc)}</button></li>`;
@@ -412,22 +420,55 @@ function visitCompanionHTML({ orders, results, transcriptBody, plan, lines = 0, 
   const resultList = results.length
     ? `<section class="companion-sec" aria-labelledby="companion-results-title">${companionHead('companion-results-title', 'Results', results.length)}<ul class="rec-objs">${resultRows}</ul></section>`
     : '';
-  // A visit the scribe did not hear keeps no transcript, and shows none.
-  const said = [lines ? `${lines} ${lines === 1 ? 'line' : 'lines'}` : 'Nothing said', Number.isFinite(minutes) ? `${minutes} min` : ''].filter(Boolean).join(' · ');
-  const transcript = transcriptBody || plan
-    ? `<section class="companion-sec" aria-labelledby="companion-transcript-title">${companionHead('companion-transcript-title', 'Transcript')}<div class="companion-box companion-transcript${transcriptOpen ? ' is-open' : ''}"><button type="button" class="rec-obj companion-toggle" data-transcript-toggle aria-expanded="${transcriptOpen}" aria-controls="companion-transcript-body"><span class="rec-obj-tile">${TRANSCRIPT_ICON}</span><span class="rec-obj-name">View transcript</span><span class="rec-obj-line">${esc(said)}</span>${CHEVRON}</button><div class="companion-transcript-body" id="companion-transcript-body"${transcriptOpen ? '' : ' hidden'}>${plan}${transcriptBody}</div></div></section>`
-    : '';
   return `<aside class="visit-companion" aria-labelledby="companion-title">
     <header class="amd-panel-head companion-head"><h2 class="amd-panel-head__title" id="companion-title">From this visit</h2></header>
     <div class="companion-body">
       <section class="companion-sec" aria-labelledby="companion-orders-title">${companionHead('companion-orders-title', 'Orders', orders.length)}${orderList}</section>
       ${resultList}
-      ${transcript}
     </div>
   </aside>`;
 }
 
-export function encounterHTML(parts, { esc, clinicianLabel = 'Clinician', patientName = '', problem = '', encounterPane = null, logs = [], summaryOrders = [], loop = null, transcriptOpen = false } = {}) {
+// An ended visit has two views (Dec 7): Wrap-up, what finishes it, and Transcript, what was said,
+// on a page of its own so that Kara can sit beside it. Kara is given every visit's transcript;
+// this page tells her which one is open (data-visit-transcript, read by main.js), and Ask Kara
+// on a line puts it on her line, quoted. With Kara closed, the page offers to open her.
+function visitViewTabsHTML(encounter, view, lines, esc) {
+  const tab = (key, label, extra = '') => `<button type="button" role="tab" data-visit-view="${key}" data-visit-encounter="${esc(encounter.encounter_id)}" aria-selected="${view === key}"${view === key ? ' class="on"' : ''}>${label}${extra}</button>`;
+  return `<nav class="model-pane-nav amd-tabs visit-view-tabs" role="tablist" aria-label="This visit">${tab('wrap', 'Wrap-up')}${tab('transcript', 'Transcript', lines ? `<span class="companion-count">${lines}</span>` : '')}</nav>`;
+}
+// The transcript in a card (Dec 7, "very bland"): its head names who took part, each by their
+// picture or initials, with how many lines they said, and how long the visit ran; then the
+// lines, each under its speaker's face, the physician's on a quiet tint so the turns read.
+const initialsOf = (name) => {
+  const parts = String(name ?? '').replace(/^Dr\.?\s+/i, '').replace(/,.*$/, '').trim().split(/\s+/).filter(Boolean);
+  return (parts.length > 1 ? [parts[0], parts.at(-1)] : parts).map((part) => part[0]).join('').toUpperCase() || '?';
+};
+export function transcriptFaces({ patientName = '', portrait = null, signer = '', clinicianLabel = '' }, esc) {
+  return {
+    patient: portrait ? `<img src="${esc(portrait)}" alt="" />` : esc(initialsOf(patientName)),
+    clinician: esc(initialsOf(signer || clinicianLabel))
+  };
+}
+function transcriptHeadHTML({ lines = [], patientName = '', signer = '', clinicianLabel = '', minutes = null, faces }, esc) {
+  const count = (speaker) => lines.filter((line) => (speaker === 'clinician') === (line.speaker === 'clinician')).length;
+  const person = (face, kind, name, role, n) => `<span class="transcript-person is-${kind}"><span class="visit-face" aria-hidden="true">${face}</span><span class="transcript-person-text"><strong>${esc(name)}</strong><small>${esc(`${role} · ${n} ${n === 1 ? 'line' : 'lines'}`)}</small></span></span>`;
+  const length = Number.isFinite(minutes) ? `<span class="transcript-length">${esc(`${minutes} min`)}</span>` : '';
+  return `<header class="transcript-head"><div class="transcript-people">${person(faces.patient, 'patient', patientName || 'Patient', 'Patient', count('patient'))}${person(faces.clinician, 'clinician', signer || clinicianLabel || 'Physician', 'Physician', count('clinician'))}</div>${length}</header>`;
+}
+function visitTranscriptHTML(encounter, { plan, transcriptBody, lines, minutes, karaBeside, patientName, head = '' }, esc) {
+  const said = [lines ? `${lines} ${lines === 1 ? 'line' : 'lines'}` : 'Nothing said', Number.isFinite(minutes) ? `${minutes} min` : ''].filter(Boolean).join(' · ');
+  const named = `${encounterTitle(encounter)} on ${longDay(encounter.started_at)}`;
+  // With Kara beside it, her panel says what she has in view; closed, the page offers her.
+  const kara = karaBeside
+    ? ''
+    : `<div class="visit-transcript-kara"><p>Talk it through with Kara AI: she has this transcript.</p><button type="button" class="amd-button" data-variant="secondary" data-size="compact" data-kara-open-transcript>Ask Kara AI</button></div>`;
+  // The tab names it and counts its lines, and the head says how long the visit ran.
+  return `<section class="rec-sec visit-transcript" aria-label="${esc(`Transcript, ${said}`)}" data-visit-transcript="${esc(`${named} (encounter ${encounter.encounter_id})`)}" data-visit-transcript-label="${esc(`Transcript · ${encounterTitle(encounter)}, ${shortDay(encounter.started_at)}`)}">
+    ${lines ? kara : ''}${plan}${lines ? `<div class="transcript-card">${head}${transcriptBody}</div>` : transcriptBody}</section>`;
+}
+
+export function encounterHTML(parts, { esc, clinicianLabel = 'Clinician', patientName = '', problem = '', encounterPane = null, logs = [], summaryOrders = [], loop = null, visitView = 'wrap', karaBeside = false, portrait = null, signer = '' } = {}) {
   const { encounter, transcript, orders, note } = parts;
   const identity = identityHTML({
     icon: 'encounters',
@@ -439,20 +480,29 @@ export function encounterHTML(parts, { esc, clinicianLabel = 'Clinician', patien
   // written here.
   const plan = parts.plan?.trim() ? sectionHTML({ title: 'Plan going in', body: textHTML(parts.plan, esc) }, esc) : '';
   // A visit held before the scribe kept transcripts has none, and says nothing about it.
+  const faces = encounter.status === 'completed' ? transcriptFaces({ patientName, portrait, signer, clinicianLabel }, esc) : null;
   const transcriptBody = transcript?.lines?.length
-    ? transcriptLinesHTML(transcript.lines, { esc, clinicianLabel, patientName })
+    ? transcriptLinesHTML(transcript.lines, { esc, clinicianLabel, patientName, ask: encounter.status === 'completed', faces })
     : encounter.transcript_id ? `<p class="empty-state">${esc(encounter.status === 'in_progress' ? 'The transcript is kept here as the visit goes.' : 'Nothing was said.')}</p>` : '';
   let body = plan + sectionHTML({ title: 'Transcript', body: transcriptBody }, esc);
   const ended = encounter.status === 'completed';
   if (ended) {
-    // An ended visit: the checklist that finishes it, with its orders and transcript beside it
-    // (visitCompanionHTML). The summary is the checklist's last step, opened in the drawer.
+    // An ended visit: the checklist that finishes it, or its transcript, with its orders beside
+    // it (visitCompanionHTML). The summary is the checklist's last step, opened in the drawer.
+    // A visit the scribe did not hear keeps no transcript, and has no Transcript view.
+    const lines = transcript?.lines?.length ?? 0;
+    const heard = Boolean(transcriptBody || plan);
+    const showing = heard && visitView === 'transcript' ? 'transcript' : 'wrap';
+    const main = showing === 'transcript'
+      ? visitTranscriptHTML(encounter, { plan, transcriptBody, lines, minutes: visitMinutes(encounter), karaBeside, patientName,
+        head: lines ? transcriptHeadHTML({ lines: transcript.lines, patientName, signer, clinicianLabel, minutes: visitMinutes(encounter), faces }, esc) : '' }, esc)
+      : wrapUpHTML(encounter, note, patientName, esc, loop, orders);
     return recordPageHTML({
       label: `${encounterTitle(encounter)}, ${encounterWhen(encounter)}`,
       identity,
       problem,
-      className: 'encounter-wrap-page',
-      body: wrapUpHTML(encounter, note, patientName, esc, loop) + visitCompanionHTML({ orders, results: parts.results, transcriptBody, plan, lines: transcript?.lines?.length ?? 0, minutes: visitMinutes(encounter), transcriptOpen }, esc)
+      className: `encounter-wrap-page${showing === 'transcript' ? ' is-transcript' : ''}`,
+      body: (heard ? visitViewTabsHTML(encounter, showing, lines, esc) : '') + main + visitCompanionHTML({ orders, results: parts.results }, esc)
     }, esc);
   }
   return recordPageHTML({
@@ -774,7 +824,7 @@ function detailHTML({ section, title, items, chosenId, noun, page }, esc) {
 // Encounters (Nov 30): an overview of every visit with this patient, and each visit on a page
 // of its own, full width, under a trail back to the overview with the visits either side.
 // `upcoming` is the patient's visits still to come (nextVisit.js, upcomingVisits).
-export function encountersView(record, { esc, selected = null, clinicianLabel = 'Clinician', patientName = '', problem = '', encounterPane = null, loop = null, transcriptOpen = false, upcoming = [] } = {}) {
+export function encountersView(record, { esc, selected = null, clinicianLabel = 'Clinician', patientName = '', problem = '', encounterPane = null, loop = null, visitView = null, karaBeside = false, portrait = null, signer = '', upcoming = [] } = {}) {
   const items = [...(record?.encounters ?? [])].sort((a, b) => String(a.started_at ?? '').localeCompare(String(b.started_at ?? '')));
   const chosen = items.find((encounter) => encounter.encounter_id === selected);
   if (!chosen) return encountersOverviewHTML(record, items, { esc, patientName, loop, upcoming });
@@ -783,7 +833,8 @@ export function encountersView(record, { esc, selected = null, clinicianLabel = 
     section: 'encounters', title: 'Encounters', noun: 'visit', chosenId: chosen.encounter_id,
     items: items.map((encounter) => ({ id: encounter.encounter_id, label: `${encounterTitle(encounter)}, ${shortDay(encounter.started_at)}` })),
     page: encounterHTML(parts, {
-      esc, clinicianLabel, patientName, problem, encounterPane, loop, transcriptOpen,
+      esc, clinicianLabel, patientName, problem, encounterPane, loop, karaBeside, portrait, signer,
+      visitView: visitView?.encounterId === chosen.encounter_id ? visitView.view : 'wrap',
       logs: summaryLogs(record, chosen.encounter_id, parts.note),
       summaryOrders: ordersForNote(record, parts.note)
     })
@@ -811,12 +862,11 @@ function encountersOverviewHTML(record, items, { esc, patientName, loop, upcomin
     const search = [encounterTitle(encounter), shortDay(encounter.started_at), ...(parts?.orders ?? []).map((order) => order.what)].join(' ');
     const row = (stateHTML) => overviewRowHTML({ section: 'encounters', id: encounter.encounter_id, start: encounter.started_at, title: encounterTitle(encounter), facts, stateHTML, search }, esc);
     if (encounter.status === 'in_progress') { finishing.push(row(statusHTML({ tone: 'open', label: 'In progress' }, esc))); continue; }
-    const steps = wrapStepsOf(encounter, parts?.note ?? null, patientName, esc, loopFor(loop, encounter));
-    const open = steps.find((one) => !one.done);
-    const done = steps.filter((one) => one.done).length;
-    if (open) {
+    const steps = wrapStepsOf(encounter, parts?.note ?? null, patientName, esc, loopFor(loop, encounter), parts?.orders ?? []);
+    const { left, done, ready } = wrapStanding(steps);
+    if (!ready) {
       const bar = `<span class="enc-bar" aria-hidden="true">${steps.map((one) => `<span${one.done ? ' class="is-done"' : ''}></span>`).join('')}</span>`;
-      finishing.push(row(`<span class="enc-progress">${bar}<span>${esc(`${done} of ${steps.length} done`)}</span></span><small>${esc(`Next: ${open.title}`)}</small>`));
+      finishing.push(row(`<span class="enc-progress">${bar}<span>${esc(`${done} of ${steps.length} done`)}</span></span><small>${esc(`Next: ${left[0].title}`)}</small>`));
     } else {
       past.push(row(`<small>${esc([parts?.note ? (parts.note.status === 'signed' ? 'Note signed' : 'Note draft') : 'No note', parts?.note?.summary?.released_at ? 'Summary sent' : ''].filter(Boolean).join(' · '))}</small>`));
     }
