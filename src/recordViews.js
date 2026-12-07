@@ -24,6 +24,7 @@ import { clockTime, longDay, shortDay as shortDayOf, toDate } from './dates.js?v
 import { resultText, unitText } from './clinicalValueFormat.js?v=physician-ai-care-plan-v1';
 import { SCRIBE_DRAFT_LABEL, newOrderControl, transcriptLinesHTML } from './visitView.js?v=amd-1';
 import { sectionIcon } from './sectionIcons.js?v=icons-1';
+import { HANDOFF_ROLES, handoffLine } from './handoff.js?v=handoff-1';
 import { emptyPageHTML, factsHTML, identityHTML, labelledFieldHTML, objectsHTML, recordPageHTML, statusHTML, sectionHTML, textHTML } from './recordPage.js?v=page-7';
 import { railGroupHTML, railHeadHTML, railLayoutHTML, railListHTML, railNewHTML, railRowHTML, railSelectHTML } from './sideRail.js?v=amd-1';
 
@@ -258,7 +259,7 @@ const followUpOpen = (loop) => Boolean(loop?.followUp && !loop.followUp.booked &
 export function loopPending(loop, encounter) {
   const own = loopFor(loop, encounter);
   if (!own) return 0;
-  return Number(Boolean(own.plan?.bands.length)) + Number(followUpOpen(own)) + Number(Boolean(own.plan?.steps.length));
+  return Number(Boolean(own.plan?.bands.length)) + Number(followUpOpen(own)) + Number(Boolean(own.plan?.steps.length)) + Number(Boolean(own.handoff && !own.handoff.sent));
 }
 
 // The wrap-up is a checklist, worked in order (Nov 25): approve the Assessment & Plan, settle the
@@ -303,6 +304,7 @@ function wrapStepsOf(encounter, note, patientName, esc, own) {
     }
     steps.push(step);
   }
+  if (own?.handoff) steps.push(handoffStep(own, patientName, esc));
   // What the scribe drafted says so in words until she signs or sends it (Jason, Nov 21).
   const signed = Boolean(note) && note.status !== 'draft';
   const fromVisit = scribeDraft(note);
@@ -325,6 +327,34 @@ function wrapStepsOf(encounter, note, patientName, esc, own) {
     });
   }
   return steps;
+}
+
+// Hand off to the team (Dec 7, from a physician's answers; handoff.js): the tasks drafted from
+// the visit's orders, each with the role it goes to, ticked to go; she unticks what is not
+// needed, adds what the orders do not show, and sends them at once. Sent, the step keeps the list.
+function handoffStep(own, patientName, esc) {
+  const { sent, suggested, draft, tasks } = own.handoff;
+  const step = { key: 'handoff', title: 'Hand off to your team', unlock: 'the hand-off is sent' };
+  const role = (task) => `<span class="handoff-role">${esc(task.role)}</span>`;
+  if (sent) {
+    const list = sent.tasks.length ? `<div class="wrap-sub"><ul class="wrap-step-list handoff-list">${sent.tasks.map((task) => `<li><span class="wrap-step">${esc(task.text)}</span>${role(task)}</li>`).join('')}</ul></div>` : '';
+    return { ...step, done: true, fact: handoffLine(sent), action: '', more: list };
+  }
+  const off = new Set(draft?.off ?? []);
+  const rows = [...suggested, ...(draft?.added ?? [])].map((task) => `<li><label class="handoff-task"><input type="checkbox" class="amd-checkbox" data-handoff-toggle="${esc(task.key)}"${off.has(task.key) ? '' : ' checked'}><span class="wrap-step">${esc(task.text)}</span></label>${role(task)}</li>`).join('');
+  const problem = draft?.problem ? `<p class="error-line" role="alert">${esc(draft.problem)}</p>` : '';
+  const roles = HANDOFF_ROLES.map((name) => `<option value="${esc(name)}"${(draft?.role ?? 'MA') === name ? ' selected' : ''}>${esc(name)}</option>`).join('');
+  const add = `<form class="handoff-add" data-handoff-add="${esc(own.encounterId)}">${problem}<input class="amd-input" name="task" aria-label="Another task" placeholder="Another task, such as collect records from the last cardiologist" value="${esc(draft?.text ?? '')}"><span class="amd-select-wrap"><select class="amd-select is-natural" name="role" aria-label="Who does it">${roles}</select></span><button type="submit" class="amd-button" data-variant="secondary" data-size="compact">Add</button></form>`;
+  const head = rows ? `<p class="wrap-sub-head">Drafted from the visit</p><ul class="wrap-step-list handoff-list">${rows}</ul>` : `<p class="wrap-sub-head">Nothing in the visit's orders needs the team</p>`;
+  const count = tasks.length;
+  return {
+    ...step, done: false,
+    fact: count ? `${count} ${count === 1 ? 'task' : 'tasks'} to send` : 'No tasks',
+    hint: `Check what your team picks up for ${firstNameOf(patientName)}, then send it.`,
+    action: count ? headButton(`Send ${count} ${count === 1 ? 'task' : 'tasks'}`, `data-handoff-send="${esc(own.encounterId)}"`, esc, true)
+      : headButton('Nothing to hand off', `data-handoff-send="${esc(own.encounterId)}"`, esc),
+    more: `<div class="wrap-sub handoff">${head}${add}</div>`
+  };
 }
 
 const CHECK_MARK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';

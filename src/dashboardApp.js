@@ -33,6 +33,7 @@ import { counted, panelHead } from './panels.js?v=panels-1';
 import { railGroupHTML, railHeadHTML, railLayoutHTML, railListHTML, railRowHTML, railSelectHTML } from './sideRail.js?v=amd-1';
 import { questReference } from './questReferenceRanges.js?v=ranges-1';
 import { clockTime, isToday, longDay, shortDay } from './dates.js?v=dates-1';
+import { handoffOf, handoffSuggestions, handoffTasks } from './handoff.js?v=handoff-1';
 import { unsignedNotes, encounterTitle, followUpOf, historyOf, latestHeldVisit, noteTitle, stoppedSupplements, visitSummaries } from './encounterRecord.js?v=amd-1';
 import { nextEncounter, upcomingVisits, visitStart, visitWhen } from './nextVisit.js?v=amd-1';
 import { provenanceText } from './provenance.js?v=provenance-1';
@@ -1347,7 +1348,17 @@ export function visitLoopOf(model, state, now = new Date()) {
   if (!visit) return null;
   const { ctx, page } = assessmentPlanOf(model, state, now);
   const form = state.wrapForm?.encounterId === visit.encounter_id ? state.wrapForm : null;
-  return { encounterId: visit.encounter_id, followUp: followUpOf(state.visitRecord, visit), plan: ctx.hasResults && !page.waiting ? planToFinish(page) : null, form };
+  return { encounterId: visit.encounter_id, followUp: followUpOf(state.visitRecord, visit), plan: ctx.hasResults && !page.waiting ? planToFinish(page) : null, form, handoff: visitHandoff(model, state, visit) };
+}
+
+// The visit's hand-off to the care team (handoff.js): sent, or the tasks drafted from the visit
+// with what she has unticked and added, and the task she is adding.
+function visitHandoff(model, state, visit) {
+  const sent = handoffOf(visit);
+  if (sent) return { sent, tasks: sent.tasks, suggested: [], draft: null };
+  const suggested = handoffSuggestions(state.visitRecord, visit, model.patient.name ?? '');
+  const draft = state.handoffDraft?.encounterId === visit.encounter_id ? state.handoffDraft : null;
+  return { sent: null, suggested, draft, tasks: handoffTasks(suggested, draft) };
 }
 
 // The order a step on the Plan opens, filled in from the step, for main.js to open in the

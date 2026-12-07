@@ -2923,3 +2923,14 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
    the inset field, as wide as what it says. */
 .visit-orders>.new-order-select{justify-self:start}
 .record-actions>.new-order-select,.rec-id-actions>.order-change-select{flex:0 0 auto;margin-block:0}
+
+/* Hand off to your team (Dec 7; handoff.js): each task drafted from the visit ticked to go, its
+   words beside its box and the role it goes to at the end of its line; under them, a task she
+   adds and whose it is. Sent, the list stays as words and roles, without boxes. */
+.handoff-list>li{align-items:flex-start}
+.handoff-task{display:flex;align-items:flex-start;gap:var(--s-xs);min-width:0;cursor:pointer}
+.handoff-task>input{margin-top:2px}
+.handoff-role{flex:0 0 auto;color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
+.handoff-add{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-xs);padding-top:var(--s-xs)}
+.handoff-add>.amd-input{flex:1 1 240px}
+.handoff-add>.error-line{flex-basis:100%;margin:0}

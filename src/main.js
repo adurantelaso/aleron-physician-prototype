@@ -12,6 +12,7 @@ import {
   artifactBindsCurrentLineage,
   releasePreviewAliasesAreConsistent
 } from './dashboardAdapter.js?v=physician-ai-care-plan-v10';
+import { handoffOf, handoffSuggestions, handoffTask, handoffTasks, sendHandoff } from './handoff.js?v=handoff-1';
 import { FIRST_PATIENT_DATA_VIEW, SNAPSHOT_VIEW, icon, visitSnapshotHTML, activeSupplementNames, allergyRecord, assessmentPlanOf, esc, fitRailFacts, geneticStepOrder, planForKara, planLists, planQuestionOrder, planStepOrder, renderDashboard, renderEmptyStaging, renderFatalError } from './dashboardApp.js?v=amd-2';
 import { acceptByOrders, addDiagnosisToAssessment, addPlanProblem, answerPlanQuestion, approvePlanAction, choosePlanQuestion, confirmPlanBand, decidePlanAction, decidePlanItem, decidePlanRow, dismissPlanQuestion, movePlanRow, notePlanQuestion, reviewPlanSymptom } from './planRecord.js?v=amd-2';
 import { loadKaraDrafts } from './karaDrafts.js?v=amd-2';
@@ -2418,6 +2419,49 @@ function attachListeners() {
     }
     render();
     if (state.wrapForm) document.querySelector('[data-follow-up-form] input')?.focus?.(); else focusChecklist();
+  });
+  // Hand off to your team (handoff.js): untick a drafted task, add one, send them all.
+  const handoffDraftFor = (encounterId) => (state.handoffDraft?.encounterId === encounterId ? state.handoffDraft : { encounterId, off: [], added: [], text: '', role: 'MA', problem: '' });
+  document.querySelectorAll('[data-handoff-toggle]').forEach((box) => box.addEventListener('change', () => {
+    const encounterId = box.closest('.wrap-checklist')?.querySelector('[data-handoff-add]')?.dataset.handoffAdd;
+    if (!encounterId) return;
+    const draft = handoffDraftFor(encounterId);
+    const key = box.dataset.handoffToggle;
+    const off = new Set(draft.off);
+    if (box.checked) off.delete(key); else off.add(key);
+    state.handoffDraft = { ...draft, off: [...off] };
+    render();
+    document.querySelector(`[data-handoff-toggle="${planQuoted(key)}"]`)?.focus?.();
+  }));
+  const handoffForm = document.querySelector('[data-handoff-add]');
+  handoffForm?.addEventListener('input', () => {
+    const data = new FormData(handoffForm);
+    state.handoffDraft = { ...handoffDraftFor(handoffForm.dataset.handoffAdd), text: String(data.get('task') ?? ''), role: String(data.get('role') ?? 'MA') };
+  });
+  handoffForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(handoffForm);
+    const draft = handoffDraftFor(handoffForm.dataset.handoffAdd);
+    const role = String(data.get('role') ?? 'MA');
+    try {
+      const task = handoffTask(String(data.get('task') ?? ''), role);
+      state.handoffDraft = { ...draft, added: [...draft.added, task], text: '', role, problem: '' };
+    } catch (error) {
+      state.handoffDraft = { ...draft, text: String(data.get('task') ?? ''), role, problem: error.message };
+    }
+    render();
+    document.querySelector('[data-handoff-add] input')?.focus?.();
+  });
+  document.querySelector('[data-handoff-send]')?.addEventListener('click', (event) => {
+    const encounterId = event.currentTarget.dataset.handoffSend;
+    const record = visitRecordOf(state.activePatientId);
+    const encounter = record.encounters?.find((item) => item.encounter_id === encounterId);
+    if (!encounter || handoffOf(encounter)) return;
+    const suggested = handoffSuggestions(record, encounter, adaptPhysicianCase(state.activeCase)?.patient?.name ?? '');
+    keepVisitRecord(sendHandoff(record, encounterId, handoffTasks(suggested, state.handoffDraft?.encounterId === encounterId ? state.handoffDraft : null), Date.now(), noteSigner()));
+    state.handoffDraft = null;
+    render();
+    focusChecklist();
   });
   document.querySelector('[data-summary-include-all]')?.addEventListener('click', (event) => {
     const noteId = event.currentTarget.closest('[data-note-summary-of]')?.dataset.noteSummaryOf;
