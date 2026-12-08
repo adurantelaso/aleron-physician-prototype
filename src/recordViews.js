@@ -419,14 +419,16 @@ const visitMinutes = (encounter) => {
   const from = Date.parse(encounter?.started_at ?? ''), to = Date.parse(encounter?.ended_at ?? '');
   return Number.isFinite(from) && Number.isFinite(to) && to >= from ? Math.max(1, Math.round((to - from) / 60000)) : null;
 };
-// New order is here at any time (Dec 8): a kind chosen opens its form in the drawer over the
-// visit, and what she signs is this visit's order, listed here, whether or not its note is signed.
+// New order is here at any time (Dec 8): a button, which lists the kinds of order under it (a
+// native menu did not open for her), and a kind chosen opens its form in the drawer over the
+// visit. What she signs is this visit's order, listed here, whether or not its note is signed.
+const PLUS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 function visitCompanionHTML({ orders, results, encounterId = null }, esc) {
   const listed = orders.map((order) => {
     const line = [kindWord(order) || 'Order', order.sent_to ? `${placeWord(order.kind)} ${order.sent_to}` : '', orderDue(order)].filter(Boolean).join(' · ');
     return `<li${order.cancelled ? ' class="is-cancelled"' : ''}><button type="button" class="companion-order" data-wrap-order="${esc(order.order_id)}"><span class="companion-order-tile">${sectionIcon('orders', 'companion-order-icon')}</span><span class="companion-order-name">${esc(order.what)}</span><span class="companion-order-line">${esc(line)}</span>${statusHTML({ tone: recordTone('order', order), label: orderFulfilment(order).label }, esc)}</button></li>`;
   }).join('');
-  const orderList = listed ? `<ul class="companion-orders">${listed}</ul>` : '<p class="empty-state">No orders yet. Orders placed for this visit show here, now or later.</p>';
+  const orderList = listed ? `<ul class="companion-orders">${listed}</ul>` : '<p class="empty-state">No orders yet.</p>';
   // A result opens over the visit, in the drawer, as an order does; the drawer goes on to Orders.
   const resultRows = results.map((order) => {
     const tie = resultTie(order);
@@ -438,7 +440,7 @@ function visitCompanionHTML({ orders, results, encounterId = null }, esc) {
   return `<aside class="visit-companion" aria-labelledby="companion-title"${encounterId ? ` data-companion-visit="${esc(encounterId)}"` : ''}>
     <header class="amd-panel-head companion-head"><h2 class="amd-panel-head__title" id="companion-title">From this visit</h2></header>
     <div class="companion-body">
-      <section class="companion-sec" aria-labelledby="companion-orders-title"><div class="companion-sec-head companion-orders-head"><h3 id="companion-orders-title">Orders</h3>${orders.length ? `<span class="companion-count">${orders.length}</span>` : ''}${encounterId ? newOrderControl(esc, 'wrap') : ''}</div>${orderList}</section>
+      <section class="companion-sec" aria-labelledby="companion-orders-title"><div class="companion-sec-head companion-orders-head"><h3 id="companion-orders-title">Orders</h3>${orders.length ? `<span class="companion-count">${orders.length}</span>` : ''}${encounterId ? `<button type="button" class="amd-button companion-new-order" data-variant="secondary" data-size="compact" data-companion-new-order aria-expanded="false" aria-controls="companion-order-kinds">${PLUS_ICON}New order</button>` : ''}</div>${encounterId ? `<ul class="companion-order-kinds" id="companion-order-kinds" aria-label="Kind of order" hidden>${NEW_ORDER_KINDS.map((kind) => `<li><button type="button" data-companion-order-kind="${esc(kind)}">${esc(kind)}</button></li>`).join('')}</ul>` : ''}${orderList}</section>
       ${resultList}
     </div>
   </aside>`;

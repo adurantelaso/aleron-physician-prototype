@@ -13,7 +13,7 @@ import {
   releasePreviewAliasesAreConsistent
 } from './dashboardAdapter.js?v=physician-ai-care-plan-v10';
 import { dismissSuggestion, handoffOf, handoffSuggestions, handoffTask, openSuggestions, sendHandoff } from './handoff.js?v=handoff-2';
-import { FIRST_PATIENT_DATA_VIEW, SNAPSHOT_VIEW, icon, visitSnapshotHTML, activeSupplementNames, allergyRecord, assessmentPlanOf, esc, fitRailFacts, geneticStepOrder, planForKara, planLists, planQuestionOrder, planStepOrder, renderDashboard, renderEmptyStaging, renderFatalError } from './dashboardApp.js?v=amd-3';
+import { FIRST_PATIENT_DATA_VIEW, SNAPSHOT_VIEW, icon, visitSnapshotHTML, activeSupplementNames, allergyRecord, assessmentPlanOf, esc, fitRailFacts, geneticStepOrder, planForKara, planLists, planQuestionOrder, planStepOrder, renderDashboard, renderEmptyStaging, renderFatalError } from './dashboardApp.js?v=amd-4';
 import { acceptByOrders, addDiagnosisToAssessment, addPlanProblem, answerPlanQuestion, approvePlanAction, choosePlanQuestion, confirmPlanBand, decidePlanAction, decidePlanItem, decidePlanRow, dismissPlanQuestion, movePlanRow, notePlanQuestion, reviewPlanSymptom } from './planRecord.js?v=amd-2';
 import { loadKaraDrafts } from './karaDrafts.js?v=amd-2';
 import { loadAssessmentPlans } from './inferredPlan.js?v=amd-2';
@@ -142,7 +142,7 @@ import { defaultAvailability, physicianTimeZone, readStoredAvailability, readSto
 import { mountAvailabilityEditor } from './availabilityEditor.js?v=amd-1';
 import { SCRIBE_DRAFT_LABEL, VISIT_DOCK_SKELETON, VISIT_PANE_SKELETON, VISIT_RECORD_TABS, applyVisitDock, recordTabOf, visitDockRegions, visitPanelWide } from './visitView.js?v=amd-3';
 import { orderDraft, readOrderForm, withoutOrderItem } from './ordering.js?v=amd-1';
-import { isNotePartLine, newOrderFormHTML, noteLinesHTML } from './recordViews.js?v=amd-3';
+import { isNotePartLine, newOrderFormHTML, noteLinesHTML } from './recordViews.js?v=amd-4';
 import { patchSearchField, readSearch, restoreSearchFocus, searchFieldEvent, searchFieldLeft, searchFocus } from './searchField.js?v=amd-1';
 import { createScriptedSession, loadMockVisit, scriptedScribe, voiceServiceAnswers } from './mockVisit.js?v=mock-1';
 import {
@@ -4602,14 +4602,11 @@ function drawRailVisit(slot, visit, now) {
   if (status && status.textContent !== words) status.textContent = words;
 }
 
-// New order beside an ended visit, at any time (Dec 8): the kind's form opens in the drawer
-// over the visit, and what she signs is that visit's order. Listened to once, on the document, so
-// the menu answers however the page was last drawn; `input` as well as `change`, so the first a
-// browser sends opens the form.
-function openCompanionOrder(select) {
-  const kind = select.value;
-  const encounterId = select.closest('[data-companion-visit]')?.dataset.companionVisit ?? null;
-  select.value = '';
+// New order beside an ended visit, at any time (Dec 8): a button that lists the kinds of order
+// under it, and a kind chosen opens its form in the drawer over the visit; what she signs there
+// is that visit's order. Listened to once, on the document, so it answers however the page was
+// last drawn. (A native menu was tried first and did not open for her.)
+function openCompanionOrder(kind, encounterId) {
   if (!kind || !encounterId) return;
   const pharmacy = state.workspacePreview?.pharmacies?.[state.activePatientId] ?? null;
   state.chartOrder = { kind, problem: '', draft: kind === 'Prescription' ? prescriptionDraft('', { pharmacy }) : orderDraft(kind), plan: { rowId: null, step: null, question: null, visit: encounterId, back: { kind: 'wrap', encounterId } } };
@@ -4617,10 +4614,30 @@ function openCompanionOrder(select) {
   openWrapDrawer({ kind: 'order' });
   queueMicrotask(() => document.querySelector('.wrap-drawer .rec-new-order :is([data-search-input], select, input:not([type="hidden"]))')?.focus?.());
 }
-for (const type of ['input', 'change']) {
-  if (typeof document !== 'undefined') document.addEventListener?.(type, (event) => {
-    const select = event.target?.closest?.('[data-order-new-select="wrap"]');
-    if (select?.value) openCompanionOrder(select);
+function showOrderKinds(button, open) {
+  const list = document.getElementById(button.getAttribute('aria-controls'));
+  if (!list) return;
+  list.hidden = !open;
+  button.setAttribute('aria-expanded', String(open));
+  if (open) list.querySelector('button')?.focus?.();
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener?.('click', (event) => {
+    const toggle = event.target?.closest?.('[data-companion-new-order]');
+    if (toggle) {
+      showOrderKinds(toggle, toggle.getAttribute('aria-expanded') !== 'true');
+      return;
+    }
+    const kind = event.target?.closest?.('[data-companion-order-kind]');
+    if (kind) openCompanionOrder(kind.dataset.companionOrderKind, kind.closest('[data-companion-visit]')?.dataset.companionVisit ?? null);
+  });
+  document.addEventListener?.('keydown', (event) => {
+    if (event.key !== 'Escape' || !event.target?.closest?.('.companion-order-kinds')) return;
+    const toggle = document.querySelector('[data-companion-new-order]');
+    if (toggle) {
+      showOrderKinds(toggle, false);
+      toggle.focus();
+    }
   });
 }
 

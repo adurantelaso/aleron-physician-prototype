@@ -2994,7 +2994,12 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 /* New order and an open order's Change (Dec 1) are the design system's Select: the native menu in
    the inset field, as wide as what it says. */
 .visit-orders>.new-order-select{justify-self:start}
-.companion-orders-head>.new-order-select{flex:0 0 auto;margin:0 0 0 auto}
+.companion-orders-head>.companion-new-order{flex:0 0 auto;margin-left:auto;gap:var(--s-2xs)}
+.companion-new-order svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.companion-order-kinds{display:grid;margin:0;padding:var(--s-2xs);list-style:none;border:1px solid var(--border-default);border-radius:var(--radius-tier2);background:var(--surface-card)}
+.companion-order-kinds button{width:100%;min-height:var(--control-min-h);padding:0 var(--s-sm);border:0;border-radius:var(--radius-control);background:none;color:var(--text-primary);font:inherit;text-align:left;cursor:pointer}
+.companion-order-kinds button:hover{background:var(--surface-inset)}
+.companion-order-kinds button:focus-visible{outline:var(--line-focus) solid var(--focus-ring);outline-offset:calc(var(--s-2xs) * -1)}
 .record-actions>.new-order-select,.rec-id-actions>.order-change-select{flex:0 0 auto;margin-block:0}
 
 /* After a visit (Dec 7, reworked as tiles): what must be done before the next patient, side by
