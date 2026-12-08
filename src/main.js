@@ -2866,6 +2866,17 @@ function attachListeners() {
   // of order in place, and a kind opens its form in the place of the open order. It is
   // documented in the note being written, when there is one.
   const chartPharmacies = () => ({ onFile: state.workspacePreview?.pharmacies?.[state.activePatientId] ?? null, choices: state.workspacePreview?.pharmacyDirectory ?? [] });
+  // New order beside an ended visit, at any time (Dec 8): the kind's form opens in the drawer
+  // over the visit, and what she signs there is that visit's order.
+  document.querySelectorAll('[data-order-new-select="wrap"]').forEach((select) => select.addEventListener('change', () => {
+    const kind = select.value;
+    const encounterId = select.closest('[data-companion-visit]')?.dataset.companionVisit ?? null;
+    if (!kind || !encounterId) return;
+    state.chartOrder = { kind, problem: '', draft: kind === 'Prescription' ? prescriptionDraft('', { pharmacy: chartPharmacies().onFile }) : orderDraft(kind), plan: { rowId: null, step: null, question: null, visit: encounterId, back: { kind: 'wrap', encounterId } } };
+    state.orderChange = null;
+    openWrapDrawer({ kind: 'order' });
+    queueMicrotask(() => document.querySelector('.wrap-drawer .rec-new-order :is([data-search-input], select, input:not([type="hidden"]))')?.focus?.());
+  }));
   document.querySelectorAll('[data-order-new-select="chart"]').forEach((select) => select.addEventListener('change', () => {
     const kind = select.value;
     if (!kind) return;
@@ -2948,12 +2959,14 @@ function attachListeners() {
       const place = state.chartOrder?.plan?.inlineRowKey ? keepPlanPlace() : null;
       const current = visitRecordOf(state.activePatientId);
       const liveVisitId = visitCall && visitDock && visitEncounter?.patientId === state.activePatientId ? visitEncounter.encounterId : null;
-      const placedIn = { ...draft, note_id: draftNoteForOrders(current)?.note_id ?? null };
       const plan = state.chartOrder.plan ?? null;
+      // Placed beside an ended visit, it is that visit's order.
+      const visitId = liveVisitId ?? plan?.visit ?? null;
+      const placedIn = { ...draft, note_id: visitId ? null : draftNoteForOrders(current)?.note_id ?? null };
       try {
         const signed = prescription
-          ? signPrescription(current, liveVisitId, placedIn, Date.now(), noteSigner())
-          : signOrders(current, liveVisitId, placedIn, Date.now(), noteSigner());
+          ? signPrescription(current, visitId, placedIn, Date.now(), noteSigner())
+          : signOrders(current, visitId, placedIn, Date.now(), noteSigner());
         const row = plan?.rowId ? planRowById(plan.rowId) : null;
         let nextRecord = row ? acceptByOrders(signed.record, [row], signed.orders ?? [signed.order], planHow()) : signed.record;
         const ryr = conflictingRedYeastRice();

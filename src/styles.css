@@ -2994,6 +2994,7 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 /* New order and an open order's Change (Dec 1) are the design system's Select: the native menu in
    the inset field, as wide as what it says. */
 .visit-orders>.new-order-select{justify-self:start}
+.companion-orders-head>.new-order-select{flex:0 0 auto;margin:0 0 0 auto}
 .record-actions>.new-order-select,.rec-id-actions>.order-change-select{flex:0 0 auto;margin-block:0}
 
 /* After a visit (Dec 7, reworked as tiles): what must be done before the next patient, side by
