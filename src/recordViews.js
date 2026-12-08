@@ -387,12 +387,13 @@ function handoffWriteHTML(own, esc) {
   const roles = HANDOFF_ROLES.map((name) => `<option value="${esc(name)}"${(draft?.role ?? 'MA') === name ? ' selected' : ''}>${esc(name)}</option>`).join('');
   const problem = draft?.problem ? `<p class="error-line" id="${esc(id)}-problem" role="alert">${esc(draft.problem)}</p>` : '';
   const invalid = draft?.problem ? ` aria-invalid="true" aria-describedby="${esc(id)}-problem"` : '';
-  return `<section class="wrap-group wrap-write" aria-labelledby="wrap-write-title"><div class="wrap-group-head"><h3 id="wrap-write-title">Write a task for your team</h3></div>
+  // Folded until she opens it (Dec 8); it stays open while she writes, across redraws.
+  return `<details class="wrap-group wrap-write" data-handoff-write="${esc(own.encounterId)}"${draft?.open || draft?.problem ? ' open' : ''}><summary class="wrap-write-summary"><h3 id="wrap-write-title">Write a task for your team</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
     <form class="handoff-add" data-handoff-add="${esc(own.encounterId)}">
       <div class="amd-field handoff-add-task"><label class="amd-field__label" for="${esc(id)}-task">Task</label><input class="amd-input" id="${esc(id)}-task" name="task" placeholder="Collect records from the last cardiologist" value="${esc(draft?.text ?? '')}" autocomplete="off"${invalid}></div>
       <div class="amd-field handoff-add-role"><label class="amd-field__label" for="${esc(id)}-role">Who does it</label><span class="amd-select-wrap"><select class="amd-select" id="${esc(id)}-role" name="role">${roles}</select></span></div>
       <button type="submit" class="amd-button" data-variant="secondary">Send</button>${problem}
-    </form></section>`;
+    </form></details>`;
 }
 
 function wrapUpHTML(encounter, note, patientName, esc, loop, orders = []) {
@@ -440,7 +441,7 @@ function visitCompanionHTML({ orders, results, encounterId = null }, esc) {
   return `<aside class="visit-companion" aria-labelledby="companion-title"${encounterId ? ` data-companion-visit="${esc(encounterId)}"` : ''}>
     <header class="amd-panel-head companion-head"><h2 class="amd-panel-head__title" id="companion-title">From this visit</h2></header>
     <div class="companion-body">
-      <section class="companion-sec" aria-labelledby="companion-orders-title"><div class="companion-sec-head companion-orders-head"><h3 id="companion-orders-title">Orders</h3>${orders.length ? `<span class="companion-count">${orders.length}</span>` : ''}${encounterId ? `<button type="button" class="amd-button companion-new-order" data-variant="secondary" data-size="compact" data-companion-new-order aria-expanded="false" aria-controls="companion-order-kinds">${PLUS_ICON}New order</button>` : ''}</div>${encounterId ? `<ul class="companion-order-kinds" id="companion-order-kinds" aria-label="Kind of order" hidden>${NEW_ORDER_KINDS.map((kind) => `<li><button type="button" data-companion-order-kind="${esc(kind)}">${esc(kind)}</button></li>`).join('')}</ul>` : ''}${orderList}</section>
+      <section class="companion-sec" aria-labelledby="companion-orders-title"><div class="companion-sec-head companion-orders-head"><h3 id="companion-orders-title">Orders</h3>${orders.length ? `<span class="companion-count">${orders.length}</span>` : ''}${encounterId ? `<button type="button" class="amd-button companion-new-order" data-variant="secondary" data-size="compact" data-companion-new-order aria-haspopup="menu" aria-expanded="false" aria-controls="companion-order-kinds">${PLUS_ICON}New order</button><div class="companion-order-kinds" id="companion-order-kinds" role="menu" aria-label="Kind of order" hidden>${NEW_ORDER_KINDS.map((kind) => `<button type="button" role="menuitem" data-companion-order-kind="${esc(kind)}">${esc(kind)}</button>`).join('')}</div>` : ''}</div>${orderList}</section>
       ${resultList}
     </div>
   </aside>`;

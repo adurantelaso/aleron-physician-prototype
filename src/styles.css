@@ -2996,9 +2996,13 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 .visit-orders>.new-order-select{justify-self:start}
 .companion-orders-head>.companion-new-order{flex:0 0 auto;margin-left:auto;gap:var(--s-2xs)}
 .companion-new-order svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.companion-order-kinds{display:grid;margin:0;padding:var(--s-2xs);list-style:none;border:1px solid var(--border-default);border-radius:var(--radius-tier2);background:var(--surface-card)}
-.companion-order-kinds button{width:100%;min-height:var(--control-min-h);padding:0 var(--s-sm);border:0;border-radius:var(--radius-control);background:none;color:var(--text-primary);font:inherit;text-align:left;cursor:pointer}
-.companion-order-kinds button:hover{background:var(--surface-inset)}
+.companion-orders-head{position:relative}
+/* A dropdown under New order, floating over the orders like the account menu (sessionChrome.css). */
+.companion-order-kinds{position:absolute;top:calc(100% + var(--s-2xs));right:0;z-index:var(--layer-popover);display:grid;gap:var(--s-2xs);width:max-content;min-width:calc(var(--s-3xl) * 2);padding:var(--s-2xs);border-radius:var(--radius-control);background:var(--surface-card);box-shadow:var(--shadow-raised)}
+.companion-order-kinds[hidden]{display:none}
+.visit-companion:has(.companion-order-kinds:not([hidden])){overflow:visible}
+.companion-order-kinds button{width:100%;min-height:var(--control-min-h);padding:0 var(--s-sm);border:0;border-radius:var(--radius-control);background:transparent;color:var(--text-primary);font:inherit;text-align:left;cursor:pointer}
+.companion-order-kinds button:hover{background:var(--border-divider)}
 .companion-order-kinds button:focus-visible{outline:var(--line-focus) solid var(--focus-ring);outline-offset:calc(var(--s-2xs) * -1)}
 .record-actions>.new-order-select,.rec-id-actions>.order-change-select{flex:0 0 auto;margin-block:0}
 
@@ -3048,8 +3052,16 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 .suggest-all{display:flex;justify-content:flex-end}
 .suggest-all>.rec-head-control{margin:0}
 .suggest-none{margin:0;color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
-.wrap-write{gap:var(--s-sm);padding:var(--s-md);border:1px solid var(--border-default);border-radius:var(--radius-tier2);background:var(--surface-card)}
-.wrap-write .wrap-group-head h3{font-size:var(--size-text);line-height:20px}
+.wrap-write{gap:0;padding:0;border:1px solid var(--border-default);border-radius:var(--radius-tier2);background:var(--surface-card)}
+.wrap-write-summary{display:flex;align-items:center;justify-content:space-between;gap:var(--s-sm);min-height:var(--target-min);padding:var(--s-xs) var(--s-md);border-radius:var(--radius-tier2);list-style:none;cursor:pointer}
+.wrap-write>.handoff-add{padding:var(--s-2xs) var(--s-md) var(--s-md)}
+.wrap-write-summary::-webkit-details-marker{display:none}
+.wrap-write-summary h3{margin:0;color:var(--text-primary);font-size:var(--size-text);line-height:20px;font-weight:var(--w-emphasis)}
+.wrap-write-summary svg{flex:none;width:var(--icon-size);height:var(--icon-size);fill:none;stroke:var(--text-secondary);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--dur-base) var(--ease)}
+.wrap-write-summary:hover svg{stroke:var(--text-primary)}
+.wrap-write-summary:focus-visible{outline:var(--line-focus) solid var(--focus-ring);outline-offset:calc(var(--line-focus) * -1)}
+.wrap-write[open]>.wrap-write-summary svg{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.wrap-write-summary svg{transition:none}}
 .handoff-add{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s-sm)}
 .handoff-add-task{flex:1 1 280px;min-width:0}
 .handoff-add-role{flex:0 0 180px}

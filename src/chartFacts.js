@@ -14,7 +14,7 @@
 // patient_record is that case. The chart prints no measured value from the visit record
 // today, so `visitRecord` is taken and changes nothing.
 import { adaptPhysicianCase } from './dashboardAdapter.js?v=physician-ai-care-plan-v9';
-import { chartReadings } from './dashboardApp.js?v=amd-4';
+import { chartReadings } from './dashboardApp.js?v=amd-6';
 import { baselineResults } from './riskSpaceView.js?v=amd-1';
 
 const slug = (value) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

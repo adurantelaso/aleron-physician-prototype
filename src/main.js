@@ -13,7 +13,7 @@ import {
   releasePreviewAliasesAreConsistent
 } from './dashboardAdapter.js?v=physician-ai-care-plan-v10';
 import { dismissSuggestion, handoffOf, handoffSuggestions, handoffTask, openSuggestions, sendHandoff } from './handoff.js?v=handoff-2';
-import { FIRST_PATIENT_DATA_VIEW, SNAPSHOT_VIEW, icon, visitSnapshotHTML, activeSupplementNames, allergyRecord, assessmentPlanOf, esc, fitRailFacts, geneticStepOrder, planForKara, planLists, planQuestionOrder, planStepOrder, renderDashboard, renderEmptyStaging, renderFatalError } from './dashboardApp.js?v=amd-4';
+import { FIRST_PATIENT_DATA_VIEW, SNAPSHOT_VIEW, icon, visitSnapshotHTML, activeSupplementNames, allergyRecord, assessmentPlanOf, esc, fitRailFacts, geneticStepOrder, planForKara, planLists, planQuestionOrder, planStepOrder, renderDashboard, renderEmptyStaging, renderFatalError } from './dashboardApp.js?v=amd-6';
 import { acceptByOrders, addDiagnosisToAssessment, addPlanProblem, answerPlanQuestion, approvePlanAction, choosePlanQuestion, confirmPlanBand, decidePlanAction, decidePlanItem, decidePlanRow, dismissPlanQuestion, movePlanRow, notePlanQuestion, reviewPlanSymptom } from './planRecord.js?v=amd-2';
 import { loadKaraDrafts } from './karaDrafts.js?v=amd-2';
 import { loadAssessmentPlans } from './inferredPlan.js?v=amd-2';
@@ -142,7 +142,7 @@ import { defaultAvailability, physicianTimeZone, readStoredAvailability, readSto
 import { mountAvailabilityEditor } from './availabilityEditor.js?v=amd-1';
 import { SCRIBE_DRAFT_LABEL, VISIT_DOCK_SKELETON, VISIT_PANE_SKELETON, VISIT_RECORD_TABS, applyVisitDock, recordTabOf, visitDockRegions, visitPanelWide } from './visitView.js?v=amd-3';
 import { orderDraft, readOrderForm, withoutOrderItem } from './ordering.js?v=amd-1';
-import { isNotePartLine, newOrderFormHTML, noteLinesHTML } from './recordViews.js?v=amd-4';
+import { isNotePartLine, newOrderFormHTML, noteLinesHTML } from './recordViews.js?v=amd-6';
 import { patchSearchField, readSearch, restoreSearchFocus, searchFieldEvent, searchFieldLeft, searchFocus } from './searchField.js?v=amd-1';
 import { createScriptedSession, loadMockVisit, scriptedScribe, voiceServiceAnswers } from './mockVisit.js?v=mock-1';
 import {
@@ -2477,10 +2477,16 @@ function attachListeners() {
     render();
     focusSuggestions();
   }));
+  // Write a task folds (Dec 8): whether it is open is kept with the draft, so a redraw keeps it.
+  document.querySelector('[data-handoff-write]')?.addEventListener('toggle', (event) => {
+    const write = event.currentTarget;
+    state.handoffDraft = { ...handoffDraftFor(write.dataset.handoffWrite), open: write.open };
+    if (write.open) write.querySelector('[data-handoff-add] input')?.focus?.();
+  });
   const handoffForm = document.querySelector('[data-handoff-add]');
   handoffForm?.addEventListener('input', () => {
     const data = new FormData(handoffForm);
-    state.handoffDraft = { ...handoffDraftFor(handoffForm.dataset.handoffAdd), text: String(data.get('task') ?? ''), role: String(data.get('role') ?? 'MA') };
+    state.handoffDraft = { ...handoffDraftFor(handoffForm.dataset.handoffAdd), text: String(data.get('task') ?? ''), role: String(data.get('role') ?? 'MA'), open: true };
   });
   handoffForm?.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -4602,8 +4608,8 @@ function drawRailVisit(slot, visit, now) {
   if (status && status.textContent !== words) status.textContent = words;
 }
 
-// New order beside an ended visit, at any time (Dec 8): a button that lists the kinds of order
-// under it, and a kind chosen opens its form in the drawer over the visit; what she signs there
+// New order beside an ended visit, at any time (Dec 8): a button whose dropdown lists the kinds
+// of order, and a kind chosen opens its form in the drawer over the visit; what she signs there
 // is that visit's order. Listened to once, on the document, so it answers however the page was
 // last drawn. (A native menu was tried first and did not open for her.)
 function openCompanionOrder(kind, encounterId) {
@@ -4621,6 +4627,12 @@ function showOrderKinds(button, open) {
   button.setAttribute('aria-expanded', String(open));
   if (open) list.querySelector('button')?.focus?.();
 }
+function closeOrderKinds({ focus = false } = {}) {
+  const toggle = document.querySelector('[data-companion-new-order][aria-expanded="true"]');
+  if (!toggle) return;
+  showOrderKinds(toggle, false);
+  if (focus) toggle.focus();
+}
 if (typeof document !== 'undefined') {
   document.addEventListener?.('click', (event) => {
     const toggle = event.target?.closest?.('[data-companion-new-order]');
@@ -4629,15 +4641,23 @@ if (typeof document !== 'undefined') {
       return;
     }
     const kind = event.target?.closest?.('[data-companion-order-kind]');
+    // A click anywhere else closes the dropdown, as a picked kind does.
+    closeOrderKinds();
     if (kind) openCompanionOrder(kind.dataset.companionOrderKind, kind.closest('[data-companion-visit]')?.dataset.companionVisit ?? null);
   });
   document.addEventListener?.('keydown', (event) => {
-    if (event.key !== 'Escape' || !event.target?.closest?.('.companion-order-kinds')) return;
-    const toggle = document.querySelector('[data-companion-new-order]');
-    if (toggle) {
-      showOrderKinds(toggle, false);
-      toggle.focus();
+    const menu = event.target?.closest?.('.companion-order-kinds');
+    if (!menu) return;
+    if (event.key === 'Escape') {
+      closeOrderKinds({ focus: true });
+      return;
     }
+    const items = [...menu.querySelectorAll('[role="menuitem"]')];
+    const at = items.indexOf(event.target);
+    const next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    items[(next + items.length) % items.length]?.focus();
   });
 }
 
