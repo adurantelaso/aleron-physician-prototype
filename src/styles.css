@@ -3042,11 +3042,11 @@ html:has(.chart-head){scroll-padding-top:calc(var(--alert-top) + var(--chart-hea
 .suggest-all{display:flex;justify-content:flex-end}
 .suggest-all>.rec-head-control{margin:0}
 .suggest-none{margin:0;color:var(--text-secondary);font-size:var(--size-small);line-height:20px}
-.suggest-fold>summary{width:fit-content;color:var(--text-secondary);font-size:var(--size-small);line-height:20px;font-weight:var(--w-emphasis);cursor:pointer}
-.suggest-fold>summary:hover{color:var(--text-primary)}
-.suggest-fold[open]>summary{margin-bottom:var(--s-xs)}
-.handoff-add{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-xs)}
-.handoff-add>.amd-input{flex:1 1 240px}
+.wrap-write{gap:var(--s-sm);padding:var(--s-md);border:1px solid var(--border-default);border-radius:var(--radius-tier2);background:var(--surface-card)}
+.wrap-write .wrap-group-head h3{font-size:var(--size-text);line-height:20px}
+.handoff-add{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s-sm)}
+.handoff-add-task{flex:1 1 280px;min-width:0}
+.handoff-add-role{flex:0 0 180px}
 .handoff-add>.error-line{flex-basis:100%;margin:0}
 @container record (width >= 560px){
   .suggest-row{grid-template-columns:minmax(0,1fr) auto}

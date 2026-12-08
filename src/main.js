@@ -79,6 +79,7 @@ import {
   writeKaraSettings
 } from './karaSettings.js?v=amd-1';
 import { onThisMachine, publishedCopy } from './serviceOrigin.js?v=link-1';
+import { createPreparedKara } from './karaPrepared.js?v=prepared-1';
 // What a manner or a physician's own words mean to the model is the service's to say. The
 // spoken conversation is opened from this page, so it reads the same words from there.
 import { karaPreferences as servicePreferences, preferenceInstructions } from '../tooling/karaPreferences.mjs?v=kara-settings-2';
@@ -708,8 +709,15 @@ function activeAIThread() {
 const karaTurns = new Map();
 let karaChartClient = null;
 
+// The copy published as files has no service behind it, so there Kara answers from what is
+// prepared for the demonstration (karaPrepared.js). ?kara=prepared shows the same here.
+function karaPrepared() {
+  if (typeof location === 'undefined') return false;
+  return publishedCopy(location.hostname) || new URL(location.href).searchParams.get('kara') === 'prepared';
+}
+
 function chartKara() {
-  karaChartClient ??= createChartKara();
+  karaChartClient ??= karaPrepared() ? createPreparedKara() : createChartKara();
   return karaChartClient;
 }
 
@@ -2443,7 +2451,7 @@ function attachListeners() {
   });
   // Suggested after a visit (handoff.js): send a task to the team, or all of them, opt out of one,
   // or write one; each is kept with the visit at once, and its row says what she did.
-  const handoffDraftFor = (encounterId) => (state.handoffDraft?.encounterId === encounterId ? state.handoffDraft : { encounterId, text: '', role: 'MA', problem: '', writing: false });
+  const handoffDraftFor = (encounterId) => (state.handoffDraft?.encounterId === encounterId ? state.handoffDraft : { encounterId, text: '', role: 'MA', problem: '' });
   const openHandoff = (encounterId) => {
     const record = visitRecordOf(state.activePatientId);
     const encounter = record.encounters?.find((item) => item.encounter_id === encounterId);
@@ -2469,12 +2477,6 @@ function attachListeners() {
     render();
     focusSuggestions();
   }));
-  for (const [attr, key] of [['data-handoff-write', 'writing']]) {
-    document.querySelector(`[${attr}]`)?.addEventListener('toggle', (event) => {
-      const encounterId = document.querySelector('[data-handoff-add]')?.dataset.handoffAdd;
-      if (encounterId) state.handoffDraft = { ...handoffDraftFor(encounterId), [key]: event.currentTarget.open };
-    });
-  }
   const handoffForm = document.querySelector('[data-handoff-add]');
   handoffForm?.addEventListener('input', () => {
     const data = new FormData(handoffForm);
@@ -2489,12 +2491,12 @@ function attachListeners() {
     try {
       const task = handoffTask(String(data.get('task') ?? ''), role);
       keepVisitRecord(sendHandoff(visitRecordOf(state.activePatientId), encounterId, [task], Date.now(), noteSigner()));
-      state.handoffDraft = { ...draft, text: '', role, problem: '', writing: false };
+      state.handoffDraft = { ...draft, text: '', role, problem: '' };
       render();
       document.querySelector('.wrap-suggest .suggest-row.is-sent:last-child')?.scrollIntoView?.({ block: 'nearest' });
-      document.querySelector('[data-handoff-write] summary')?.focus?.();
+      document.querySelector('[data-handoff-add] input')?.focus?.();
     } catch (error) {
-      state.handoffDraft = { ...draft, text: String(data.get('task') ?? ''), role, problem: error.message, writing: true };
+      state.handoffDraft = { ...draft, text: String(data.get('task') ?? ''), role, problem: error.message };
       render();
       document.querySelector('[data-handoff-add] input')?.focus?.();
     }

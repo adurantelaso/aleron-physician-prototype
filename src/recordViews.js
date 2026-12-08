@@ -374,12 +374,25 @@ function suggestionsHTML(own, esc) {
   }
   const all = handoff.suggested.length > 1
     ? `<div class="suggest-all">${headButton(`Send all ${handoff.suggested.length} to your team`, `data-handoff-send-all="${esc(own.encounterId)}"`, esc)}</div>` : '';
-  const draft = handoff.draft;
-  const roles = HANDOFF_ROLES.map((name) => `<option value="${esc(name)}"${(draft?.role ?? 'MA') === name ? ' selected' : ''}>${esc(name)}</option>`).join('');
-  const problem = draft?.problem ? `<p class="error-line" role="alert">${esc(draft.problem)}</p>` : '';
-  const write = `<details class="suggest-fold" data-handoff-write${draft?.writing ? ' open' : ''}><summary>Write a task for your team</summary><form class="handoff-add" data-handoff-add="${esc(own.encounterId)}">${problem}<input class="amd-input" name="task" aria-label="Task" placeholder="Collect records from the last cardiologist" value="${esc(draft?.text ?? '')}" autocomplete="off"><span class="amd-select-wrap"><select class="amd-select is-natural" name="role" aria-label="Who does it">${roles}</select></span><button type="submit" class="amd-button" data-variant="secondary" data-size="compact">Send</button></form></details>`;
   const list = rows.length ? `<ul class="suggest-list">${rows.join('')}</ul>${all}` : '<p class="suggest-none">Nothing more to suggest from this visit.</p>';
-  return `<section class="wrap-group wrap-suggest" aria-labelledby="wrap-suggest-title"><div class="wrap-group-head"><h3 id="wrap-suggest-title">Suggested</h3><p>From this visit. Send each, or opt out.</p></div>${list}${write}</section>`;
+  return `<section class="wrap-group wrap-suggest" aria-labelledby="wrap-suggest-title"><div class="wrap-group-head"><h3 id="wrap-suggest-title">Suggested</h3></div>${list}</section>`;
+}
+
+// A task the suggestions do not show, in a small section of its own (Dec 7): what to do and who
+// does it, each a labelled field from the AleronMD design system (Input, Select), then Send.
+function handoffWriteHTML(own, esc) {
+  if (!own) return '';
+  const draft = own.handoff?.draft;
+  const id = `handoff-${own.encounterId}`;
+  const roles = HANDOFF_ROLES.map((name) => `<option value="${esc(name)}"${(draft?.role ?? 'MA') === name ? ' selected' : ''}>${esc(name)}</option>`).join('');
+  const problem = draft?.problem ? `<p class="error-line" id="${esc(id)}-problem" role="alert">${esc(draft.problem)}</p>` : '';
+  const invalid = draft?.problem ? ` aria-invalid="true" aria-describedby="${esc(id)}-problem"` : '';
+  return `<section class="wrap-group wrap-write" aria-labelledby="wrap-write-title"><div class="wrap-group-head"><h3 id="wrap-write-title">Write a task for your team</h3></div>
+    <form class="handoff-add" data-handoff-add="${esc(own.encounterId)}">
+      <div class="amd-field handoff-add-task"><label class="amd-field__label" for="${esc(id)}-task">Task</label><input class="amd-input" id="${esc(id)}-task" name="task" placeholder="Collect records from the last cardiologist" value="${esc(draft?.text ?? '')}" autocomplete="off"${invalid}></div>
+      <div class="amd-field handoff-add-role"><label class="amd-field__label" for="${esc(id)}-role">Who does it</label><span class="amd-select-wrap"><select class="amd-select" id="${esc(id)}-role" name="role">${roles}</select></span></div>
+      <button type="submit" class="amd-button" data-variant="secondary">Send</button>${problem}
+    </form></section>`;
 }
 
 function wrapUpHTML(encounter, note, patientName, esc, loop, orders = []) {
@@ -392,7 +405,7 @@ function wrapUpHTML(encounter, note, patientName, esc, loop, orders = []) {
   const extras = steps.map((step) => step.more ?? '').join('');
   return `<section class="rec-sec visit-wrap wrap-checklist${ready ? ' is-complete' : ''}" aria-label="Finish the visit">
     <section class="wrap-group">${head}<ul class="wrap-tiles">${steps.map((step) => wrapTileHTML(step, esc, step === lead)).join('')}</ul>${extras ? `<div class="wrap-extras">${extras}</div>` : ''}</section>
-    ${suggestionsHTML(own, esc)}</section>`;
+    ${suggestionsHTML(own, esc)}${handoffWriteHTML(own, esc)}</section>`;
 }
 
 // Beside an ended visit, always (Nov 25; laid out Nov 30): a column named for what it holds, under
