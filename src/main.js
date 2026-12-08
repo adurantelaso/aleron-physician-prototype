@@ -79,7 +79,7 @@ import {
   writeKaraSettings
 } from './karaSettings.js?v=amd-1';
 import { onThisMachine, publishedCopy } from './serviceOrigin.js?v=link-1';
-import { createPreparedKara } from './karaPrepared.js?v=prepared-1';
+import { createPreparedKara, preparedDashboardAnswer } from './karaPrepared.js?v=prepared-2';
 // What a manner or a physician's own words mean to the model is the service's to say. The
 // spoken conversation is opened from this page, so it reads the same words from there.
 import { karaPreferences as servicePreferences, preferenceInstructions } from '../tooling/karaPreferences.mjs?v=kara-settings-2';
@@ -5532,6 +5532,14 @@ function dashboardComposerAction() {
   return composerAction({ text: state.karaDraft, answering: state.karaPending, canTalk: state.karaCanTalk });
 }
 
+// On the published copy the day's answer is prepared from the same record (karaPrepared.js),
+// after the moment a live answer would take.
+async function preparedDay(question, record, signal) {
+  await new Promise((resolve) => setTimeout(resolve, 900));
+  if (signal?.aborted) throw new Error('Stopped.');
+  return preparedDashboardAnswer(question, record);
+}
+
 async function askKara() {
   const question = state.karaDraft.trim();
   const record = buildDashboardRecord(dayForKara(), state.queue);
@@ -5547,7 +5555,9 @@ async function askKara() {
   showLatestKaraTurn();
   let turn;
   try {
-    turn = { role: 'kara', text: await askDashboardKara({ question, record, earlier, preferences: karaPreferences(state.karaSettings, state.karaOptions), signal: asking?.signal }) };
+    turn = { role: 'kara', text: karaPrepared()
+      ? await preparedDay(question, record, asking?.signal)
+      : await askDashboardKara({ question, record, earlier, preferences: karaPreferences(state.karaSettings, state.karaOptions), signal: asking?.signal }) };
   } catch {
     turn = asking?.signal.aborted ? null : { role: 'kara', text: KARA_UNAVAILABLE, failed: true };
   }

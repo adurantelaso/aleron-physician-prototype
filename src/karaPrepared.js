@@ -371,3 +371,106 @@ export function createPreparedKara({ readMs = 900, pieceMs = 28, wait = (ms) => 
 
   return { ask, follow, stop };
 }
+
+// On the dashboard (Dec 8): the line under Kara's brief, asked about the day. Her answer is
+// built from the same record the service would be given (karaDashboard.js), so the times, names
+// and studies are the ones on the page: the visits today, what is waiting, the panel and the
+// new research. A question about one patient says what the dashboard holds for them, and that
+// their chart has the rest.
+
+const lower = (value) => String(value ?? '').toLowerCase().replace(/[’]/g, "'");
+
+function clock(time) {
+  const match = /^(\d{1,2}):(\d{2})/.exec(String(time ?? ''));
+  if (!match) return String(time ?? '');
+  const hour = Number(match[1]);
+  return `${hour % 12 || 12}:${match[2]} ${hour < 12 ? 'AM' : 'PM'}`;
+}
+
+function shortDate(iso) {
+  const date = new Date(`${iso}T12:00:00Z`);
+  return Number.isNaN(date.getTime()) ? String(iso ?? '') : new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
+function daysSince(iso, today) {
+  const ms = Date.parse(`${today}T12:00:00Z`) - Date.parse(`${iso}T12:00:00Z`);
+  return Number.isFinite(ms) ? Math.max(0, Math.round(ms / 86400000)) : null;
+}
+
+const visitLine = (visit) => `${clock(visit.time)}: ${visit.patient}, ${lower(visit.type)}${visit.held ? ` by ${visit.held}` : ''}${visit.minutes ? `, ${visit.minutes} min` : ''}`;
+
+function waitingLine(item, today) {
+  const days = daysSince(item.received, today);
+  return `${item.patient}: ${item.item}, since ${shortDate(item.received)}${days ? ` (${days} ${days === 1 ? 'day' : 'days'})` : ''}`;
+}
+
+const STANDING = {
+  physician_review_pending: 'ready for your review',
+  physician_hold: 'on hold',
+  awaiting_results: 'waiting on results'
+};
+const RELEASE = { genetics_counseling_hold: 'until genetic counseling' };
+
+const RESEARCH_WORDS = [
+  [/apnea|apnoea|glp|orforglipron|sleep/, /sleep apnea|glp-1/i],
+  [/smartwatch|watch|ecg|ekg|ejection|pumping|heart failure/, /smartwatch/i],
+  [/lp\(a\)|lpa|lipoprotein|pelacarsen|horizon/, /lipoprotein\(a\)/i],
+  [/rapamycin|apoe|alzheimer|brain|dementia/, /rapamycin/i]
+];
+
+export function preparedDashboardAnswer(question, record) {
+  const asked = lower(question);
+  const today = record?.today;
+  const visits = (record?.visits ?? []).filter((visit) => visit.date === today && visit.status !== 'cancelled')
+    .sort((a, b) => String(a.time).localeCompare(String(b.time)));
+  const waiting = [...(record?.waiting_on_physician ?? [])].sort((a, b) => String(a.received).localeCompare(String(b.received)));
+  const research = record?.new_research ?? [];
+  const names = [...new Set([...(record?.panel ?? []).map((item) => item.patient), ...visits.map((visit) => visit.patient), ...waiting.map((item) => item.patient)])].filter(Boolean);
+
+  // One study, named by what it is about.
+  for (const [words, headline] of RESEARCH_WORDS) {
+    if (!words.test(asked)) continue;
+    const study = research.find((item) => headline.test(item.headline));
+    if (study) return `${study.headline}\n\n${study.summary ?? ''}\n\n${study.source}, ${shortDate(study.published)}. The link on the page has the full study.`.replace(/\n\n\n\n/g, '\n\n');
+  }
+  if (/\b(research|stud(?:y|ies)|trials?|papers?|evidence|new findings?|literature)\b/.test(asked) && research.length) {
+    return `${research.length === 1 ? 'One new piece' : `${['', '', 'Two', 'Three', 'Four', 'Five', 'Six'][research.length] ?? research.length} new pieces`} of research today:\n${research.map((item) => `- ${item.headline} (${item.source}, ${shortDate(item.published)})`).join('\n')}\n\nAsk me about any of them, or open its link on the page.`;
+  }
+
+  // One patient: what the dashboard holds for them.
+  const named = names.find((name) => asked.includes(lower(name)) || asked.includes(lower(name).split(' ')[0]));
+  if (named) {
+    const theirVisits = visits.filter((visit) => visit.patient === named);
+    const theirWaiting = waiting.filter((item) => item.patient === named);
+    const panel = (record?.panel ?? []).find((item) => item.patient === named);
+    const parts = [];
+    if (theirVisits.length) parts.push(`Today: ${theirVisits.map((visit) => `${lower(visit.type)}${visit.held ? ` by ${visit.held}` : ''} at ${clock(visit.time)}${visit.minutes ? `, ${visit.minutes} min` : ''}`).join('; ')}.`);
+    if (theirWaiting.length) parts.push(`Waiting on you:\n${theirWaiting.map((item) => `- ${waitingLine(item, today).replace(`${named}: `, '')}`).join('\n')}`);
+    if (panel && STANDING[panel.review]) parts.push(`On your panel: ${STANDING[panel.review]}${RELEASE[panel.release] ? ` ${RELEASE[panel.release]}` : ''}.`);
+    if (!parts.length) parts.push(`The dashboard shows nothing today for ${named}.`);
+    parts.push(`For the clinical picture, open ${named}'s chart and ask me there.`);
+    return parts.join('\n\n');
+  }
+
+  // What is waiting on her.
+  if (/\b(waiting|inbox|results?|messages?|behind|overdue|outstanding|longest)\b/.test(asked)) {
+    if (!waiting.length) return 'Nothing is waiting on you.';
+    const oldest = waiting[0];
+    return `${waiting.length} items are waiting on you, oldest first:\n${waiting.map((item) => `- ${waitingLine(item, today)}`).join('\n')}\n\n${oldest.patient} has waited longest.`;
+  }
+
+  // Her panel.
+  if (/\b(panel|patients|caseload)\b/.test(asked) && !/\b(today|visits?|see)\b/.test(asked)) {
+    return `Your panel:\n${(record?.panel ?? []).map((item) => `- ${item.patient}: ${STANDING[item.review] ?? 'on the panel'}${RELEASE[item.release] ? ` ${RELEASE[item.release]}` : ''}`).join('\n')}`;
+  }
+
+  // The day: what is on the calendar, and where to start.
+  if (/\b(today|day|schedule|calendar|visits?|appointments?|first|next|see|start|prioriti\w*|focus|busy|plan)\b/.test(asked)) {
+    if (!visits.length) return 'You have no visits left today.';
+    const first = visits[0];
+    const firstWaiting = waiting.filter((item) => item.patient === first.patient);
+    return `${visits.length} ${visits.length === 1 ? 'visit' : 'visits'} today:\n${visits.map((visit) => `- ${visitLine(visit)}`).join('\n')}\n\nFirst up is ${first.patient} at ${clock(first.time)}.${firstWaiting.length ? ` ${firstWaiting.length === 1 ? 'One result is' : `${firstWaiting.length} results are`} waiting for that visit: ${firstWaiting.map((item) => item.item).join('; ')}.` : ''}`;
+  }
+
+  return 'On this page I can tell you about today’s visits, what is waiting on you, your panel and the new research. For one patient, open their chart and ask me there.';
+}

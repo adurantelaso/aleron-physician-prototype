@@ -919,7 +919,7 @@ aleron-metric-history{display:block;min-width:0}
 .home-kara-says{display:grid;align-content:start;gap:var(--air-group);min-width:0}
 .home-thread{display:grid;gap:var(--s-md)}
 .home-turn{display:grid;gap:var(--s-2xs)}
-.home-turn p{margin:0;color:var(--text-primary);font-size:var(--size-text);line-height:24px;overflow-wrap:anywhere}
+.home-turn p{margin:0;color:var(--text-primary);font-size:var(--size-text);line-height:24px;overflow-wrap:anywhere;white-space:pre-line}
 .home-turn.is-physician{justify-items:end}
 
 /* The question box rides at the foot of the window on a strip of the page's ground, so what
