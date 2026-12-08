@@ -12,13 +12,13 @@ import {
   artifactBindsCurrentLineage,
   releasePreviewAliasesAreConsistent
 } from './dashboardAdapter.js?v=physician-ai-care-plan-v10';
-import { dismissSuggestion, handoffOf, handoffSuggestions, handoffTask, openSuggestions, sendHandoff } from './handoff.js?v=handoff-1';
-import { FIRST_PATIENT_DATA_VIEW, SNAPSHOT_VIEW, icon, visitSnapshotHTML, activeSupplementNames, allergyRecord, assessmentPlanOf, esc, fitRailFacts, geneticStepOrder, planForKara, planLists, planQuestionOrder, planStepOrder, renderDashboard, renderEmptyStaging, renderFatalError } from './dashboardApp.js?v=amd-2';
+import { dismissSuggestion, handoffOf, handoffSuggestions, handoffTask, openSuggestions, sendHandoff } from './handoff.js?v=handoff-2';
+import { FIRST_PATIENT_DATA_VIEW, SNAPSHOT_VIEW, icon, visitSnapshotHTML, activeSupplementNames, allergyRecord, assessmentPlanOf, esc, fitRailFacts, geneticStepOrder, planForKara, planLists, planQuestionOrder, planStepOrder, renderDashboard, renderEmptyStaging, renderFatalError } from './dashboardApp.js?v=amd-3';
 import { acceptByOrders, addDiagnosisToAssessment, addPlanProblem, answerPlanQuestion, approvePlanAction, choosePlanQuestion, confirmPlanBand, decidePlanAction, decidePlanItem, decidePlanRow, dismissPlanQuestion, movePlanRow, notePlanQuestion, reviewPlanSymptom } from './planRecord.js?v=amd-2';
 import { loadKaraDrafts } from './karaDrafts.js?v=amd-2';
 import { loadAssessmentPlans } from './inferredPlan.js?v=amd-2';
 import { planDiagnosisFieldHTML } from './planView.js?v=amd-1';
-import { karaPanelView } from './aiColleagueView.js?v=amd-1';
+import { karaPanelView } from './aiColleagueView.js?v=amd-3';
 import {
   alertVisit,
   clockView,
@@ -140,9 +140,9 @@ import {
 import { DIAGNOSES, prescriptionDraft, readDiagnosis, readPrescriptionForm } from './prescribing.js?v=amd-1';
 import { defaultAvailability, physicianTimeZone, readStoredAvailability, readStoredTimeOff } from './availability.js?v=availability-2';
 import { mountAvailabilityEditor } from './availabilityEditor.js?v=amd-1';
-import { SCRIBE_DRAFT_LABEL, VISIT_DOCK_SKELETON, VISIT_PANE_SKELETON, VISIT_RECORD_TABS, applyVisitDock, recordTabOf, visitDockRegions, visitPanelWide } from './visitView.js?v=amd-1';
+import { SCRIBE_DRAFT_LABEL, VISIT_DOCK_SKELETON, VISIT_PANE_SKELETON, VISIT_RECORD_TABS, applyVisitDock, recordTabOf, visitDockRegions, visitPanelWide } from './visitView.js?v=amd-3';
 import { orderDraft, readOrderForm, withoutOrderItem } from './ordering.js?v=amd-1';
-import { isNotePartLine, newOrderFormHTML, noteLinesHTML } from './recordViews.js?v=amd-2';
+import { isNotePartLine, newOrderFormHTML, noteLinesHTML } from './recordViews.js?v=amd-3';
 import { patchSearchField, readSearch, restoreSearchFocus, searchFieldEvent, searchFieldLeft, searchFocus } from './searchField.js?v=amd-1';
 import { createScriptedSession, loadMockVisit, scriptedScribe, voiceServiceAnswers } from './mockVisit.js?v=mock-1';
 import {
@@ -2866,17 +2866,6 @@ function attachListeners() {
   // of order in place, and a kind opens its form in the place of the open order. It is
   // documented in the note being written, when there is one.
   const chartPharmacies = () => ({ onFile: state.workspacePreview?.pharmacies?.[state.activePatientId] ?? null, choices: state.workspacePreview?.pharmacyDirectory ?? [] });
-  // New order beside an ended visit, at any time (Dec 8): the kind's form opens in the drawer
-  // over the visit, and what she signs there is that visit's order.
-  document.querySelectorAll('[data-order-new-select="wrap"]').forEach((select) => select.addEventListener('change', () => {
-    const kind = select.value;
-    const encounterId = select.closest('[data-companion-visit]')?.dataset.companionVisit ?? null;
-    if (!kind || !encounterId) return;
-    state.chartOrder = { kind, problem: '', draft: kind === 'Prescription' ? prescriptionDraft('', { pharmacy: chartPharmacies().onFile }) : orderDraft(kind), plan: { rowId: null, step: null, question: null, visit: encounterId, back: { kind: 'wrap', encounterId } } };
-    state.orderChange = null;
-    openWrapDrawer({ kind: 'order' });
-    queueMicrotask(() => document.querySelector('.wrap-drawer .rec-new-order :is([data-search-input], select, input:not([type="hidden"]))')?.focus?.());
-  }));
   document.querySelectorAll('[data-order-new-select="chart"]').forEach((select) => select.addEventListener('change', () => {
     const kind = select.value;
     if (!kind) return;
@@ -4611,6 +4600,28 @@ function drawRailVisit(slot, visit, now) {
   const status = slot.querySelector('[data-rail-alert-status]');
   const words = visit ? railVisitStatus(visit, now) : '';
   if (status && status.textContent !== words) status.textContent = words;
+}
+
+// New order beside an ended visit, at any time (Dec 8): the kind's form opens in the drawer
+// over the visit, and what she signs is that visit's order. Listened to once, on the document, so
+// the menu answers however the page was last drawn; `input` as well as `change`, so the first a
+// browser sends opens the form.
+function openCompanionOrder(select) {
+  const kind = select.value;
+  const encounterId = select.closest('[data-companion-visit]')?.dataset.companionVisit ?? null;
+  select.value = '';
+  if (!kind || !encounterId) return;
+  const pharmacy = state.workspacePreview?.pharmacies?.[state.activePatientId] ?? null;
+  state.chartOrder = { kind, problem: '', draft: kind === 'Prescription' ? prescriptionDraft('', { pharmacy }) : orderDraft(kind), plan: { rowId: null, step: null, question: null, visit: encounterId, back: { kind: 'wrap', encounterId } } };
+  state.orderChange = null;
+  openWrapDrawer({ kind: 'order' });
+  queueMicrotask(() => document.querySelector('.wrap-drawer .rec-new-order :is([data-search-input], select, input:not([type="hidden"]))')?.focus?.());
+}
+for (const type of ['input', 'change']) {
+  if (typeof document !== 'undefined') document.addEventListener?.(type, (event) => {
+    const select = event.target?.closest?.('[data-order-new-select="wrap"]');
+    if (select?.value) openCompanionOrder(select);
+  });
 }
 
 if (typeof document !== 'undefined') document.addEventListener?.('click', async (event) => {

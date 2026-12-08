@@ -22,9 +22,9 @@ import { NEW_ORDER_KINDS, catalogOf, holdable, kindWord, orderDue, orderFormView
 import { VISIT_STATUS_LABELS } from './workspaceData.js?v=workspace-20';
 import { clockTime, longDay, shortDay as shortDayOf, toDate } from './dates.js?v=dates-1';
 import { resultText, unitText } from './clinicalValueFormat.js?v=physician-ai-care-plan-v1';
-import { SCRIBE_DRAFT_LABEL, newOrderControl, transcriptLinesHTML } from './visitView.js?v=amd-1';
+import { SCRIBE_DRAFT_LABEL, newOrderControl, transcriptLinesHTML } from './visitView.js?v=amd-3';
 import { sectionIcon } from './sectionIcons.js?v=icons-1';
-import { HANDOFF_ROLES } from './handoff.js?v=handoff-1';
+import { HANDOFF_ROLES } from './handoff.js?v=handoff-2';
 import { emptyPageHTML, factsHTML, identityHTML, labelledFieldHTML, objectsHTML, recordPageHTML, statusHTML, sectionHTML, textHTML } from './recordPage.js?v=page-7';
 import { railGroupHTML, railHeadHTML, railLayoutHTML, railListHTML, railNewHTML, railRowHTML, railSelectHTML } from './sideRail.js?v=amd-1';
 
